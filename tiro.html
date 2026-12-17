@@ -2,11 +2,11 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Tiro Rápido</title>
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#1a1712;font-family:Verdana,Geneva,sans-serif;color:#ffb62e}
-canvas{display:block}
+canvas{display:block;touch-action:none}
 #hud{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:flex-end;padding:14px 26px;font-size:34px;font-weight:bold;pointer-events:none;text-shadow:0 0 6px #000}
 #hud small{display:block;font-size:12px;font-weight:normal;opacity:.8}
 #hud div:nth-child(2){text-align:center}
@@ -29,13 +29,22 @@ canvas{display:block}
 #tab th:first-child,#tab td:first-child{text-align:left}
 #tab th{font-weight:normal;opacity:.75;border-bottom:1px solid #5a4a28}
 #sens{width:200px;accent-color:#ffb62e;vertical-align:middle}
-#menu{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(20,16,10,.82)}
-#box{max-width:420px;padding:28px 32px;background:#2a2318;border:2px solid #ffb62e}
+#menu{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(20,16,10,.82);z-index:20}
+#box{max-width:420px;margin:16px;padding:28px 32px;background:#2a2318;border:2px solid #ffb62e}
 #box h1{margin:0 0 8px;font-size:30px}
 #box p{margin:6px 0;line-height:1.5;color:#e8d9b8;font-size:14px}
-#play{margin-top:16px;padding:12px 26px;font:bold 16px Verdana,sans-serif;background:#ffb62e;color:#1a1712;border:0;cursor:pointer}
+#play{margin-top:16px;padding:12px 26px;font:bold 16px Verdana,sans-serif;background:#ffb62e;color:#1a1712;border:0;cursor:pointer;touch-action:manipulation}
 #play:hover{background:#ffd070}
 #box a{margin-left:16px;color:#e8d9b8;font-size:14px}
+/* Controles para celular */
+#touch{position:fixed;inset:0;pointer-events:none;display:none;z-index:5;user-select:none;-webkit-user-select:none}
+#joy{position:fixed;left:22px;bottom:86px;width:120px;height:120px;border-radius:50%;background:rgba(255,182,46,.15);border:2px solid rgba(255,182,46,.55);pointer-events:auto;touch-action:none}
+#knob{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(255,182,46,.7)}
+.tbtn{position:fixed;border-radius:50%;background:rgba(255,182,46,.25);border:2px solid #ffb62e;color:#fff;font:bold 14px Verdana,sans-serif;pointer-events:auto;touch-action:none;display:flex;align-items:center;justify-content:center}
+#bFire{right:24px;bottom:110px;width:78px;height:78px;background:rgba(255,64,64,.45);border-color:#ff4040}
+#bJump{right:112px;bottom:92px;width:58px;height:58px}
+#bRel{right:28px;bottom:198px;width:58px;height:58px}
+#bPause{position:fixed;top:12px;right:16px;padding:6px 12px;border-radius:6px;background:rgba(20,16,10,.7);border:1px solid #ffb62e;color:#ffb62e;font-size:13px;pointer-events:auto;display:none;z-index:6}
 </style>
 </head>
 <body>
@@ -48,12 +57,19 @@ canvas{display:block}
   <div><small>Abates</small><span id="kills">0</span></div>
   <div><small>Munição</small><span id="ammo">30 / 90</span></div>
 </div>
+<div id="touch">
+  <div id="joy"><div id="knob"></div></div>
+  <div id="bFire" class="tbtn">TIRO</div>
+  <div id="bJump" class="tbtn">PULO</div>
+  <div id="bRel" class="tbtn">R</div>
+</div>
+<button id="bPause">Pausar</button>
 <div id="menu"><div id="box">
   <h1 id="title">Tiro Rápido</h1>
   <p id="msg">Sozinho, você enfrenta 1 bot. Com outra pessoa, vira 1x1 sem bots, e vence quem ganhar 5 rounds primeiro. Tiro na cabeça causa muito mais dano.</p>
   <p>W A S D andar &nbsp; Mouse mirar &nbsp; Clique atirar<br>R recarregar &nbsp; Espaço pular &nbsp; Shift andar devagar<br>Esc pausar<br>Tab (segurar) placar</p>
-  <p><label>Sensibilidade do mouse <input id="sens" type="range" min="1" max="20" step="1" value="8"> <b id="sv">8</b></label></p>
-  <button id="play">Jogar</button><a href="index.html">Voltar ao início</a>
+  <p><label>Sensibilidade <input id="sens" type="range" min="1" max="20" step="1" value="8"> <b id="sv">8</b></label></p>
+  <button id="play" type="button">Jogar</button><a href="index.html">Voltar ao início</a>
 </div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -183,10 +199,104 @@ function showMenu(){
   $('play').textContent=dead?'Jogar de novo':'Jogar';
   $('menu').style.display='flex';
 }
-function die(){alive=false;fire=false;document.exitPointerLock()}
+function die(){
+  alive=false;fire=false;
+  if(isMobile){locked=false;setMobileUI(false);showMenu();}
+  else document.exitPointerLock();
+}
 function reset(){hp=100;ammo=30;res=90;kills=0;dealt=0;reload=0;P.x=0;P.z=25;yaw=0;pitch=0;rs=0;bots.forEach(spawn);ui()}
-$('play').onclick=()=>{if(hp<=0)reset();R.domElement.requestPointerLock()};
+
+// Suporte a celular / toque
+const isMobile = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+let joyX = 0, joyY = 0, joyId = null, lookId = null, lastLX = 0, lastLY = 0;
+
+function setMobileUI(on){
+  if(!isMobile) return;
+  $('touch').style.display = on ? 'block' : 'none';
+  $('bPause').style.display = on ? 'block' : 'none';
+}
+
+const joy = $('joy'), knob = $('knob');
+joy.addEventListener('touchstart', e => {
+  e.preventDefault();
+  const t = e.changedTouches[0];
+  joyId = t.identifier;
+  moveJoy(t);
+}, {passive:false});
+joy.addEventListener('touchmove', e => {
+  e.preventDefault();
+  for(const t of e.changedTouches) if(t.identifier === joyId) moveJoy(t);
+}, {passive:false});
+const endJoy = e => {
+  for(const t of e.changedTouches) if(t.identifier === joyId){
+    joyId = null; joyX = 0; joyY = 0;
+    knob.style.left = '35px'; knob.style.top = '35px';
+  }
+};
+joy.addEventListener('touchend', endJoy);
+joy.addEventListener('touchcancel', endJoy);
+
+function moveJoy(t){
+  const r = joy.getBoundingClientRect();
+  let dx = t.clientX - r.left - 35;
+  let dy = t.clientY - r.top - 35;
+  const dist = Math.hypot(dx, dy);
+  if(dist > 35){ dx = dx / dist * 35; dy = dy / dist * 35; }
+  joyX = dx / 35; joyY = -dy / 35;
+  knob.style.left = (35 + dx) + 'px';
+  knob.style.top = (35 + dy) + 'px';
+}
+
+R.domElement.addEventListener('touchstart', e => {
+  if(!alive) return;
+  for(const t of e.changedTouches){
+    if(lookId === null){ lookId = t.identifier; lastLX = t.clientX; lastLY = t.clientY; }
+  }
+}, {passive:false});
+R.domElement.addEventListener('touchmove', e => {
+  if(!alive) return;
+  e.preventDefault();
+  for(const t of e.changedTouches){
+    if(t.identifier === lookId){
+      const dx = t.clientX - lastLX, dy = t.clientY - lastLY;
+      lastLX = t.clientX; lastLY = t.clientY;
+      yaw -= dx * sens * 0.00055;
+      pitch = Math.max(-1.5, Math.min(1.5, pitch - dy * sens * 0.00055));
+    }
+  }
+}, {passive:false});
+const endLook = e => {
+  for(const t of e.changedTouches) if(t.identifier === lookId) lookId = null;
+};
+R.domElement.addEventListener('touchend', endLook);
+R.domElement.addEventListener('touchcancel', endLook);
+
+$('bFire').addEventListener('touchstart', e => { e.preventDefault(); if(alive) fire = true; }, {passive:false});
+$('bFire').addEventListener('touchend', () => fire = false);
+$('bFire').addEventListener('touchcancel', () => fire = false);
+$('bJump').addEventListener('touchstart', e => { e.preventDefault(); keys.Space = 1; }, {passive:false});
+$('bJump').addEventListener('touchend', () => keys.Space = 0);
+$('bRel').addEventListener('touchstart', e => { e.preventDefault(); doReload(); }, {passive:false});
+$('bPause').onclick = () => {
+  alive = false; fire = false; locked = false;
+  send({t:'leave'}); setPvp(false); setMobileUI(false); showMenu();
+};
+
+function startPlay(){
+  if(hp<=0)reset();
+  if(isMobile){
+    alive=true;locked=true;send({t:'join'});
+    $('menu').style.display='none';setMobileUI(true);
+  } else {
+    R.domElement.requestPointerLock();
+  }
+}
+$('play').onclick=startPlay;
+$('play').addEventListener('touchend',e=>{
+  if(isMobile){e.preventDefault();startPlay();}
+},{passive:false});
 document.addEventListener('pointerlockchange',()=>{
+  if(isMobile)return;
   const lk=document.pointerLockElement===R.domElement;
   alive=lk&&hp>0;fire=false;locked=lk;send({t:lk?'join':'leave'});if(!lk)setPvp(false);
   if(lk)$('menu').style.display='none';else showMenu();
@@ -202,7 +312,7 @@ const rc=new THREE.Raycaster();
 function shoot(){
   ammo--;cool=.1;kick+=.022;ui();snd(220,.12,.15,'sawtooth');if(pvp)send({t:'f'});
   flash.visible=true;setTimeout(()=>flash.visible=false,40);
-  const sp=(keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD)?.012:.003;
+  const sp=(keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD||joyX||joyY)?.012:.003;
   rc.setFromCamera(new THREE.Vector2((Math.random()-.5)*sp,(Math.random()-.5)*sp),C);
   const list=[];
   bots.forEach(o=>{if(o.hp>0)list.push(...o.g.children)});
@@ -226,7 +336,7 @@ function loop(now){
   const dt=Math.min((now-last)/1000,.05);last=now;
   if(alive){
     const sp=(rs>0?0:keys.ShiftLeft?3:6.5)*dt;
-    const f=(keys.KeyW?1:0)-(keys.KeyS?1:0),s=(keys.KeyD?1:0)-(keys.KeyA?1:0),l=Math.hypot(f,s)||1;
+    const f=(keys.KeyW?1:0)-(keys.KeyS?1:0)+joyY,s=(keys.KeyD?1:0)-(keys.KeyA?1:0)+joyX,l=Math.hypot(f,s)||1;
     const mx=(-Math.sin(yaw)*f+Math.cos(yaw)*s)/l*sp,mz=(-Math.cos(yaw)*f-Math.sin(yaw)*s)/l*sp;
     if(!hit(P.x+mx,P.z,.4))P.x+=mx;
     if(!hit(P.x,P.z+mz,.4))P.z+=mz;
