@@ -43,9 +43,9 @@ canvas{display:block;touch-action:none}
 .mbtn:hover,.mbtn.active{background:#ffb62e;color:#1a1712}
 #touch{position:fixed;inset:0;pointer-events:none;display:none;z-index:5;user-select:none;-webkit-user-select:none}
 #joyZone{position:fixed;left:0;top:0;width:55%;height:100%;pointer-events:auto;touch-action:none}
-#joy{position:fixed;left:22px;bottom:86px;width:120px;height:120px;border-radius:50%;background:rgba(255,182,46,.15);border:2px solid rgba(255,182,46,.55);pointer-events:none;touch-action:none;transition:opacity .12s}
+#joy{position:fixed;left:22px;bottom:86px;width:120px;height:120px;border-radius:50%;background:rgba(255,182,46,.15);border:2px solid rgba(255,182,46,.55);pointer-events:none;touch-action:none;transition:opacity .12s;transform-origin:center center}
 #knob{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(255,182,46,.7)}
-.tbtn{position:fixed;border-radius:50%;background:rgba(255,182,46,.25);border:2px solid #ffb62e;color:#fff;font:bold 13px Verdana,sans-serif;pointer-events:auto;touch-action:none;display:flex;align-items:center;justify-content:center}
+.tbtn{position:fixed;border-radius:50%;background:rgba(255,182,46,.25);border:2px solid #ffb62e;color:#fff;font:bold 13px Verdana,sans-serif;pointer-events:auto;touch-action:none;display:flex;align-items:center;justify-content:center;transform-origin:center center}
 #bFire{right:24px;bottom:110px;width:78px;height:78px;background:rgba(255,64,64,.45);border-color:#ff4040}
 #bJump{right:112px;bottom:92px;width:58px;height:58px}
 #bRel{right:28px;bottom:198px;width:58px;height:58px}
@@ -53,7 +53,8 @@ canvas{display:block;touch-action:none}
 body.hud-edit #touch{display:block!important;z-index:25}
 body.hud-edit #joyZone{display:none}
 body.hud-edit #joy,body.hud-edit .tbtn{pointer-events:auto;outline:2px dashed #5cff5c;outline-offset:3px}
-#hudBar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:none;gap:10px;z-index:35;background:rgba(20,16,10,.92);border:2px solid #ffb62e;padding:10px 14px;border-radius:10px;align-items:center}
+#joy.hud-sel,.tbtn.hud-sel{outline:3px solid #ffb62e!important;box-shadow:0 0 12px rgba(255,182,46,.75)}
+#hudBar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:none;flex-wrap:wrap;gap:8px;z-index:35;background:rgba(20,16,10,.92);border:2px solid #ffb62e;padding:10px 14px;border-radius:10px;align-items:center;justify-content:center;max-width:95vw}
 body.hud-edit #hudBar{display:flex}
 #topBtns{position:fixed;top:12px;right:16px;display:flex;gap:8px;z-index:6;pointer-events:none}
 .topbtn{padding:6px 12px;border-radius:6px;background:rgba(20,16,10,.72);border:1px solid #ffb62e;color:#ffb62e;font:bold 13px Verdana,sans-serif;pointer-events:auto;cursor:pointer;touch-action:manipulation;display:none}
@@ -80,7 +81,9 @@ body.hud-edit #hudBar{display:flex}
   <div id="bWep" class="tbtn">ARMA</div>
 </div>
 <div id="hudBar">
-  <span style="font-size:12px;color:#fff;white-space:nowrap">Arraste os botões</span>
+  <span id="hudTargetLabel" style="font-size:12px;color:#fff;white-space:nowrap">Botão: TIRO</span>
+  <button class="mbtn" type="button" onclick="resizeSelectedHud(-0.15)">-</button>
+  <button class="mbtn" type="button" onclick="resizeSelectedHud(0.15)">+</button>
   <button class="mbtn" type="button" onclick="resetHudLayout()">Resetar</button>
   <button class="mbtn active" type="button" onclick="setHudEditMode(false)">Salvar HUD</button>
 </div>
@@ -164,6 +167,10 @@ const WEAPONS = [
   }
 ];
 
+function getWeaponById(id) {
+  return WEAPONS.find(w => w.id === id) || WEAPONS[0];
+}
+
 let curWepIdx = 0;
 const wepState = WEAPONS.map(w => ({ ammo: w.mag, res: w.reserve }));
 const curWep = () => WEAPONS[curWepIdx];
@@ -192,6 +199,43 @@ function applyWeaponVisual() {
   }
   if (flash && typeof THREE !== "undefined") {
     flash.position.set(0.28, -0.24, -0.45 - w.len * 0.75);
+  }
+}
+
+function createHeldGunMesh(wepId) {
+  if (!THREE || use2DFallback) return null;
+  const w = getWeaponById(wepId);
+  const g = new THREE.Group();
+
+  const body = new THREE.Mesh(
+    new THREE.BoxGeometry(w.id === "shotgun" ? 0.14 : 0.11, w.id === "pistol" ? 0.12 : 0.13, w.len),
+    new THREE.MeshLambertMaterial({ color: w.color })
+  );
+  body.position.set(0, 0, w.len * 0.35);
+  g.add(body);
+
+  const barrel = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.025, 0.025, w.len * 0.45, 6),
+    new THREE.MeshLambertMaterial({ color: 0x1c1c1c })
+  );
+  barrel.rotation.x = Math.PI / 2;
+  barrel.position.set(0, 0.02, w.len * 0.75);
+  g.add(barrel);
+
+  g.position.set(0.36, 1.12, 0.15);
+  return g;
+}
+
+function setCharacterWeapon(charObj, wepId) {
+  const validId = getWeaponById(wepId).id;
+  if (charObj.wepId === validId && charObj.gunMesh) return;
+  charObj.wepId = validId;
+  if (charObj.gunMesh && charObj.g && charObj.g.remove) {
+    charObj.g.remove(charObj.gunMesh);
+  }
+  if (charObj.g && charObj.g.add && THREE && !use2DFallback) {
+    charObj.gunMesh = createHeldGunMesh(validId);
+    if (charObj.gunMesh) charObj.g.add(charObj.gunMesh);
   }
 }
 
@@ -349,10 +393,12 @@ document.addEventListener("webkitfullscreenchange", () => {
   updateFullscreenButtons();
 });
 
-// Editor de HUD (posições salvas em porcentagem da tela)
+// Editor de HUD (posição e escala salvas no localStorage)
 const HUD_IDS = ["joy", "bFire", "bJump", "bRel", "bWep"];
+const HUD_NAMES = { joy: "Analógico", bFire: "TIRO", bJump: "PULO", bRel: "R", bWep: "ARMA" };
 let hudLayout = {};
 let hudEditMode = false;
+let selectedHudId = "bFire";
 let dragEl = null, dragId = null, dragTouchId = null, dragOffX = 0, dragOffY = 0;
 
 function loadHudLayout() {
@@ -369,15 +415,38 @@ function saveHudLayout() {
   } catch (_) {}
 }
 
+function updateHudSelectionUI() {
+  HUD_IDS.forEach(id => {
+    const el = $(id);
+    if (el) el.classList.toggle("hud-sel", hudEditMode && id === selectedHudId);
+  });
+  const cfg = hudLayout[selectedHudId] || {};
+  const sc = Math.round((cfg.scale || 1) * 100);
+  if ($("hudTargetLabel")) {
+    $("hudTargetLabel").textContent = (HUD_NAMES[selectedHudId] || selectedHudId) + " (" + sc + "%)";
+  }
+}
+
+function selectHudItem(id) {
+  if (!HUD_IDS.includes(id)) return;
+  selectedHudId = id;
+  updateHudSelectionUI();
+}
+
 function applyHudLayout() {
   const sz = getSize();
   HUD_IDS.forEach(id => {
     const el = $(id);
-    const cfg = hudLayout[id];
+    const cfg = hudLayout[id] || {};
     if (!el) return;
-    if (cfg && typeof cfg.px === "number" && typeof cfg.py === "number") {
-      const w = el.offsetWidth || 64;
-      const h = el.offsetHeight || 64;
+    const scale = typeof cfg.scale === "number" ? cfg.scale : 1;
+    el.style.transform = scale === 1 ? "" : ("scale(" + scale.toFixed(2) + ")");
+
+    if (typeof cfg.px === "number" && typeof cfg.py === "number") {
+      const baseW = el.offsetWidth || 64;
+      const baseH = el.offsetHeight || 64;
+      const w = baseW * scale;
+      const h = baseH * scale;
       const left = Math.max(6, Math.min(sz.w - w - 6, cfg.px * sz.w));
       const top = Math.max(6, Math.min(sz.h - h - 6, cfg.py * sz.h));
       el.style.left = left + "px";
@@ -391,10 +460,20 @@ function applyHudLayout() {
       el.style.bottom = "";
     }
   });
+  updateHudSelectionUI();
+}
+
+function resizeSelectedHud(delta) {
+  const cur = hudLayout[selectedHudId] || {};
+  const nextScale = Math.max(0.55, Math.min(1.85, (typeof cur.scale === "number" ? cur.scale : 1) + delta));
+  hudLayout[selectedHudId] = { ...cur, scale: +nextScale.toFixed(2) };
+  saveHudLayout();
+  applyHudLayout();
 }
 
 function resetHudLayout() {
   hudLayout = {};
+  selectedHudId = "bFire";
   saveHudLayout();
   applyHudLayout();
   resetJoyVisual();
@@ -425,6 +504,7 @@ HUD_IDS.forEach(id => {
     if (!hudEditMode) return;
     e.preventDefault();
     e.stopPropagation();
+    selectHudItem(id);
     if (dragTouchId !== null) return;
     const t = e.changedTouches[0];
     const r = el.getBoundingClientRect();
@@ -439,6 +519,7 @@ HUD_IDS.forEach(id => {
     if (!hudEditMode || e.button !== 0) return;
     e.preventDefault();
     e.stopPropagation();
+    selectHudItem(id);
     const r = el.getBoundingClientRect();
     dragEl = el;
     dragId = id;
@@ -451,15 +532,17 @@ HUD_IDS.forEach(id => {
 function moveDraggedHud(clientX, clientY) {
   if (!hudEditMode || !dragEl || !dragId) return;
   const sz = getSize();
-  const w = dragEl.offsetWidth || 64;
-  const h = dragEl.offsetHeight || 64;
+  const cfg = hudLayout[dragId] || {};
+  const scale = typeof cfg.scale === "number" ? cfg.scale : 1;
+  const w = (dragEl.offsetWidth || 64) * scale;
+  const h = (dragEl.offsetHeight || 64) * scale;
   const left = Math.max(6, Math.min(sz.w - w - 6, clientX - dragOffX));
   const top = Math.max(6, Math.min(sz.h - h - 6, clientY - dragOffY));
   dragEl.style.left = left + "px";
   dragEl.style.top = top + "px";
   dragEl.style.right = "auto";
   dragEl.style.bottom = "auto";
-  hudLayout[dragId] = { px: left / sz.w, py: top / sz.h };
+  hudLayout[dragId] = { ...cfg, px: left / sz.w, py: top / sz.h };
 }
 
 addEventListener("touchmove", e => {
@@ -641,12 +724,18 @@ function spawnBot(o) {
   o.g.position.set(pos.x, 0, pos.z);
   o.hp = 100;
   o.f = 1 + Math.random() * 2;
+  setCharacterWeapon(o, o.wepId || "rifle");
   o.g.visible = onlineCount() < 2;
 }
 
 for (let i = 0; i < 2; i++) {
-  const o = { x: 0, z: 0, hp: 100, rt: 0, f: 1, s: Math.random() < 0.5 ? 0.6 : -0.6, st: 2, g: null };
+  const o = {
+    x: 0, z: 0, hp: 100, rt: 0, f: 1,
+    s: Math.random() < 0.5 ? 0.6 : -0.6, st: 2,
+    g: null, wepId: i === 1 ? "shotgun" : "rifle", gunMesh: null
+  };
   o.g = createBotGroup(o);
+  setCharacterWeapon(o, o.wepId);
   bots.push(o);
   spawnBot(o);
 }
@@ -703,10 +792,11 @@ function send(o) {
   if (ws && ws.readyState === 1) ws.send(JSON.stringify(o));
 }
 
-function createOpponent(id, name) {
+function createOpponent(id, name, wepId = "rifle") {
   if (id === myId) return null;
   if (opponents[id]) {
     if (name) setOpponentName(opponents[id], name);
+    if (wepId) setCharacterWeapon(opponents[id], wepId);
     return opponents[id];
   }
   const pos = randomSpawn();
@@ -729,9 +819,11 @@ function createOpponent(id, name) {
 
   const op = {
     id, g, x: pos.x, z: pos.z, y: 0,
-    kills: 0, deaths: 0, name: "Jogador #" + id, label: null
+    kills: 0, deaths: 0, name: "Jogador #" + id, label: null,
+    wepId: "rifle", gunMesh: null
   };
   setOpponentName(op, name || ("Jogador #" + id));
+  setCharacterWeapon(op, wepId);
   opponents[id] = op;
   return op;
 }
@@ -793,7 +885,7 @@ function conn() {
   ws.onopen = () => {
     const n = (($("nick").value || playerName) || "Jogador").trim().slice(0, 16) || "Jogador";
     playerName = n;
-    if (alive || locked) send({ t: "join", name: playerName });
+    if (alive || locked) send({ t: "join", name: playerName, wep: curWep().id });
   };
   ws.onclose = () => {
     clearAllOpponents();
@@ -812,12 +904,13 @@ function conn() {
       lista.forEach(p => {
         const pid = typeof p === "object" ? p.id : p;
         const pname = typeof p === "object" ? p.name : ("Jogador #" + pid);
-        if (pid !== myId) createOpponent(pid, pname);
+        const pwep = typeof p === "object" && p.wep ? p.wep : "rifle";
+        if (pid !== myId) createOpponent(pid, pname, pwep);
       });
       updateModeLabel();
     } else if (m.t === "p_join") {
       if (m.id !== myId) {
-        createOpponent(m.id, m.name);
+        createOpponent(m.id, m.name, m.wep || "rifle");
         updateModeLabel();
       }
     } else if (m.t === "p_name") {
@@ -828,8 +921,9 @@ function conn() {
       removeOpponent(m.id);
     } else if (m.t === "s") {
       if (m.fromId && m.fromId !== myId) {
-        const op = opponents[m.fromId] || createOpponent(m.fromId);
+        const op = opponents[m.fromId] || createOpponent(m.fromId, null, m.wep || "rifle");
         op.x = m.x; op.z = m.z; op.y = m.y;
+        if (m.wep) setCharacterWeapon(op, m.wep);
       }
     } else if (m.t === "h") {
       if (alive && rs <= 0) {
@@ -846,6 +940,9 @@ function conn() {
     } else if (m.t === "a") {
       dealt += m.d;
     } else if (m.t === "f") {
+      if (m.fromId && m.fromId !== myId && opponents[m.fromId] && m.wep) {
+        setCharacterWeapon(opponents[m.fromId], m.wep);
+      }
       playRemoteGunSound(m.wep);
     }
   };
@@ -989,6 +1086,7 @@ function selectWeapon(idx) {
   applyWeaponVisual();
   playSwitchSound();
   ui();
+  if (alive) send({ t: "wep", wep: curWep().id });
 }
 
 const ui = () => {
@@ -1095,32 +1193,35 @@ function resetJoyVisual() {
 
 function placeDynamicJoy(clientX, clientY) {
   const sz = getSize();
-  const half = 60;
+  const scale = (hudLayout.joy && typeof hudLayout.joy.scale === "number") ? hudLayout.joy.scale : 1;
+  const half = 60 * scale;
   const cx = Math.max(half + 10, Math.min(sz.w * 0.5, clientX));
   const cy = Math.max(half + 10, Math.min(sz.h - half - 10, clientY));
   joyOriginX = cx;
   joyOriginY = cy;
   joy.style.bottom = "auto";
   joy.style.right = "auto";
-  joy.style.left = (cx - half) + "px";
-  joy.style.top = (cy - half) + "px";
+  joy.style.left = (cx - 60) + "px";
+  joy.style.top = (cy - 60) + "px";
   knob.style.left = "35px";
   knob.style.top = "35px";
 }
 
 function updateDynamicJoy(clientX, clientY) {
+  const scale = (hudLayout.joy && typeof hudLayout.joy.scale === "number") ? hudLayout.joy.scale : 1;
+  const maxR = JOY_MAX_R * scale;
   let dx = clientX - joyOriginX;
   let dy = clientY - joyOriginY;
   const dist = Math.hypot(dx, dy);
-  if (dist > JOY_MAX_R) {
-    dx = (dx / dist) * JOY_MAX_R;
-    dy = (dy / dist) * JOY_MAX_R;
+  if (dist > maxR) {
+    dx = (dx / dist) * maxR;
+    dy = (dy / dist) * maxR;
   }
-  const scale = joySens / 10;
-  joyX = Math.max(-1.6, Math.min(1.6, (dx / JOY_MAX_R) * scale));
-  joyY = Math.max(-1.6, Math.min(1.6, (-dy / JOY_MAX_R) * scale));
-  knob.style.left = (35 + dx) + "px";
-  knob.style.top = (35 + dy) + "px";
+  const sensScale = joySens / 10;
+  joyX = Math.max(-1.6, Math.min(1.6, (dx / maxR) * sensScale));
+  joyY = Math.max(-1.6, Math.min(1.6, (-dy / maxR) * sensScale));
+  knob.style.left = (35 + dx / scale) + "px";
+  knob.style.top = (35 + dy / scale) + "px";
 }
 
 joyZone.addEventListener("touchstart", e => {
@@ -1301,7 +1402,7 @@ function fecharMenu() {
   setMobileUI(true);
   updateModeLabel();
   renderFrame();
-  send({ t: "join", name: playerName });
+  send({ t: "join", name: playerName, wep: curWep().id });
 
   const inputEl = getInputElement();
   if (!isMobile && inputEl && inputEl.requestPointerLock) {
@@ -1546,7 +1647,7 @@ function loop(now) {
 
     if ((sendT -= dt) <= 0) {
       sendT = 0.05;
-      send({ t: "s", x: +P.x.toFixed(2), z: +P.z.toFixed(2), y: +py.toFixed(2) });
+      send({ t: "s", x: +P.x.toFixed(2), z: +P.z.toFixed(2), y: +py.toFixed(2), wep: curWep().id });
     }
   }
 
