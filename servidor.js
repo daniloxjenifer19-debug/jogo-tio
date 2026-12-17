@@ -34,16 +34,43 @@ const servidor = http.createServer((pedido, resposta) => {
 });
 
 const wss = new WebSocket.Server({ server: servidor });
-let jogadores = [];
+let proximoId = 1;
+// Mapa: id -> { ws, ativo }
+const jogadores = new Map();
 
-function sincronizarSala() {
-    jogadores = jogadores.filter((cliente) => cliente.readyState === WebSocket.OPEN);
-    jogadores.forEach((cliente, idx) => {
-        cliente.send(JSON.stringify({ t: "room", n: jogadores.length, i: idx }));
-    });
+function broadcast(payload, excluirId = null) {
+    const texto = JSON.stringify(payload);
+    for (const [id, info] of jogadores.entries()) {
+        if (id !== excluirId && info.ws.readyState === WebSocket.OPEN) {
+            info.ws.send(texto);
+        }
+    }
+}
+
+function sincronizarJogadores() {
+    const ativos = [];
+    for (const [id, info] of jogadores.entries()) {
+        if (info.ws.readyState === WebSocket.OPEN && info.ativo) {
+            ativos.push(id);
+        }
+    }
+
+    for (const [id, info] of jogadores.entries()) {
+        if (info.ws.readyState === WebSocket.OPEN) {
+            info.ws.send(JSON.stringify({
+                t: "lobby",
+                myId: id,
+                players: ativos,
+                count: ativos.length
+            }));
+        }
+    }
 }
 
 wss.on("connection", (ws) => {
+    const id = proximoId++;
+    jogadores.set(id, { ws, ativo: false });
+
     ws.on("message", (bruto) => {
         let msg;
         try {
@@ -52,28 +79,37 @@ wss.on("connection", (ws) => {
             return;
         }
 
+        const atual = jogadores.get(id);
+        if (!atual) return;
+
         if (msg.t === "join") {
-            if (!jogadores.includes(ws)) {
-                if (jogadores.length >= 2) return;
-                jogadores.push(ws);
-            }
-            sincronizarSala();
+            atual.ativo = true;
+            sincronizarJogadores();
+            broadcast({ t: "p_join", id }, id);
         } else if (msg.t === "leave") {
-            jogadores = jogadores.filter((cliente) => cliente !== ws);
-            sincronizarSala();
+            atual.ativo = false;
+            broadcast({ t: "p_leave", id }, id);
+            sincronizarJogadores();
         } else if (["s", "h", "k", "a", "f"].includes(msg.t)) {
-            jogadores.forEach((outro) => {
-                if (outro !== ws && outro.readyState === WebSocket.OPEN) {
-                    outro.send(JSON.stringify(msg));
+            // Se houver alvo específico (ex: tiro/dano em um id), manda só pra ele; senão manda pros outros
+            if (msg.targetId && jogadores.has(msg.targetId)) {
+                const alvo = jogadores.get(msg.targetId);
+                if (alvo.ws.readyState === WebSocket.OPEN) {
+                    alvo.ws.send(JSON.stringify({ ...msg, fromId: id }));
                 }
-            });
+            } else {
+                broadcast({ ...msg, fromId: id }, id);
+            }
         }
     });
 
     ws.on("close", () => {
-        const estavaNaSala = jogadores.includes(ws);
-        jogadores = jogadores.filter((cliente) => cliente !== ws);
-        if (estavaNaSala) sincronizarSala();
+        const estavaAtivo = jogadores.get(id)?.ativo;
+        jogadores.delete(id);
+        if (estavaAtivo) {
+            broadcast({ t: "p_leave", id });
+            sincronizarJogadores();
+        }
     });
 });
 
