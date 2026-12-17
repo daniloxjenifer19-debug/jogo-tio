@@ -33,12 +33,10 @@ canvas{display:block;touch-action:none}
 #menu{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(20,16,10,.82);z-index:20}
 #menu.hide{display:none!important}
 #box{position:relative;max-width:440px;margin:16px;padding:28px 32px;background:#2a2318;border:2px solid #ffb62e}
-#closeX{position:fixed;top:14px;right:16px;width:44px;height:44px;border-radius:8px;border:2px solid #ffb62e;background:#2a2318;color:#ffb62e;font:bold 22px Verdana,sans-serif;cursor:pointer;touch-action:manipulation;z-index:30;display:flex;align-items:center;justify-content:center}
+#closeX{position:fixed;top:14px;right:16px;width:46px;height:46px;border-radius:8px;border:2px solid #ffb62e;background:#2a2318;color:#ffb62e;font:bold 24px Verdana,sans-serif;cursor:pointer;touch-action:manipulation;z-index:30;display:flex;align-items:center;justify-content:center}
 #closeX:hover{background:#ffb62e;color:#1a1712}
 #box h1{margin:0 0 8px;font-size:28px}
 #box p{margin:8px 0;line-height:1.5;color:#e8d9b8;font-size:14px}
-#play{margin-top:14px;padding:12px 26px;font:bold 16px Verdana,sans-serif;background:#ffb62e;color:#1a1712;border:0;cursor:pointer;touch-action:manipulation;position:relative;z-index:25}
-#play:hover{background:#ffd070}
 #touch{position:fixed;inset:0;pointer-events:none;display:none;z-index:5;user-select:none;-webkit-user-select:none}
 #joy{position:fixed;left:22px;bottom:86px;width:120px;height:120px;border-radius:50%;background:rgba(255,182,46,.15);border:2px solid rgba(255,182,46,.55);pointer-events:auto;touch-action:none}
 #knob{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(255,182,46,.7)}
@@ -50,7 +48,7 @@ canvas{display:block;touch-action:none}
 </style>
 </head>
 <body>
-<button id="closeX" type="button" aria-label="Fechar menu e jogar">✕</button>
+<button id="closeX" type="button" aria-label="Fechar menu" onclick="fecharMenu()">✕</button>
 <div id="cross"><i></i><i></i><i></i><i></i></div>
 <div id="dmg"></div>
 <div id="mode">Contra bots</div>
@@ -73,7 +71,6 @@ canvas{display:block;touch-action:none}
   <p><label>Seu nome <input id="nick" type="text" maxlength="16" placeholder="Digite seu nome"></label></p>
   <p>W A S D andar &nbsp; Mouse mirar &nbsp; Clique atirar<br>R recarregar &nbsp; Espaço pular &nbsp; Shift andar devagar<br>Esc pausar &nbsp; Tab (segurar) placar</p>
   <p><label>Sensibilidade <input id="sens" type="range" min="1" max="20" step="1" value="8"> <b id="sv">8</b></label></p>
-  <button id="play" type="button">Jogar</button>
 </div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -471,7 +468,6 @@ function showMenu() {
   starting = false;
   $("title").textContent = (kills || deaths || ammo < 30) ? "Jogo pausado" : "Tiro Rápido";
   $("msg").textContent = "Com 1 jogador há bots. Com 2 ou mais jogadores reais, os bots saem e vira Mata-Mata Geral.";
-  $("play").textContent = "Jogar";
   $("menu").classList.remove("hide");
   $("menu").style.display = "flex";
   $("closeX").style.display = "flex";
@@ -577,19 +573,26 @@ $("bPause").onclick = () => {
   showMenu();
 };
 
-function startPlay() {
+function fecharMenu() {
+  const m = document.getElementById("menu");
+  const x = document.getElementById("closeX");
+  if (m) {
+    m.classList.add("hide");
+    m.style.display = "none";
+  }
+  if (x) x.style.display = "none";
+
   if (starting) return;
   starting = true;
-  playerName = (($("nick").value || playerName) || "Jogador").trim().slice(0, 16) || "Jogador";
-  $("nick").value = playerName;
+
+  const nickEl = document.getElementById("nick");
+  playerName = ((nickEl && nickEl.value) || playerName || "Jogador").trim().slice(0, 16) || "Jogador";
+  if (nickEl) nickEl.value = playerName;
   try { localStorage.setItem("nick", playerName); } catch (_) {}
   if (hp <= 0) respawn();
 
   alive = true;
   locked = true;
-  $("menu").classList.add("hide");
-  $("menu").style.display = "none";
-  $("closeX").style.display = "none";
   setMobileUI(true);
   updateModeLabel();
   send({ t: "join", name: playerName });
@@ -598,18 +601,6 @@ function startPlay() {
     try { R.domElement.requestPointerLock(); } catch (_) {}
   }
 }
-
-$("play").addEventListener("pointerdown", e => {
-  e.preventDefault();
-  startPlay();
-});
-$("play").addEventListener("click", startPlay);
-
-$("closeX").addEventListener("pointerdown", e => {
-  e.preventDefault();
-  startPlay();
-});
-$("closeX").addEventListener("click", startPlay);
 
 document.addEventListener("pointerlockchange", () => {
   if (isMobile) return;
