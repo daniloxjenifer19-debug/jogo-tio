@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt">
+<html lang="pt-BR">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
@@ -29,24 +29,35 @@ canvas{display:block;touch-action:none}
 #tab th,#tab td{padding:6px 10px;text-align:right}
 #tab th:first-child,#tab td:first-child{text-align:left}
 #tab th{font-weight:normal;opacity:.75;border-bottom:1px solid #5a4a28}
-#sens{width:180px;accent-color:#ffb62e;vertical-align:middle}
+.slider{width:165px;accent-color:#ffb62e;vertical-align:middle}
 #nick{padding:7px 10px;width:190px;max-width:100%;background:#1a1712;color:#fff;border:1px solid #ffb62e;font:bold 14px Verdana,sans-serif}
 #menu{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(20,16,10,.82);z-index:20}
 #menu.hide{display:none!important}
-#box{position:relative;max-width:440px;margin:16px;padding:28px 32px;background:#2a2318;border:2px solid #ffb62e}
+#box{position:relative;max-width:440px;margin:16px;padding:24px 28px;background:#2a2318;border:2px solid #ffb62e;max-height:88vh;overflow-y:auto}
 #closeX{position:fixed;top:14px;right:16px;width:46px;height:46px;border-radius:8px;border:2px solid #ffb62e;background:#2a2318;color:#ffb62e;font:bold 24px Verdana,sans-serif;cursor:pointer;touch-action:manipulation;z-index:30;display:flex;align-items:center;justify-content:center}
 #closeX:hover{background:#ffb62e;color:#1a1712}
-#box h1{margin:0 0 8px;font-size:28px}
-#box p{margin:8px 0;line-height:1.5;color:#e8d9b8;font-size:14px}
+#box h1{margin:0 0 8px;font-size:26px}
+#box p{margin:8px 0;line-height:1.45;color:#e8d9b8;font-size:13px}
+.rowBtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.mbtn{padding:8px 12px;border-radius:6px;border:1px solid #ffb62e;background:#1a1712;color:#ffb62e;font:bold 12px Verdana,sans-serif;cursor:pointer;touch-action:manipulation}
+.mbtn:hover,.mbtn.active{background:#ffb62e;color:#1a1712}
 #touch{position:fixed;inset:0;pointer-events:none;display:none;z-index:5;user-select:none;-webkit-user-select:none}
-#joy{position:fixed;left:22px;bottom:86px;width:120px;height:120px;border-radius:50%;background:rgba(255,182,46,.15);border:2px solid rgba(255,182,46,.55);pointer-events:auto;touch-action:none}
+#joyZone{position:fixed;left:0;top:0;width:55%;height:100%;pointer-events:auto;touch-action:none}
+#joy{position:fixed;left:22px;bottom:86px;width:120px;height:120px;border-radius:50%;background:rgba(255,182,46,.15);border:2px solid rgba(255,182,46,.55);pointer-events:none;touch-action:none;transition:opacity .12s}
 #knob{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(255,182,46,.7)}
 .tbtn{position:fixed;border-radius:50%;background:rgba(255,182,46,.25);border:2px solid #ffb62e;color:#fff;font:bold 13px Verdana,sans-serif;pointer-events:auto;touch-action:none;display:flex;align-items:center;justify-content:center}
 #bFire{right:24px;bottom:110px;width:78px;height:78px;background:rgba(255,64,64,.45);border-color:#ff4040}
 #bJump{right:112px;bottom:92px;width:58px;height:58px}
 #bRel{right:28px;bottom:198px;width:58px;height:58px}
 #bWep{right:112px;bottom:164px;width:64px;height:64px;background:rgba(255,182,46,.32)}
-#bPause{position:fixed;top:12px;right:16px;padding:6px 12px;border-radius:6px;background:rgba(20,16,10,.7);border:1px solid #ffb62e;color:#ffb62e;font-size:13px;pointer-events:auto;display:none;z-index:6}
+body.hud-edit #touch{display:block!important;z-index:25}
+body.hud-edit #joyZone{display:none}
+body.hud-edit #joy,body.hud-edit .tbtn{pointer-events:auto;outline:2px dashed #5cff5c;outline-offset:3px}
+#hudBar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:none;gap:10px;z-index:35;background:rgba(20,16,10,.92);border:2px solid #ffb62e;padding:10px 14px;border-radius:10px;align-items:center}
+body.hud-edit #hudBar{display:flex}
+#topBtns{position:fixed;top:12px;right:16px;display:flex;gap:8px;z-index:6;pointer-events:none}
+.topbtn{padding:6px 12px;border-radius:6px;background:rgba(20,16,10,.72);border:1px solid #ffb62e;color:#ffb62e;font:bold 13px Verdana,sans-serif;pointer-events:auto;cursor:pointer;touch-action:manipulation;display:none}
+.topbtn:hover{background:#ffb62e;color:#1a1712}
 </style>
 </head>
 <body>
@@ -61,19 +72,35 @@ canvas{display:block;touch-action:none}
   <div><small>Munição</small><span id="ammo">30 / 90</span><span id="wepBadge">[1] Rifle</span></div>
 </div>
 <div id="touch">
+  <div id="joyZone"></div>
   <div id="joy"><div id="knob"></div></div>
   <div id="bFire" class="tbtn">TIRO</div>
   <div id="bJump" class="tbtn">PULO</div>
   <div id="bRel" class="tbtn">R</div>
   <div id="bWep" class="tbtn">ARMA</div>
 </div>
-<button id="bPause">Pausar</button>
+<div id="hudBar">
+  <span style="font-size:12px;color:#fff;white-space:nowrap">Arraste os botões</span>
+  <button class="mbtn" type="button" onclick="resetHudLayout()">Resetar</button>
+  <button class="mbtn active" type="button" onclick="setHudEditMode(false)">Salvar HUD</button>
+</div>
+<div id="topBtns">
+  <button id="bHudGame" class="topbtn" type="button" onclick="setHudEditMode(true)">HUD</button>
+  <button id="bFsGame" class="topbtn" type="button" onclick="toggleFullscreen()">Tela Cheia</button>
+  <button id="bPause" class="topbtn" type="button">Pausar</button>
+</div>
 <div id="menu"><div id="box">
   <h1 id="title">Tiro Rápido</h1>
   <p id="msg">Com 1 jogador há bots. Com 2 ou mais jogadores reais, os bots saem e vira Mata-Mata Geral.</p>
-  <p><label>O teu nome <input id="nick" type="text" maxlength="16" placeholder="Escreve o teu nome"></label></p>
-  <p>W A S D andar &nbsp; Rato mirar &nbsp; Clique atirar<br>1 2 3 ou Scroll trocar arma &nbsp; R recarregar<br>Espaço saltar &nbsp; Shift andar &nbsp; Tab placar</p>
-  <p><label>Sensibilidade <input id="sens" type="range" min="1" max="20" step="1" value="8"> <b id="sv">8</b></label></p>
+  <p><label>Seu nome <input id="nick" type="text" maxlength="16" placeholder="Digite seu nome"></label></p>
+  <p>W A S D andar &nbsp; Mouse mirar &nbsp; Clique atirar<br>1 2 3 ou Scroll trocar arma &nbsp; R recarregar<br>Espaço pular &nbsp; Shift andar &nbsp; F tela cheia &nbsp; Tab placar</p>
+  <p><label>Sensibilidade Mira <input id="sens" class="slider" type="range" min="1" max="20" step="1" value="8"> <b id="sv">8</b></label></p>
+  <p><label>Sens. Analógico <input id="joySens" class="slider" type="range" min="1" max="20" step="1" value="10"> <b id="jsv">10</b></label></p>
+  <div class="rowBtns">
+    <button id="bFsMenu" class="mbtn" type="button" onclick="toggleFullscreen()">Tela Cheia</button>
+    <button id="bHudMenu" class="mbtn" type="button" onclick="setHudEditMode(true)">Configurar HUD</button>
+    <button class="mbtn" type="button" onclick="resetHudLayout()">Resetar HUD</button>
+  </div>
 </div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -102,7 +129,7 @@ const WEAPONS = [
   {
     id: "shotgun",
     key: "2",
-    name: "Caçadeira",
+    name: "Escopeta",
     mag: 8,
     reserve: 32,
     fireRate: 0.68,
@@ -193,7 +220,6 @@ function initRenderer() {
       sun.position.set(18, 36, 14);
       S.add(sun);
 
-      // Chão de areia da arena compacta (36x36) + área externa de montanhas
       const ground = new THREE.Mesh(
         new THREE.PlaneGeometry(140, 140),
         new THREE.MeshLambertMaterial({ color: 0xb89a64 })
@@ -209,7 +235,6 @@ function initRenderer() {
       arenaFloor.position.y = 0.02;
       S.add(arenaFloor);
 
-      // Montanhas ao fundo no horizonte
       const mtMat = new THREE.MeshLambertMaterial({ color: 0x8e8068 });
       [[-45, -55, 22, 16], [-18, -62, 28, 22], [16, -60, 26, 19], [48, -52, 24, 15],
        [-55, 10, 20, 14], [55, 5, 22, 16]].forEach(([mx, mz, mr, mh]) => {
@@ -281,9 +306,197 @@ function syncViewport() {
     canvas2D.width = sz.w;
     canvas2D.height = sz.h;
   }
+  applyHudLayout();
+  if (!joyActive) resetJoyVisual();
 }
 addEventListener("resize", syncViewport);
 addEventListener("orientationchange", () => setTimeout(syncViewport, 120));
+
+function isFullscreenNow() {
+  return !!(document.fullscreenElement || document.webkitFullscreenElement);
+}
+
+function updateFullscreenButtons() {
+  const active = isFullscreenNow();
+  const label = active ? "Sair Tela Cheia" : "Tela Cheia";
+  if ($("bFsMenu")) $("bFsMenu").textContent = label;
+  if ($("bFsGame")) $("bFsGame").textContent = label;
+}
+
+async function toggleFullscreen() {
+  try {
+    if (!isFullscreenNow()) {
+      const root = document.documentElement;
+      if (root.requestFullscreen) await root.requestFullscreen();
+      else if (root.webkitRequestFullscreen) await root.webkitRequestFullscreen();
+    } else {
+      if (document.exitFullscreen) await document.exitFullscreen();
+      else if (document.webkitExitFullscreen) await document.webkitExitFullscreen();
+    }
+  } catch (_) {}
+  setTimeout(() => {
+    syncViewport();
+    updateFullscreenButtons();
+  }, 120);
+}
+
+document.addEventListener("fullscreenchange", () => {
+  syncViewport();
+  updateFullscreenButtons();
+});
+document.addEventListener("webkitfullscreenchange", () => {
+  syncViewport();
+  updateFullscreenButtons();
+});
+
+// Editor de HUD (posições salvas em porcentagem da tela)
+const HUD_IDS = ["joy", "bFire", "bJump", "bRel", "bWep"];
+let hudLayout = {};
+let hudEditMode = false;
+let dragEl = null, dragId = null, dragTouchId = null, dragOffX = 0, dragOffY = 0;
+
+function loadHudLayout() {
+  try {
+    hudLayout = JSON.parse(localStorage.getItem("hudLayout") || "{}") || {};
+  } catch (_) {
+    hudLayout = {};
+  }
+}
+
+function saveHudLayout() {
+  try {
+    localStorage.setItem("hudLayout", JSON.stringify(hudLayout));
+  } catch (_) {}
+}
+
+function applyHudLayout() {
+  const sz = getSize();
+  HUD_IDS.forEach(id => {
+    const el = $(id);
+    const cfg = hudLayout[id];
+    if (!el) return;
+    if (cfg && typeof cfg.px === "number" && typeof cfg.py === "number") {
+      const w = el.offsetWidth || 64;
+      const h = el.offsetHeight || 64;
+      const left = Math.max(6, Math.min(sz.w - w - 6, cfg.px * sz.w));
+      const top = Math.max(6, Math.min(sz.h - h - 6, cfg.py * sz.h));
+      el.style.left = left + "px";
+      el.style.top = top + "px";
+      el.style.right = "auto";
+      el.style.bottom = "auto";
+    } else {
+      el.style.left = "";
+      el.style.top = "";
+      el.style.right = "";
+      el.style.bottom = "";
+    }
+  });
+}
+
+function resetHudLayout() {
+  hudLayout = {};
+  saveHudLayout();
+  applyHudLayout();
+  resetJoyVisual();
+}
+
+function setHudEditMode(on) {
+  hudEditMode = !!on;
+  document.body.classList.toggle("hud-edit", hudEditMode);
+  if (hudEditMode) {
+    fire = false;
+    resetJoyVisual();
+    $("menu").classList.add("hide");
+    $("menu").style.display = "none";
+    $("closeX").style.display = "none";
+    $("touch").style.display = "block";
+    applyHudLayout();
+  } else {
+    saveHudLayout();
+    setMobileUI(alive);
+    if (!alive) showMenu();
+  }
+}
+
+HUD_IDS.forEach(id => {
+  const el = $(id);
+  if (!el) return;
+  el.addEventListener("touchstart", e => {
+    if (!hudEditMode) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (dragTouchId !== null) return;
+    const t = e.changedTouches[0];
+    const r = el.getBoundingClientRect();
+    dragEl = el;
+    dragId = id;
+    dragTouchId = t.identifier;
+    dragOffX = t.clientX - r.left;
+    dragOffY = t.clientY - r.top;
+  }, { passive: false });
+
+  el.addEventListener("mousedown", e => {
+    if (!hudEditMode || e.button !== 0) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const r = el.getBoundingClientRect();
+    dragEl = el;
+    dragId = id;
+    dragTouchId = "mouse";
+    dragOffX = e.clientX - r.left;
+    dragOffY = e.clientY - r.top;
+  });
+});
+
+function moveDraggedHud(clientX, clientY) {
+  if (!hudEditMode || !dragEl || !dragId) return;
+  const sz = getSize();
+  const w = dragEl.offsetWidth || 64;
+  const h = dragEl.offsetHeight || 64;
+  const left = Math.max(6, Math.min(sz.w - w - 6, clientX - dragOffX));
+  const top = Math.max(6, Math.min(sz.h - h - 6, clientY - dragOffY));
+  dragEl.style.left = left + "px";
+  dragEl.style.top = top + "px";
+  dragEl.style.right = "auto";
+  dragEl.style.bottom = "auto";
+  hudLayout[dragId] = { px: left / sz.w, py: top / sz.h };
+}
+
+addEventListener("touchmove", e => {
+  if (!hudEditMode || dragTouchId === null) return;
+  for (const t of e.changedTouches) {
+    if (t.identifier === dragTouchId) {
+      e.preventDefault();
+      moveDraggedHud(t.clientX, t.clientY);
+    }
+  }
+}, { passive: false });
+
+addEventListener("touchend", e => {
+  if (!hudEditMode || dragTouchId === null) return;
+  for (const t of e.changedTouches) {
+    if (t.identifier === dragTouchId) {
+      dragEl = null; dragId = null; dragTouchId = null;
+      saveHudLayout();
+    }
+  }
+});
+
+addEventListener("mousemove", e => {
+  if (hudEditMode && dragTouchId === "mouse") {
+    moveDraggedHud(e.clientX, e.clientY);
+  }
+});
+
+addEventListener("mouseup", () => {
+  if (hudEditMode && dragTouchId === "mouse") {
+    dragEl = null; dragId = null; dragTouchId = null;
+    saveHudLayout();
+  }
+});
+
+loadHudLayout();
+applyHudLayout();
 
 function addObstacle(x, z, w, d, h, c, trimColor) {
   const entry = { x1: x - w / 2, x2: x + w / 2, z1: z - d / 2, z2: z + d / 2, x, z, w, d, c, m: null };
@@ -308,7 +521,6 @@ function addObstacle(x, z, w, d, h, c, trimColor) {
   boxes.push(entry);
 }
 
-// Muralhas exteriores compactas da arena aim_map (36x36)
 const WALL_C = 0xb59863;
 const TRIM_C = 0x8e7446;
 addObstacle(0, -18, 37, 1.2, 4.4, WALL_C, TRIM_C);
@@ -316,42 +528,34 @@ addObstacle(0, 18, 37, 1.2, 4.4, WALL_C, TRIM_C);
 addObstacle(-18, 0, 1.2, 36, 4.4, WALL_C, TRIM_C);
 addObstacle(18, 0, 1.2, 36, 4.4, WALL_C, TRIM_C);
 
-// Torres / estruturas de fundo inspiradas na imagem
 if (S && !use2DFallback) {
   const towerMat = new THREE.MeshLambertMaterial({ color: 0xa88b58 });
   const archMat = new THREE.MeshLambertMaterial({ color: 0x5c492e });
-  // Torre esquerda traseira
   const tLeft = new THREE.Mesh(new THREE.BoxGeometry(4.2, 6.2, 4.2), towerMat);
   tLeft.position.set(-16.5, 3.1, -16.5);
   S.add(tLeft);
-  // Torre direita traseira
   const tRight = new THREE.Mesh(new THREE.BoxGeometry(4.6, 5.6, 3.2), towerMat);
   tRight.position.set(6.5, 2.8, -17.2);
   S.add(tRight);
-  // Arco / porta no fundo
   const arch = new THREE.Mesh(new THREE.BoxGeometry(2.4, 2.6, 1.4), archMat);
   arch.position.set(6.5, 1.3, -17.1);
   S.add(arch);
 }
 
-// Muretas baixas de cobertura no pátio
 addObstacle(-9.5, 8.5, 7.5, 0.9, 1.35, 0x9f8252, TRIM_C);
 addObstacle(9.5, 8.5, 7.5, 0.9, 1.35, 0x9f8252, TRIM_C);
 addObstacle(-9.5, -8.5, 7.5, 0.9, 1.35, 0x9f8252, TRIM_C);
 addObstacle(9.5, -8.5, 7.5, 0.9, 1.35, 0x9f8252, TRIM_C);
 
-// Caixotes de madeira (claro) e caixotes militares (verde-escuro)
 const WOOD_C = 0x9c7a44;
 const MIL_C = 0x3b4d2b;
 
-// Centro / meio da arena
 addObstacle(-2.4, 2.2, 1.6, 1.6, 3.1, MIL_C);
 addObstacle(-0.8, 2.5, 1.4, 1.4, 1.4, WOOD_C);
 addObstacle(2.5, 1.4, 1.6, 1.6, 3.1, MIL_C);
 addObstacle(4.1, 1.7, 1.3, 1.3, 1.3, WOOD_C);
 addObstacle(0.5, -0.5, 1.5, 1.5, 1.5, WOOD_C);
 
-// Flancos e frente/fundo
 addObstacle(-6.5, 11.5, 1.6, 1.6, 1.6, WOOD_C);
 addObstacle(7.2, 11.2, 1.7, 1.7, 1.7, WOOD_C);
 addObstacle(-11.5, 0.5, 1.6, 1.6, 2.9, MIL_C);
@@ -379,6 +583,16 @@ $("sens").oninput = e => {
   sens = +e.target.value;
   $("sv").textContent = sens;
   try { localStorage.setItem("sens", sens); } catch (_) {}
+};
+
+let joySens = 10;
+try { joySens = +localStorage.getItem("joySens") || 10; } catch (_) {}
+$("joySens").value = joySens;
+$("jsv").textContent = joySens;
+$("joySens").oninput = e => {
+  joySens = +e.target.value;
+  $("jsv").textContent = joySens;
+  try { localStorage.setItem("joySens", joySens); } catch (_) {}
 };
 
 const P = { x: 0, z: 14 };
@@ -790,7 +1004,7 @@ const ui = () => {
 function drawTab() {
   const row = (n, k, m, d) => "<tr><td>" + n + "</td><td>" + k + "</td><td>" + m + "</td><td>" + d + "</td></tr>";
   let html = "<table><tr><th>Jogador</th><th>Abates</th><th>Mortes</th><th>Dano</th></tr>" +
-    row(playerName + " (Tu)", kills, deaths, dealt);
+    row(playerName + " (Você)", kills, deaths, dealt);
   Object.values(opponents).forEach(op => {
     html += row(op.name, op.kills || 0, op.deaths || 0, "-");
   });
@@ -813,7 +1027,7 @@ function hurt(n) {
       send({ t: "k", victimId: myId, targetId: lastAttackerId });
     }
     rs = 2.5;
-    $("banner").textContent = "Caíste! A renascer...";
+    $("banner").textContent = "Você caiu! Renascendo...";
     $("banner").style.display = "block";
   }
   ui();
@@ -821,7 +1035,8 @@ function hurt(n) {
 
 function showMenu() {
   starting = false;
-  $("title").textContent = (kills || deaths) ? "Jogo em pausa" : "Tiro Rápido";
+  updateFullscreenButtons();
+  $("title").textContent = (kills || deaths) ? "Jogo pausado" : "Tiro Rápido";
   $("msg").textContent = "Com 1 jogador há bots. Com 2 ou mais jogadores reais, os bots saem e vira Mata-Mata Geral.";
   $("menu").classList.remove("hide");
   $("menu").style.display = "flex";
@@ -841,7 +1056,7 @@ function leaveSession(closeSocket = false) {
 }
 
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden) {
+  if (document.hidden && !hudEditMode) {
     leaveSession(false);
     showMenu();
   }
@@ -850,58 +1065,107 @@ addEventListener("pagehide", () => leaveSession(true));
 addEventListener("beforeunload", () => leaveSession(true));
 
 const isMobile = ("ontouchstart" in window) || navigator.maxTouchPoints > 0;
-let joyX = 0, joyY = 0, joyId = null, lookId = null, lastLX = 0, lastLY = 0;
+let joyX = 0, joyY = 0, joyId = null, joyActive = false;
+let joyOriginX = 0, joyOriginY = 0;
+let lookId = null, lastLX = 0, lastLY = 0;
+const JOY_MAX_R = 40;
 
 function setMobileUI(on) {
   if (!isMobile) return;
   $("touch").style.display = on ? "block" : "none";
   $("bPause").style.display = on ? "block" : "none";
+  $("bFsGame").style.display = on ? "block" : "none";
+  $("bHudGame").style.display = on ? "block" : "none";
+  updateFullscreenButtons();
+  applyHudLayout();
+  if (!on) resetJoyVisual();
 }
 
-const joy = $("joy"), knob = $("knob");
-joy.addEventListener("touchstart", e => {
-  e.preventDefault();
-  const t = e.changedTouches[0];
-  joyId = t.identifier;
-  moveJoy(t);
-}, { passive: false });
+const joyZone = $("joyZone"), joy = $("joy"), knob = $("knob");
 
-joy.addEventListener("touchmove", e => {
-  e.preventDefault();
-  for (const t of e.changedTouches) if (t.identifier === joyId) moveJoy(t);
-}, { passive: false });
+function resetJoyVisual() {
+  joyActive = false;
+  joyId = null;
+  joyX = 0;
+  joyY = 0;
+  applyHudLayout();
+  knob.style.left = "35px";
+  knob.style.top = "35px";
+}
 
-const endJoy = e => {
-  for (const t of e.changedTouches) if (t.identifier === joyId) {
-    joyId = null; joyX = 0; joyY = 0;
-    knob.style.left = "35px"; knob.style.top = "35px";
-  }
-};
-joy.addEventListener("touchend", endJoy);
-joy.addEventListener("touchcancel", endJoy);
+function placeDynamicJoy(clientX, clientY) {
+  const sz = getSize();
+  const half = 60;
+  const cx = Math.max(half + 10, Math.min(sz.w * 0.5, clientX));
+  const cy = Math.max(half + 10, Math.min(sz.h - half - 10, clientY));
+  joyOriginX = cx;
+  joyOriginY = cy;
+  joy.style.bottom = "auto";
+  joy.style.right = "auto";
+  joy.style.left = (cx - half) + "px";
+  joy.style.top = (cy - half) + "px";
+  knob.style.left = "35px";
+  knob.style.top = "35px";
+}
 
-function moveJoy(t) {
-  const r = joy.getBoundingClientRect();
-  let dx = t.clientX - r.left - 35;
-  let dy = t.clientY - r.top - 35;
+function updateDynamicJoy(clientX, clientY) {
+  let dx = clientX - joyOriginX;
+  let dy = clientY - joyOriginY;
   const dist = Math.hypot(dx, dy);
-  if (dist > 35) { dx = dx / dist * 35; dy = dy / dist * 35; }
-  joyX = dx / 35; joyY = -dy / 35;
+  if (dist > JOY_MAX_R) {
+    dx = (dx / dist) * JOY_MAX_R;
+    dy = (dy / dist) * JOY_MAX_R;
+  }
+  const scale = joySens / 10;
+  joyX = Math.max(-1.6, Math.min(1.6, (dx / JOY_MAX_R) * scale));
+  joyY = Math.max(-1.6, Math.min(1.6, (-dy / JOY_MAX_R) * scale));
   knob.style.left = (35 + dx) + "px";
   knob.style.top = (35 + dy) + "px";
 }
 
+joyZone.addEventListener("touchstart", e => {
+  if (!alive || hudEditMode) return;
+  e.preventDefault();
+  if (joyId !== null) return;
+  const t = e.changedTouches[0];
+  joyId = t.identifier;
+  joyActive = true;
+  placeDynamicJoy(t.clientX, t.clientY);
+  updateDynamicJoy(t.clientX, t.clientY);
+}, { passive: false });
+
+joyZone.addEventListener("touchmove", e => {
+  if (!alive || !joyActive || hudEditMode) return;
+  e.preventDefault();
+  for (const t of e.changedTouches) {
+    if (t.identifier === joyId) {
+      updateDynamicJoy(t.clientX, t.clientY);
+    }
+  }
+}, { passive: false });
+
+const endJoy = e => {
+  for (const t of e.changedTouches) {
+    if (t.identifier === joyId) {
+      resetJoyVisual();
+    }
+  }
+};
+joyZone.addEventListener("touchend", endJoy);
+joyZone.addEventListener("touchcancel", endJoy);
+
 function attachLookEvents(el) {
   if (!el) return;
   el.addEventListener("touchstart", e => {
-    if (!alive) return;
+    if (!alive || hudEditMode) return;
     for (const t of e.changedTouches) {
+      if (t.identifier === joyId) continue;
       if (lookId === null) { lookId = t.identifier; lastLX = t.clientX; lastLY = t.clientY; }
     }
   }, { passive: false });
 
   el.addEventListener("touchmove", e => {
-    if (!alive) return;
+    if (!alive || hudEditMode) return;
     e.preventDefault();
     for (const t of e.changedTouches) {
       if (t.identifier === lookId) {
@@ -921,14 +1185,15 @@ function attachLookEvents(el) {
 }
 attachLookEvents(getInputElement());
 
-$("bFire").addEventListener("touchstart", e => { e.preventDefault(); if (alive) fire = true; }, { passive: false });
-$("bFire").addEventListener("touchend", () => { fire = false; });
-$("bFire").addEventListener("touchcancel", () => { fire = false; });
-$("bJump").addEventListener("touchstart", e => { e.preventDefault(); keys.Space = 1; }, { passive: false });
-$("bJump").addEventListener("touchend", () => { keys.Space = 0; });
-$("bRel").addEventListener("touchstart", e => { e.preventDefault(); doReload(); }, { passive: false });
-$("bWep").addEventListener("touchstart", e => { e.preventDefault(); selectWeapon(curWepIdx + 1); }, { passive: false });
+$("bFire").addEventListener("touchstart", e => { if (hudEditMode) return; e.preventDefault(); if (alive) fire = true; }, { passive: false });
+$("bFire").addEventListener("touchend", () => { if (!hudEditMode) fire = false; });
+$("bFire").addEventListener("touchcancel", () => { if (!hudEditMode) fire = false; });
+$("bJump").addEventListener("touchstart", e => { if (hudEditMode) return; e.preventDefault(); keys.Space = 1; }, { passive: false });
+$("bJump").addEventListener("touchend", () => { if (!hudEditMode) keys.Space = 0; });
+$("bRel").addEventListener("touchstart", e => { if (hudEditMode) return; e.preventDefault(); doReload(); }, { passive: false });
+$("bWep").addEventListener("touchstart", e => { if (hudEditMode) return; e.preventDefault(); selectWeapon(curWepIdx + 1); }, { passive: false });
 $("bPause").onclick = () => {
+  if (hudEditMode) setHudEditMode(false);
   leaveSession(false);
   showMenu();
 };
@@ -1012,6 +1277,7 @@ function renderFrame() {
 }
 
 function fecharMenu() {
+  if (hudEditMode) setHudEditMode(false);
   const m = document.getElementById("menu");
   const x = document.getElementById("closeX");
   if (m) {
@@ -1068,6 +1334,7 @@ addEventListener("keydown", e => {
   else if (e.code === "Digit2") selectWeapon(1);
   else if (e.code === "Digit3") selectWeapon(2);
   else if (e.code === "KeyR") doReload();
+  else if (e.code === "KeyF") toggleFullscreen();
   else if (e.code === "Tab") { e.preventDefault(); $("tab").style.display = "block"; drawTab(); }
 });
 
@@ -1082,10 +1349,10 @@ addEventListener("wheel", e => {
   selectWeapon(curWepIdx + (e.deltaY > 0 ? 1 : -1));
 }, { passive: true });
 
-addEventListener("mousedown", e => { if (alive && e.button === 0) fire = true; });
+addEventListener("mousedown", e => { if (alive && !hudEditMode && e.button === 0) fire = true; });
 addEventListener("mouseup", () => { fire = false; });
 addEventListener("mousemove", e => {
-  if (!alive) return;
+  if (!alive || hudEditMode) return;
   yaw -= e.movementX * sens * 0.00028;
   pitch = Math.max(-1.5, Math.min(1.5, pitch - e.movementY * sens * 0.00028));
 });
@@ -1205,7 +1472,7 @@ function loop(now) {
   const dt = Math.min((now - last) / 1000, 0.05);
   last = now;
 
-  if (alive) {
+  if (alive && !hudEditMode) {
     const sp = (rs > 0 ? 0 : keys.ShiftLeft ? 3 : 6.5) * dt;
     const f = (keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0) + joyY;
     const s = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0) + joyX;
