@@ -14,7 +14,7 @@ canvas{display:block;touch-action:none}
 #scopeLines.active{display:block}
 #scopeLines::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(92,255,92,.45)}
 #scopeLines::after{content:"";position:absolute;top:0;bottom:0;left:50%;width:1px;background:rgba(92,255,92,.45)}
-#zoomBadge{position:fixed;top:44px;left:16px;font-size:12px;color:#5cff5c;text-shadow:0 0 4px #000;pointer-events:none;z-index:6}
+#zoomBadge{position:fixed;top:64px;left:16px;font-size:12px;color:#5cff5c;text-shadow:0 0 4px #000;pointer-events:none;z-index:6}
 #hud{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:flex-end;padding:14px 26px;font-size:34px;font-weight:bold;pointer-events:none;text-shadow:0 0 6px #000;z-index:6}
 #hud small{display:block;font-size:12px;font-weight:normal;opacity:.8}
 #hud div:nth-child(2){text-align:center}
@@ -33,8 +33,14 @@ canvas{display:block;touch-action:none}
 .dmgNum span{font-size:12px;color:#ffd070;font-weight:700;margin-left:4px}
 #dmg{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(transparent 40%,#c00 130%);z-index:4}
 #mode{position:fixed;top:12px;left:16px;font-size:13px;text-shadow:0 0 4px #000;pointer-events:none;z-index:6}
-#top{position:fixed;top:10px;left:50%;transform:translateX(-50%);display:none;text-align:center;font-weight:bold;font-size:20px;text-shadow:0 0 6px #000;pointer-events:none;z-index:6}
-#top small{display:block;font-size:12px;font-weight:normal;opacity:.8}
+#matchClock{position:fixed;top:32px;left:16px;font-size:14px;font-weight:bold;color:#ffd070;text-shadow:0 0 5px #000;pointer-events:none;z-index:6}
+#killFeed{position:fixed;top:12px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:5px;align-items:center;pointer-events:none;z-index:11;max-width:92vw}
+.kfItem{background:rgba(20,16,10,.86);border:1px solid rgba(255,182,46,.75);color:#fff2d6;padding:4px 11px;border-radius:6px;font-size:12px;font-weight:bold;text-shadow:0 1px 2px #000;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.45)}
+.kfItem .killer{color:#5cff5c}
+.kfItem .victim{color:#ff5c5c}
+.kfItem .tag{color:#ff4747;margin-left:4px;font-size:11px}
+#top{position:fixed;top:54px;left:50%;transform:translateX(-50%);display:none;text-align:center;font-weight:bold;font-size:17px;text-shadow:0 0 6px #000;pointer-events:none;z-index:6}
+#top small{display:block;font-size:11px;font-weight:normal;opacity:.85}
 #banner{position:fixed;top:30%;left:0;right:0;text-align:center;font-size:28px;font-weight:bold;text-shadow:0 0 8px #000;pointer-events:none;display:none;z-index:9}
 #tab{position:fixed;top:18%;left:50%;transform:translateX(-50%);display:none;min-width:440px;max-width:92vw;padding:14px 18px;background:rgba(20,16,10,.88);border:1px solid #ffb62e;font-size:15px;z-index:9}
 #tab table{width:100%;border-collapse:collapse}
@@ -49,6 +55,16 @@ canvas{display:block;touch-action:none}
 #menu.hide{display:none!important}
 #box{position:relative;max-width:470px;width:92vw;margin:16px;padding:22px 26px;background:#2a2318;border:2px solid #ffb62e;max-height:88vh;overflow-y:auto;box-sizing:border-box}
 .subBox{position:relative;max-width:750px;width:94vw;margin:16px;padding:22px 24px;background:#2a2318;border:2px solid #ffb62e;max-height:88vh;overflow-y:auto;box-sizing:border-box}
+.voteBox{max-width:560px}
+.mvpCard{background:#1a1712;border:1px solid #ffb62e;border-radius:8px;padding:12px 14px;margin:10px 0 14px}
+.mvpBanner{font-size:16px;font-weight:bold;color:#5cff5c;margin-bottom:8px}
+.voteGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.voteCard{background:#1a1712;border:1px solid #8c6d32;border-radius:8px;padding:12px;color:#e8d9b8;text-align:left;cursor:pointer;touch-action:manipulation;font-family:Verdana,sans-serif}
+.voteCard:hover{border-color:#ffb62e}
+.voteCard.voted{border-color:#5cff5c;background:#222c1d;color:#fff}
+.voteCard strong{display:block;font-size:14px;color:#ffb62e;margin-bottom:4px}
+.voteCard small{display:block;font-size:11px;color:#d8c7a3;margin-bottom:6px}
+.voteCount{display:inline-block;font-size:12px;font-weight:bold;color:#5cff5c}
 .modalSplit{display:flex;gap:18px;align-items:stretch;flex-wrap:wrap}
 .modalControls{flex:1.25;min-width:260px}
 .modalPreview{flex:0.9;min-width:210px;background:#1a1712;border:1px solid #8c6d32;border-radius:8px;padding:12px;display:flex;flex-direction:column;align-items:center;justify-content:space-between}
@@ -95,7 +111,9 @@ body.hud-edit #hudBar{display:flex}
 <div id="dmgPopups"></div>
 <div id="dmg"></div>
 <div id="mode">Contra bots</div>
+<div id="matchClock">Tempo: 02:30 • Arena Deserto</div>
 <div id="zoomBadge"></div>
+<div id="killFeed"></div>
 <div id="top"></div><div id="banner"></div><div id="tab"></div>
 <div id="hud">
   <div><small>Vida</small><span id="hp">100</span></div>
@@ -126,13 +144,19 @@ body.hud-edit #hudBar{display:flex}
 
 <div id="menu"><div id="box">
   <h1 id="title">Tiro Rápido</h1>
-  <p id="msg">Com 1 jogador há bots. Com 2 ou mais jogadores reais, os bots saem e vira Mata-Mata Geral.</p>
+  <p id="msg">Cada partida dura 2m30s e depois abre a votação de mapa com o Top Killer da rodada.</p>
   <p><label>Seu nome <input id="nick" type="text" maxlength="16" placeholder="Digite seu nome"></label></p>
   <div class="rowBtns">
     <button class="mbtn" type="button" onclick="openSubModal('charModal')">Menu Boneco (Roupas)</button>
     <button class="mbtn" type="button" onclick="openSubModal('skinModal')">Menu Skin Armas</button>
+    <button class="mbtn" type="button" onclick="openMapVoteModal(true)">Votar Mapa Agora</button>
   </div>
   <p>W A S D andar &nbsp; Mouse mirar &nbsp; Clique atirar &nbsp; Botão Direito: Zoom Sniper<br>1 2 3 4 ou Scroll trocar arma &nbsp; R recarregar<br>Espaço pular &nbsp; Shift andar &nbsp; F tela cheia &nbsp; Tab placar</p>
+  <p><label>Duração da Partida <select id="matchDurSel" class="mbtn" onchange="setMatchDuration(+this.value)">
+    <option value="120">2 minutos (02:00)</option>
+    <option value="150" selected>2 minutos e meio (02:30)</option>
+    <option value="180">3 minutos (03:00)</option>
+  </select></label></p>
   <p><label>Sensibilidade Mira <input id="sens" class="slider" type="range" min="1" max="20" step="1" value="8"> <b id="sv">8</b></label></p>
   <p><label>Sens. Analógico <input id="joySens" class="slider" type="range" min="1" max="20" step="1" value="10"> <b id="jsv">10</b></label></p>
   <div class="rowBtns">
@@ -188,11 +212,233 @@ body.hud-edit #hudBar{display:flex}
   </div>
 </div></div>
 
+<!-- MENU 3: FIM DE RODADA, QUEM FEZ MAIS KILL E VOTAÇÃO DE MAPA -->
+<div id="voteModal" class="subModal"><div class="subBox voteBox">
+  <h2 id="voteTitle">Fim da Rodada — Votação de Mapa</h2>
+  <p id="voteSubtitle">O próximo mapa inicia em <b id="voteTimer">10s</b>.</p>
+  <div class="mvpCard">
+    <div id="mvpWinner" class="mvpBanner">Top Killer: —</div>
+    <div id="mvpList"></div>
+  </div>
+  <p><b>Vote no próximo mapa:</b></p>
+  <div id="voteMapGrid" class="voteGrid"></div>
+  <div class="rowBtns">
+    <button class="mbtn active" type="button" onclick="applyVotedMapAndStart()">Iniciar Próximo Mapa Agora</button>
+  </div>
+</div></div>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 
-// Queda de dano por distância bem clara: perto bate forte, longe cai bastante
+const MAPS = [
+  {
+    id: "desert",
+    name: "Arena Deserto",
+    desc: "Areia dourada, muralhas de pedra e caixas de suprimento.",
+    sky: 0xc9b48a,
+    ground: 0xb89a64,
+    floor: 0xc5a56d,
+    wall: 0xb59863,
+    trim: 0x8e7446,
+    cover: 0x9f8252
+  },
+  {
+    id: "industrial",
+    name: "Base Industrial",
+    desc: "Concreto escuro, estruturas metálicas e cobertura média.",
+    sky: 0x6f7a85,
+    ground: 0x495057,
+    floor: 0x5c646d,
+    wall: 0x7a828c,
+    trim: 0x3b4046,
+    cover: 0x676f78
+  },
+  {
+    id: "outpost",
+    name: "Pátio Tático",
+    desc: "Piso de grama seca, barricadas militares e rotas rápidas.",
+    sky: 0x8ea88c,
+    ground: 0x5c6e46,
+    floor: 0x6d7f52,
+    wall: 0x8a846e,
+    trim: 0x4f4b3c,
+    cover: 0x7c7458
+  }
+];
+
+let curMapId = "desert";
+let matchDurationSec = 150; // 2m30s padrão (entre 2 e 3 minutos)
+let matchTimeLeft = matchDurationSec;
+let voteCountdown = 10;
+let voteOpen = false;
+let myMapVote = null;
+let mapVotes = { desert: 0, industrial: 0, outpost: 0 };
+
+const getMap = id => MAPS.find(m => m.id === id) || MAPS[0];
+
+function setMatchDuration(sec) {
+  matchDurationSec = Math.max(120, Math.min(180, +sec || 150));
+  matchTimeLeft = matchDurationSec;
+  if ($("matchDurSel")) $("matchDurSel").value = String(matchDurationSec);
+  updateMatchClockUI();
+}
+
+function formatClock(sec) {
+  const s = Math.max(0, Math.ceil(sec));
+  const mm = String(Math.floor(s / 60)).padStart(2, "0");
+  const ss = String(s % 60).padStart(2, "0");
+  return `${mm}:${ss}`;
+}
+
+function updateMatchClockUI() {
+  const el = $("matchClock");
+  if (!el) return;
+  const mp = getMap(curMapId);
+  el.textContent = `Tempo: ${formatClock(matchTimeLeft)} • ${mp.name}`;
+  el.style.color = matchTimeLeft <= 15 ? "#ff5c5c" : "#ffd070";
+}
+
+function pushKillFeed(killerName, victimName, isHead = false) {
+  const feed = $("killFeed");
+  if (!feed) return;
+  const item = document.createElement("div");
+  item.className = "kfItem";
+  const headBadge = isHead ? `<span class="tag">[HEAD]</span>` : "";
+  item.innerHTML = `<span class="killer">${escapeHtml(killerName || "Alguém")}</span> ➔ <span class="victim">${escapeHtml(victimName || "Alvo")}</span>${headBadge}`;
+  feed.prepend(item);
+  while (feed.children.length > 4) feed.removeChild(feed.lastChild);
+  setTimeout(() => { if (item.parentNode) item.parentNode.removeChild(item); }, 4200);
+}
+
+function escapeHtml(str) {
+  return String(str || "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
+}
+
+function getLeaderboardSorted() {
+  const rows = [
+    { name: `${playerName} (Você)`, kills, deaths, dealt, isMe: true }
+  ];
+  Object.values(opponents).forEach(op => {
+    rows.push({
+      name: op.name || `Jogador #${op.id}`,
+      kills: op.kills || 0,
+      deaths: op.deaths || 0,
+      dealt: null,
+      isMe: false
+    });
+  });
+  return rows.sort((a, b) => (b.kills - a.kills) || (a.deaths - b.deaths));
+}
+
+function renderVoteModal() {
+  const sorted = getLeaderboardSorted();
+  const top = sorted[0];
+  const mvpEl = $("mvpWinner");
+  const listEl = $("mvpList");
+  if (mvpEl) {
+    mvpEl.textContent = top
+      ? `Quem mais fez kill: ${top.name} — ${top.kills} ${top.kills === 1 ? "abate" : "abates"}!`
+      : "Sem abates registrados";
+  }
+  if (listEl) {
+    listEl.innerHTML = sorted.slice(0, 5).map((r, i) =>
+      `<div style="font-size:12px;color:#e8d9b8;margin:3px 0">#${i + 1} <b>${escapeHtml(r.name)}</b> — ${r.kills} kills • ${r.deaths} mortes</div>`
+    ).join("");
+  }
+
+  const grid = $("voteMapGrid");
+  if (grid) {
+    grid.innerHTML = "";
+    MAPS.forEach(mp => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "voteCard" + (myMapVote === mp.id ? " voted" : "");
+      const votes = (mapVotes[mp.id] || 0) + (myMapVote === mp.id ? 1 : 0);
+      btn.innerHTML = `<strong>${mp.name}</strong><small>${mp.desc}</small><span class="voteCount">Votos: ${votes}</span>`;
+      btn.onclick = () => {
+        myMapVote = mp.id;
+        send({ t: "mapVote", map: mp.id });
+        renderVoteModal();
+      };
+      grid.appendChild(btn);
+    });
+  }
+  if ($("voteTimer")) $("voteTimer").textContent = `${Math.max(1, Math.ceil(voteCountdown))}s`;
+}
+
+function openMapVoteModal(manual = false) {
+  voteOpen = true;
+  fire = false;
+  voteCountdown = manual ? 12 : 10;
+  mapVotes = { desert: 0, industrial: 0, outpost: 0 };
+  if ($("voteTitle")) $("voteTitle").textContent = manual ? "Votação de Mapa" : "Tempo Encerrado — Votação de Mapa";
+  renderVoteModal();
+  const m = $("voteModal");
+  if (m) m.classList.add("open");
+  if (document.pointerLockElement && document.exitPointerLock) {
+    try { document.exitPointerLock(); } catch (_) {}
+  }
+}
+
+function pickWinningMap() {
+  let best = MAPS[0];
+  let bestCount = -1;
+  MAPS.forEach(mp => {
+    const c = (mapVotes[mp.id] || 0) + (myMapVote === mp.id ? 1 : 0);
+    if (c > bestCount) {
+      bestCount = c;
+      best = mp;
+    }
+  });
+  if (bestCount === 0 && !myMapVote) {
+    const idx = MAPS.findIndex(m => m.id === curMapId);
+    best = MAPS[(idx + 1) % MAPS.length];
+  }
+  return best.id;
+}
+
+let groundMesh = null, arenaFloorMesh = null;
+const obstacleMeshes = [];
+
+function applyMapTheme(mapId) {
+  const mp = getMap(mapId);
+  curMapId = mp.id;
+  if (S && !use2DFallback && typeof THREE !== "undefined") {
+    S.background = new THREE.Color(mp.sky);
+    S.fog = new THREE.Fog(mp.sky, 16, 95);
+    if (R) R.setClearColor(mp.sky, 1);
+    if (groundMesh && groundMesh.material) groundMesh.material.color.setHex(mp.ground);
+    if (arenaFloorMesh && arenaFloorMesh.material) arenaFloorMesh.material.color.setHex(mp.floor);
+    obstacleMeshes.forEach(({ mesh, kind }) => {
+      if (!mesh || !mesh.material) return;
+      if (kind === "wall") mesh.material.color.setHex(mp.wall);
+      else if (kind === "trim") mesh.material.color.setHex(mp.trim);
+      else if (kind === "cover") mesh.material.color.setHex(mp.cover);
+    });
+  }
+  updateMatchClockUI();
+}
+
+function applyVotedMapAndStart() {
+  const nextId = pickWinningMap();
+  voteOpen = false;
+  myMapVote = null;
+  const vm = $("voteModal");
+  if (vm) vm.classList.remove("open");
+  kills = 0;
+  deaths = 0;
+  dealt = 0;
+  odealt = 0;
+  matchTimeLeft = matchDurationSec;
+  applyMapTheme(nextId);
+  respawn();
+  pushKillFeed("Arena", `Novo mapa: ${getMap(nextId).name}`, false);
+  fecharMenu();
+}
+
 const WEAPONS = [
   {
     id: "rifle", key: "1", name: "Rifle",
@@ -287,7 +533,7 @@ let myShirt = "hunter_suit";
 let myPants = "hunter_tights";
 let skinMenuWepIdx = 0;
 let gunSkinsByWep = { rifle: "default", shotgun: "default", pistol: "default", sniper: "carbon" };
-let scopeLevel = 0; // 0 = sem zoom, 1 = zoom 1, 2 = zoom 2
+let scopeLevel = 0;
 
 try {
   myHat = localStorage.getItem("myHat") || "katniss_braid";
@@ -315,9 +561,7 @@ function applyScopeUI() {
   const ov = $("scopeOverlay");
   const ln = $("scopeLines");
   const zb = $("zoomBadge");
-  if (ov) {
-    ov.className = scopeLevel === 1 ? "z1" : scopeLevel === 2 ? "z2" : "";
-  }
+  if (ov) ov.className = scopeLevel === 1 ? "z1" : scopeLevel === 2 ? "z2" : "";
   if (ln) ln.classList.toggle("active", scopeLevel > 0 && w.id === "sniper");
   if (zb) {
     if (w.id === "sniper") {
@@ -330,9 +574,7 @@ function applyScopeUI() {
     C.fov = zooms[scopeLevel] || 75;
     C.updateProjectionMatrix();
   }
-  if (gun) {
-    gun.visible = !(w.id === "sniper" && scopeLevel > 0);
-  }
+  if (gun) gun.visible = !(w.id === "sniper" && scopeLevel > 0);
 }
 
 function cycleScope() {
@@ -428,7 +670,6 @@ function drawCharPreview() {
   ctx.fillStyle = "rgba(0,0,0,0.35)";
   ctx.beginPath(); ctx.ellipse(cx, 188, 34, 7, 0, 0, Math.PI * 2); ctx.fill();
 
-  // Trança lateral se for o estilo feminino da imagem
   if (hat.kind === "braid") {
     ctx.fillStyle = hexCss(hat.color);
     ctx.beginPath(); ctx.arc(cx, 40, 16, Math.PI, 0); ctx.fill();
@@ -439,49 +680,41 @@ function drawCharPreview() {
     }
   }
 
-  // Pernas
   const legW = isFem ? 9.5 : 12;
   ctx.fillStyle = pants.isShort ? skin : hexCss(pants.color);
   ctx.fillRect(cx - 14, 134, legW, 46);
   ctx.fillRect(cx + 4.5, 134, legW, 46);
 
-  // Calça ou bermuda
   ctx.fillStyle = hexCss(pants.color);
   const legLen = pants.isShort ? 26 : 46;
   ctx.fillRect(cx - 15, 114, legW + 2, legLen);
   ctx.fillRect(cx + 3.5, 114, legW + 2, legLen);
 
-  // Joelheiras
   if (pants.kneePad) {
     ctx.fillStyle = "#111214";
     ctx.fillRect(cx - 15, 150, legW + 2, 7);
     ctx.fillRect(cx + 3.5, 150, legW + 2, 7);
   }
 
-  // Botas / tênis
   ctx.fillStyle = pants.kneePad ? "#242629" : "#d9e048";
   ctx.fillRect(cx - 18, 178, 15, 8);
   ctx.fillRect(cx + 3.5, 178, 15, 8);
 
-  // Cintura / cinto
   ctx.fillStyle = "#1b1c1e";
   ctx.fillRect(cx - 18, 108, 36, 7);
 
-  // Tronco (mais acinturado no traje feminino)
   ctx.fillStyle = hexCss(shirt.color);
   const torsoW = isFem ? 36 : 46;
   ctx.beginPath();
   ctx.roundRect(cx - torsoW / 2, 68, torsoW, 42, 7);
   ctx.fill();
 
-  // Detalhes laterais claros no traje da caçadora
   if (shirt.trim) {
     ctx.fillStyle = hexCss(shirt.trim);
     ctx.fillRect(cx - torsoW / 2 - 1, 70, 5, 22);
     ctx.fillRect(cx + torsoW / 2 - 4, 70, 5, 22);
   }
 
-  // Braços
   const armX = isFem ? 18 : 23;
   ctx.fillStyle = hexCss(shirt.color);
   ctx.fillRect(cx - armX - 8, 72, 8, 22);
@@ -490,17 +723,14 @@ function drawCharPreview() {
   ctx.fillRect(cx - armX - 8, 94, 8, 20);
   ctx.fillRect(cx + armX, 94, 8, 20);
 
-  // Pescoço e cabeça
   ctx.fillStyle = skin;
   ctx.fillRect(cx - 5, 58, 10, 12);
   ctx.beginPath(); ctx.arc(cx, 44, 15, 0, Math.PI * 2); ctx.fill();
 
-  // Olhos
   ctx.fillStyle = "#141414";
   ctx.fillRect(cx - 6, 42, 3.5, 3);
   ctx.fillRect(cx + 2.5, 42, 3.5, 3);
 
-  // Gorro / boné / capacete
   if (hat.kind !== "none" && hat.kind !== "braid" && hat.color !== null) {
     ctx.fillStyle = hexCss(hat.color);
     ctx.beginPath(); ctx.arc(cx, 39, 16, Math.PI, 0); ctx.fill();
@@ -863,17 +1093,18 @@ function setOpponentOutfit(op, hatId, shirtId, pantsId) {
 
 function initRenderer() {
   const sz = getSize();
+  const mp = getMap(curMapId);
   if (typeof THREE === "undefined") { use2DFallback = true; }
   else {
     try {
       S = new THREE.Scene();
-      S.background = new THREE.Color(0xc9b48a);
-      S.fog = new THREE.Fog(0xc9b48a, 16, 95);
+      S.background = new THREE.Color(mp.sky);
+      S.fog = new THREE.Fog(mp.sky, 16, 95);
       C = new THREE.PerspectiveCamera(75, sz.w / sz.h, 0.1, 220);
       C.rotation.order = "YXZ";
       S.add(C);
       R = new THREE.WebGLRenderer({ antialias: false, powerPreference: "default" });
-      R.setClearColor(0xc9b48a, 1);
+      R.setClearColor(mp.sky, 1);
       R.setSize(sz.w, sz.h);
       R.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
       document.body.prepend(R.domElement);
@@ -883,20 +1114,20 @@ function initRenderer() {
       sun.position.set(18, 36, 14);
       S.add(sun);
 
-      const ground = new THREE.Mesh(
+      groundMesh = new THREE.Mesh(
         new THREE.PlaneGeometry(140, 140),
-        new THREE.MeshLambertMaterial({ color: 0xb89a64 })
+        new THREE.MeshLambertMaterial({ color: mp.ground })
       );
-      ground.rotation.x = -Math.PI / 2;
-      S.add(ground);
+      groundMesh.rotation.x = -Math.PI / 2;
+      S.add(groundMesh);
 
-      const arenaFloor = new THREE.Mesh(
+      arenaFloorMesh = new THREE.Mesh(
         new THREE.PlaneGeometry(36, 36),
-        new THREE.MeshLambertMaterial({ color: 0xc5a56d })
+        new THREE.MeshLambertMaterial({ color: mp.floor })
       );
-      arenaFloor.rotation.x = -Math.PI / 2;
-      arenaFloor.position.y = 0.02;
-      S.add(arenaFloor);
+      arenaFloorMesh.rotation.x = -Math.PI / 2;
+      arenaFloorMesh.position.y = 0.02;
+      S.add(arenaFloorMesh);
 
       const mtMat = new THREE.MeshLambertMaterial({ color: 0x8e8068 });
       [[-45, -55, 22, 16], [-18, -62, 28, 22], [16, -60, 26, 19], [48, -52, 24, 15],
@@ -1099,24 +1330,28 @@ addEventListener("mouseup", () => { if (hudEditMode && dragTouchId === "mouse") 
 
 loadHudLayout(); applyHudLayout();
 
-function addObstacle(x, z, w, d, h, c, trimColor) {
-  const entry = { x1: x - w / 2, x2: x + w / 2, z1: z - d / 2, z2: z + d / 2, x, z, w, d, c, m: null };
+function addObstacle(x, z, w, d, h, c, trimColor, kind = "cover") {
+  const mp = getMap(curMapId);
+  const col = kind === "wall" ? mp.wall : kind === "cover" ? mp.cover : c;
+  const entry = { x1: x - w / 2, x2: x + w / 2, z1: z - d / 2, z2: z + d / 2, x, z, w, d, c: col, m: null };
   if (S && !use2DFallback) {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshLambertMaterial({ color: c }));
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshLambertMaterial({ color: col }));
     m.position.set(x, h / 2, z); S.add(m); entry.m = m;
+    obstacleMeshes.push({ mesh: m, kind });
     if (trimColor) {
-      const cap = new THREE.Mesh(new THREE.BoxGeometry(w + 0.08, 0.22, d + 0.08), new THREE.MeshLambertMaterial({ color: trimColor }));
+      const cap = new THREE.Mesh(new THREE.BoxGeometry(w + 0.08, 0.22, d + 0.08), new THREE.MeshLambertMaterial({ color: mp.trim }));
       cap.position.set(x, h - 0.11, z); S.add(cap);
+      obstacleMeshes.push({ mesh: cap, kind: "trim" });
     }
   }
   boxes.push(entry);
 }
 
 const WALL_C = 0xb59863, TRIM_C = 0x8e7446;
-addObstacle(0, -18, 37, 1.2, 4.4, WALL_C, TRIM_C);
-addObstacle(0, 18, 37, 1.2, 4.4, WALL_C, TRIM_C);
-addObstacle(-18, 0, 1.2, 36, 4.4, WALL_C, TRIM_C);
-addObstacle(18, 0, 1.2, 36, 4.4, WALL_C, TRIM_C);
+addObstacle(0, -18, 37, 1.2, 4.4, WALL_C, TRIM_C, "wall");
+addObstacle(0, 18, 37, 1.2, 4.4, WALL_C, TRIM_C, "wall");
+addObstacle(-18, 0, 1.2, 36, 4.4, WALL_C, TRIM_C, "wall");
+addObstacle(18, 0, 1.2, 36, 4.4, WALL_C, TRIM_C, "wall");
 if (S && !use2DFallback) {
   const towerMat = new THREE.MeshLambertMaterial({ color: 0xa88b58 });
   const archMat = new THREE.MeshLambertMaterial({ color: 0x5c492e });
@@ -1124,22 +1359,22 @@ if (S && !use2DFallback) {
   const tRight = new THREE.Mesh(new THREE.BoxGeometry(4.6, 5.6, 3.2), towerMat); tRight.position.set(6.5, 2.8, -17.2); S.add(tRight);
   const arch = new THREE.Mesh(new THREE.BoxGeometry(2.4, 2.6, 1.4), archMat); arch.position.set(6.5, 1.3, -17.1); S.add(arch);
 }
-addObstacle(-9.5, 8.5, 7.5, 0.9, 1.35, 0x9f8252, TRIM_C);
-addObstacle(9.5, 8.5, 7.5, 0.9, 1.35, 0x9f8252, TRIM_C);
-addObstacle(-9.5, -8.5, 7.5, 0.9, 1.35, 0x9f8252, TRIM_C);
-addObstacle(9.5, -8.5, 7.5, 0.9, 1.35, 0x9f8252, TRIM_C);
+addObstacle(-9.5, 8.5, 7.5, 0.9, 1.35, 0x9f8252, TRIM_C, "cover");
+addObstacle(9.5, 8.5, 7.5, 0.9, 1.35, 0x9f8252, TRIM_C, "cover");
+addObstacle(-9.5, -8.5, 7.5, 0.9, 1.35, 0x9f8252, TRIM_C, "cover");
+addObstacle(9.5, -8.5, 7.5, 0.9, 1.35, 0x9f8252, TRIM_C, "cover");
 const WOOD_C = 0x9c7a44, MIL_C = 0x3b4d2b;
-addObstacle(-2.4, 2.2, 1.6, 1.6, 3.1, MIL_C);
-addObstacle(-0.8, 2.5, 1.4, 1.4, 1.4, WOOD_C);
-addObstacle(2.5, 1.4, 1.6, 1.6, 3.1, MIL_C);
-addObstacle(4.1, 1.7, 1.3, 1.3, 1.3, WOOD_C);
-addObstacle(0.5, -0.5, 1.5, 1.5, 1.5, WOOD_C);
-addObstacle(-6.5, 11.5, 1.6, 1.6, 1.6, WOOD_C);
-addObstacle(7.2, 11.2, 1.7, 1.7, 1.7, WOOD_C);
-addObstacle(-11.5, 0.5, 1.6, 1.6, 2.9, MIL_C);
-addObstacle(11.8, -1.2, 1.6, 1.6, 1.6, WOOD_C);
-addObstacle(-4.5, -11.5, 1.5, 1.5, 2.8, MIL_C);
-addObstacle(5.2, -11.2, 1.6, 1.6, 1.6, WOOD_C);
+addObstacle(-2.4, 2.2, 1.6, 1.6, 3.1, MIL_C, null, "cover");
+addObstacle(-0.8, 2.5, 1.4, 1.4, 1.4, WOOD_C, null, "cover");
+addObstacle(2.5, 1.4, 1.6, 1.6, 3.1, MIL_C, null, "cover");
+addObstacle(4.1, 1.7, 1.3, 1.3, 1.3, WOOD_C, null, "cover");
+addObstacle(0.5, -0.5, 1.5, 1.5, 1.5, WOOD_C, null, "cover");
+addObstacle(-6.5, 11.5, 1.6, 1.6, 1.6, WOOD_C, null, "cover");
+addObstacle(7.2, 11.2, 1.7, 1.7, 1.7, WOOD_C, null, "cover");
+addObstacle(-11.5, 0.5, 1.6, 1.6, 2.9, MIL_C, null, "cover");
+addObstacle(11.8, -1.2, 1.6, 1.6, 1.6, WOOD_C, null, "cover");
+addObstacle(-4.5, -11.5, 1.5, 1.5, 2.8, MIL_C, null, "cover");
+addObstacle(5.2, -11.2, 1.6, 1.6, 1.6, WOOD_C, null, "cover");
 
 const hit = (x, z, r) => boxes.some(b => x > b.x1 - r && x < b.x2 + r && z > b.z1 - r && z < b.z2 + r);
 
@@ -1205,6 +1440,7 @@ function spawnBot(o) {
 
 for (let i = 0; i < 2; i++) {
   const o = {
+    name: i === 1 ? "Bot Escopeta" : "Bot Rifle",
     x: 0, z: 0, hp: 100, rt: 0, f: 1,
     s: Math.random() < 0.5 ? 0.6 : -0.6, st: 2,
     g: null, wepId: i === 1 ? "shotgun" : "rifle", gunSkin: "default", gunMesh: null
@@ -1397,13 +1633,30 @@ function conn() {
     } else if (m.t === "h") {
       if (alive && rs <= 0) { if (m.fromId) lastAttackerId = m.fromId; hurt(m.d); }
     } else if (m.t === "k") {
-      kills++;
-      if (m.victimId && opponents[m.victimId]) opponents[m.victimId].deaths++;
-      $("banner").textContent = "Abate confirmado!"; $("banner").style.display = "block";
-      setTimeout(() => { if (rs <= 0) $("banner").style.display = "none"; }, 1100);
+      const killerName = m.killerId === myId
+        ? `${playerName} (Você)`
+        : (opponents[m.killerId]?.name || opponents[m.targetId]?.name || `Jogador #${m.killerId || m.targetId || "?"}`);
+      const victimName = m.victimId === myId
+        ? `${playerName} (Você)`
+        : (opponents[m.victimId]?.name || `Jogador #${m.victimId || "?"}`);
+      if (m.killerId === myId || m.targetId === myId) {
+        kills++;
+        if (m.victimId && opponents[m.victimId]) opponents[m.victimId].deaths++;
+        $("banner").textContent = "Abate confirmado!"; $("banner").style.display = "block";
+        setTimeout(() => { if (rs <= 0) $("banner").style.display = "none"; }, 1100);
+      } else if (m.victimId && opponents[m.victimId]) {
+        opponents[m.victimId].deaths = (opponents[m.victimId].deaths || 0) + 1;
+        if (opponents[m.killerId]) opponents[m.killerId].kills = (opponents[m.killerId].kills || 0) + 1;
+      }
+      pushKillFeed(killerName, victimName, !!m.head);
       ui();
     } else if (m.t === "a") {
       dealt += m.d;
+    } else if (m.t === "mapVote") {
+      if (m.map && mapVotes[m.map] !== undefined) {
+        mapVotes[m.map] = (mapVotes[m.map] || 0) + 1;
+        if (voteOpen) renderVoteModal();
+      }
     } else if (m.t === "f") {
       if (m.fromId && m.fromId !== myId && opponents[m.fromId] && m.wep) {
         const op = opponents[m.fromId];
@@ -1494,6 +1747,7 @@ const ui = () => {
   $("wepBadge").textContent = "[" + w.key + "] " + w.name;
   applyScopeUI();
   updateModeLabel();
+  updateMatchClockUI();
 };
 
 function drawTab() {
@@ -1512,7 +1766,10 @@ function hurt(n) {
     hp = 0; deaths++; fire = false;
     if (lastAttackerId && opponents[lastAttackerId]) {
       opponents[lastAttackerId].kills = (opponents[lastAttackerId].kills || 0) + 1;
-      send({ t: "k", victimId: myId, targetId: lastAttackerId });
+      send({ t: "k", victimId: myId, killerId: lastAttackerId, targetId: lastAttackerId });
+      pushKillFeed(opponents[lastAttackerId].name || "Adversário", `${playerName} (Você)`, false);
+    } else {
+      pushKillFeed("Bot", `${playerName} (Você)`, false);
     }
     rs = 2.5; $("banner").textContent = "Você caiu! Renascendo..."; $("banner").style.display = "block";
   }
@@ -1522,7 +1779,7 @@ function hurt(n) {
 function showMenu() {
   starting = false; scopeLevel = 0; applyScopeUI(); updateFullscreenButtons();
   $("title").textContent = (kills || deaths) ? "Jogo pausado" : "Tiro Rápido";
-  $("msg").textContent = "Com 1 jogador há bots. Com 2 ou mais jogadores reais, os bots saem e vira Mata-Mata Geral.";
+  $("msg").textContent = "Cada partida dura 2m30s e depois abre a votação de mapa com o Top Killer da rodada.";
   $("menu").classList.remove("hide"); $("menu").style.display = "flex"; $("closeX").style.display = "flex";
   drawCharPreview(); drawSkinPreview();
 }
@@ -1534,7 +1791,7 @@ function leaveSession(closeSocket = false) {
   if (closeSocket && ws) { try { ws.close(); } catch (_) {} }
 }
 
-document.addEventListener("visibilitychange", () => { if (document.hidden && !hudEditMode) { leaveSession(false); showMenu(); } });
+document.addEventListener("visibilitychange", () => { if (document.hidden && !hudEditMode && !voteOpen) { leaveSession(false); showMenu(); } });
 addEventListener("pagehide", () => leaveSession(true));
 addEventListener("beforeunload", () => leaveSession(true));
 
@@ -1582,14 +1839,14 @@ function updateDynamicJoy(clientX, clientY) {
 }
 
 joyZone.addEventListener("touchstart", e => {
-  if (!alive || hudEditMode) return;
+  if (!alive || hudEditMode || voteOpen) return;
   e.preventDefault();
   if (joyId !== null) return;
   const t = e.changedTouches[0]; joyId = t.identifier; joyActive = true;
   placeDynamicJoy(t.clientX, t.clientY); updateDynamicJoy(t.clientX, t.clientY);
 }, { passive: false });
 joyZone.addEventListener("touchmove", e => {
-  if (!alive || !joyActive || hudEditMode) return;
+  if (!alive || !joyActive || hudEditMode || voteOpen) return;
   e.preventDefault();
   for (const t of e.changedTouches) if (t.identifier === joyId) updateDynamicJoy(t.clientX, t.clientY);
 }, { passive: false });
@@ -1605,14 +1862,14 @@ function getAimSensFactor() {
 function attachLookEvents(el) {
   if (!el) return;
   el.addEventListener("touchstart", e => {
-    if (!alive || hudEditMode) return;
+    if (!alive || hudEditMode || voteOpen) return;
     for (const t of e.changedTouches) {
       if (t.identifier === joyId) continue;
       if (lookId === null) { lookId = t.identifier; lastLX = t.clientX; lastLY = t.clientY; }
     }
   }, { passive: false });
   el.addEventListener("touchmove", e => {
-    if (!alive || hudEditMode) return;
+    if (!alive || hudEditMode || voteOpen) return;
     e.preventDefault();
     for (const t of e.changedTouches) {
       if (t.identifier === lookId) {
@@ -1629,24 +1886,25 @@ function attachLookEvents(el) {
 }
 attachLookEvents(getInputElement());
 
-$("bFire").addEventListener("touchstart", e => { if (hudEditMode) return; e.preventDefault(); if (alive) fire = true; }, { passive: false });
+$("bFire").addEventListener("touchstart", e => { if (hudEditMode) return; e.preventDefault(); if (alive && !voteOpen) fire = true; }, { passive: false });
 $("bFire").addEventListener("touchend", () => { if (!hudEditMode) fire = false; });
 $("bFire").addEventListener("touchcancel", () => { if (!hudEditMode) fire = false; });
 $("bJump").addEventListener("touchstart", e => { if (hudEditMode) return; e.preventDefault(); keys.Space = 1; }, { passive: false });
 $("bJump").addEventListener("touchend", () => { if (!hudEditMode) keys.Space = 0; });
 $("bRel").addEventListener("touchstart", e => { if (hudEditMode) return; e.preventDefault(); doReload(); }, { passive: false });
 $("bWep").addEventListener("touchstart", e => { if (hudEditMode) return; e.preventDefault(); selectWeapon(curWepIdx + 1); }, { passive: false });
-$("bScope").addEventListener("touchstart", e => { if (hudEditMode) return; e.preventDefault(); if (alive) cycleScope(); }, { passive: false });
+$("bScope").addEventListener("touchstart", e => { if (hudEditMode) return; e.preventDefault(); if (alive && !voteOpen) cycleScope(); }, { passive: false });
 $("bPause").onclick = () => { if (hudEditMode) setHudEditMode(false); leaveSession(false); showMenu(); };
 
 function render2DFallback() {
   ensure2DCanvas();
   if (!ctx2D || !canvas2D) return;
+  const mp = getMap(curMapId);
   const w = canvas2D.width, h = canvas2D.height;
-  ctx2D.fillStyle = "#c9b48a"; ctx2D.fillRect(0, 0, w, h);
+  ctx2D.fillStyle = hexCss(mp.sky); ctx2D.fillRect(0, 0, w, h);
   const scale = Math.min(w, h) / 42;
   ctx2D.save(); ctx2D.translate(w / 2, h / 2); ctx2D.scale(scale, scale); ctx2D.translate(-P.x, -P.z);
-  ctx2D.fillStyle = "#c5a56d"; ctx2D.fillRect(-18, -18, 36, 36);
+  ctx2D.fillStyle = hexCss(mp.floor); ctx2D.fillRect(-18, -18, 36, 36);
   boxes.forEach(b => { ctx2D.fillStyle = "#" + b.c.toString(16).padStart(6, "0"); ctx2D.fillRect(b.x1, b.z1, b.x2 - b.x1, b.z2 - b.z1); });
   if (onlineCount() < 2) {
     bots.forEach(o => {
@@ -1697,11 +1955,11 @@ function fecharMenu() {
   if (hp <= 0) respawn();
 
   alive = true; locked = true;
-  syncViewport(); setMobileUI(true); applyWeaponVisual(); updateModeLabel(); renderFrame();
+  syncViewport(); setMobileUI(true); applyWeaponVisual(); updateModeLabel(); updateMatchClockUI(); renderFrame();
   send({ t: "join", name: playerName, wep: curWep().id, hat: myHat, shirt: myShirt, pants: myPants, skins: gunSkinsByWep });
 
   const inputEl = getInputElement();
-  if (!isMobile && inputEl && inputEl.requestPointerLock) { try { inputEl.requestPointerLock(); } catch (_) {} }
+  if (!isMobile && !voteOpen && inputEl && inputEl.requestPointerLock) { try { inputEl.requestPointerLock(); } catch (_) {} }
 }
 
 document.addEventListener("pointerlockchange", () => {
@@ -1712,11 +1970,11 @@ document.addEventListener("pointerlockchange", () => {
     tinhaPointerLock = true; alive = true; locked = true;
     $("menu").classList.add("hide"); $("menu").style.display = "none"; $("closeX").style.display = "none";
     updateModeLabel();
-  } else if (tinhaPointerLock) { leaveSession(false); showMenu(); }
+  } else if (tinhaPointerLock && !voteOpen) { leaveSession(false); showMenu(); }
 });
 
 addEventListener("contextmenu", e => {
-  if (alive && !hudEditMode) { e.preventDefault(); cycleScope(); }
+  if (alive && !hudEditMode && !voteOpen) { e.preventDefault(); cycleScope(); }
 });
 
 addEventListener("keydown", e => {
@@ -1736,15 +1994,15 @@ addEventListener("keyup", e => {
   keys[e.code] = 0;
   if (e.code === "Tab") $("tab").style.display = "none";
 });
-addEventListener("wheel", e => { if (alive) selectWeapon(curWepIdx + (e.deltaY > 0 ? 1 : -1)); }, { passive: true });
+addEventListener("wheel", e => { if (alive && !voteOpen) selectWeapon(curWepIdx + (e.deltaY > 0 ? 1 : -1)); }, { passive: true });
 addEventListener("mousedown", e => {
-  if (!alive || hudEditMode) return;
+  if (!alive || hudEditMode || voteOpen) return;
   if (e.button === 0) fire = true;
   else if (e.button === 2) { e.preventDefault(); cycleScope(); }
 });
 addEventListener("mouseup", e => { if (e.button === 0) fire = false; });
 addEventListener("mousemove", e => {
-  if (!alive || hudEditMode) return;
+  if (!alive || hudEditMode || voteOpen) return;
   const sf = getAimSensFactor();
   yaw -= e.movementX * sens * 0.00028 * sf;
   pitch = Math.max(-1.5, Math.min(1.5, pitch - e.movementY * sens * 0.00028 * sf));
@@ -1752,7 +2010,7 @@ addEventListener("mousemove", e => {
 
 function doReload() {
   const w = curWep(), st = curAmmoState();
-  if (!alive || reload > 0 || st.ammo >= w.mag || st.res <= 0) return;
+  if (!alive || voteOpen || reload > 0 || st.ammo >= w.mag || st.res <= 0) return;
   reload = w.reloadTime;
 }
 
@@ -1791,7 +2049,11 @@ function shoot() {
             const dm = computeDistanceDamage(w.bodyDmg, dist, w);
             const actual = Math.min(dm, o.hp);
             dealt += actual; o.hp -= dm; mark(actual, false, dist);
-            if (o.hp <= 0) { o.g.visible = false; o.rt = 3; kills++; st.res += 12; ui(); }
+            if (o.hp <= 0) {
+              o.g.visible = false; o.rt = 3; kills++; st.res += 12;
+              pushKillFeed(`${playerName} (Você)`, o.name || "Bot", false);
+              ui();
+            }
             break;
           }
         }
@@ -1823,11 +2085,15 @@ function shoot() {
     const dist = h.distance || 0;
     const dm = computeDistanceDamage(base, dist, w);
     if (h.object.userData.oppId) {
-      dealt += dm; send({ t: "h", d: dm, targetId: h.object.userData.oppId }); mark(dm, isHead, dist);
+      dealt += dm; send({ t: "h", d: dm, targetId: h.object.userData.oppId, head: isHead }); mark(dm, isHead, dist);
     } else if (h.object.userData.bot && onlineCount() < 2) {
       const o = h.object.userData.bot, actual = Math.min(dm, o.hp);
       dealt += actual; o.hp -= dm; mark(actual, isHead, dist);
-      if (o.hp <= 0) { o.g.visible = false; o.rt = 3; kills++; st.res += 12; ui(); }
+      if (o.hp <= 0) {
+        o.g.visible = false; o.rt = 3; kills++; st.res += 12;
+        pushKillFeed(`${playerName} (Você)`, o.name || "Bot", isHead);
+        ui();
+      }
     }
   }
 }
@@ -1838,7 +2104,21 @@ function loop(now) {
   const dt = Math.min((now - last) / 1000, 0.05);
   last = now;
 
-  if (alive && !hudEditMode) {
+  if (voteOpen) {
+    voteCountdown -= dt;
+    if ($("voteTimer")) $("voteTimer").textContent = `${Math.max(0, Math.ceil(voteCountdown))}s`;
+    if (voteCountdown <= 0) {
+      applyVotedMapAndStart();
+    }
+  } else if (alive && !hudEditMode) {
+    matchTimeLeft -= dt;
+    updateMatchClockUI();
+    if (matchTimeLeft <= 0) {
+      matchTimeLeft = 0;
+      updateMatchClockUI();
+      openMapVoteModal(false);
+    }
+
     const sp = (rs > 0 ? 0 : keys.ShiftLeft ? 3 : 6.5) * dt;
     const f = (keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0) + joyY;
     const s = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0) + joyX;
@@ -1913,7 +2193,6 @@ function loop(now) {
     }
   }
 
-  // Atualização suave dos adversários: posição + rotação real do corpo + animação de passada
   Object.values(opponents).forEach(op => {
     op.g.visible = true;
     const dx = op.x - op.g.position.x;
