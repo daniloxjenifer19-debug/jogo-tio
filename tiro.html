@@ -38,7 +38,14 @@ canvas{display:block;touch-action:none}
 .subModal{display:none;z-index:26}
 .subModal.open{display:flex}
 #menu.hide{display:none!important}
-#box,.subBox{position:relative;max-width:460px;width:92vw;margin:16px;padding:22px 26px;background:#2a2318;border:2px solid #ffb62e;max-height:88vh;overflow-y:auto;box-sizing:border-box}
+#box{position:relative;max-width:460px;width:92vw;margin:16px;padding:22px 26px;background:#2a2318;border:2px solid #ffb62e;max-height:88vh;overflow-y:auto;box-sizing:border-box}
+.subBox{position:relative;max-width:740px;width:94vw;margin:16px;padding:22px 24px;background:#2a2318;border:2px solid #ffb62e;max-height:88vh;overflow-y:auto;box-sizing:border-box}
+.modalSplit{display:flex;gap:18px;align-items:stretch;flex-wrap:wrap}
+.modalControls{flex:1.25;min-width:260px}
+.modalPreview{flex:0.9;min-width:210px;background:#1a1712;border:1px solid #8c6d32;border-radius:8px;padding:12px;display:flex;flex-direction:column;align-items:center;justify-content:space-between}
+.previewTitle{font-size:12px;font-weight:bold;color:#ffd070;margin-bottom:6px;text-align:center}
+.previewSub{font-size:11px;color:#d8c7a3;margin-top:6px;text-align:center}
+.previewCanvas{width:190px;height:210px;border-radius:6px;background:radial-gradient(circle at 50% 35%,#3d3426,#17140f);border:1px solid #5a4a28}
 #closeX{position:fixed;top:14px;right:16px;width:46px;height:46px;border-radius:8px;border:2px solid #ffb62e;background:#2a2318;color:#ffb62e;font:bold 24px Verdana,sans-serif;cursor:pointer;touch-action:manipulation;z-index:30;display:flex;align-items:center;justify-content:center}
 #closeX:hover{background:#ffb62e;color:#1a1712}
 #box h1,.subBox h2{margin:0 0 10px;font-size:24px}
@@ -124,28 +131,46 @@ body.hud-edit #hudBar{display:flex}
 <!-- MENU 1: BONECO E ROUPAS -->
 <div id="charModal" class="subModal"><div class="subBox">
   <h2>Menu de Boneco (Roupas)</h2>
-  <p>Escolha gorro/capacete, camiseta/colete e bermuda/calça:</p>
-  <p><b>Gorro / Cabeça</b></p>
-  <div id="hatGrid" class="optGrid"></div>
-  <p><b>Camisa / Colete</b></p>
-  <div id="shirtGrid" class="optGrid"></div>
-  <p><b>Bermuda / Calça</b></p>
-  <div id="pantsGrid" class="optGrid"></div>
-  <div class="rowBtns">
-    <button class="mbtn active" type="button" onclick="closeSubModal('charModal')">Concluir</button>
+  <div class="modalSplit">
+    <div class="modalControls">
+      <p>Escolha gorro/capacete, camiseta/colete e bermuda/calça:</p>
+      <p><b>Gorro / Cabeça</b></p>
+      <div id="hatGrid" class="optGrid"></div>
+      <p><b>Camisa / Colete</b></p>
+      <div id="shirtGrid" class="optGrid"></div>
+      <p><b>Bermuda / Calça</b></p>
+      <div id="pantsGrid" class="optGrid"></div>
+      <div class="rowBtns">
+        <button class="mbtn active" type="button" onclick="closeSubModal('charModal')">Concluir</button>
+      </div>
+    </div>
+    <div class="modalPreview">
+      <div class="previewTitle">Prévia do Boneco</div>
+      <canvas id="charPreviewCanvas" class="previewCanvas" width="190" height="210"></canvas>
+      <div id="charPreviewCaption" class="previewSub"></div>
+    </div>
   </div>
 </div></div>
 
 <!-- MENU 2: SKIN DE ARMAS -->
 <div id="skinModal" class="subModal"><div class="subBox">
   <h2>Menu de Skin das Armas</h2>
-  <p>Selecione a arma e depois escolha uma skin realista:</p>
-  <p><b>Arma</b></p>
-  <div id="wepSelectGrid" class="optGrid"></div>
-  <p><b>Skin da Arma</b></p>
-  <div id="gunSkinGrid" class="optGrid"></div>
-  <div class="rowBtns">
-    <button class="mbtn active" type="button" onclick="closeSubModal('skinModal')">Concluir</button>
+  <div class="modalSplit">
+    <div class="modalControls">
+      <p>Selecione a arma e depois escolha uma skin realista:</p>
+      <p><b>Arma</b></p>
+      <div id="wepSelectGrid" class="optGrid"></div>
+      <p><b>Skin da Arma</b></p>
+      <div id="gunSkinGrid" class="optGrid"></div>
+      <div class="rowBtns">
+        <button class="mbtn active" type="button" onclick="closeSubModal('skinModal')">Concluir</button>
+      </div>
+    </div>
+    <div class="modalPreview">
+      <div class="previewTitle">Prévia da Arma</div>
+      <canvas id="skinPreviewCanvas" class="previewCanvas" width="190" height="210"></canvas>
+      <div id="skinPreviewCaption" class="previewSub"></div>
+    </div>
   </div>
 </div></div>
 
@@ -155,58 +180,28 @@ const $ = id => document.getElementById(id);
 
 const WEAPONS = [
   {
-    id: "rifle",
-    key: "1",
-    name: "Rifle",
-    mag: 30,
-    reserve: 90,
-    fireRate: 0.11,
-    reloadTime: 1.5,
-    kick: 0.022,
-    spreadMove: 0.013,
-    spreadStill: 0.0035,
-    pellets: 1,
-    bodyDmg: 25,
-    headDmg: 75,
-    maxRange: 95,
-    color: 0x2a2d30,
-    len: 0.66
+    id: "rifle", key: "1", name: "Rifle",
+    mag: 30, reserve: 90, fireRate: 0.11, reloadTime: 1.5,
+    kick: 0.022, recoilPitch: 0.024, spreadMove: 0.013, spreadStill: 0.0035,
+    pellets: 1, bodyDmg: 25, headDmg: 75,
+    minFalloffDist: 10, maxFalloffDist: 55, minDmgFactor: 0.45,
+    maxRange: 95, color: 0x2a2d30, len: 0.66
   },
   {
-    id: "shotgun",
-    key: "2",
-    name: "Escopeta",
-    mag: 8,
-    reserve: 32,
-    fireRate: 0.68,
-    reloadTime: 2.0,
-    kick: 0.065,
-    spreadMove: 0.085,
-    spreadStill: 0.065,
-    pellets: 6,
-    bodyDmg: 14,
-    headDmg: 28,
-    maxRange: 34,
-    color: 0x4d331f,
-    len: 0.72
+    id: "shotgun", key: "2", name: "Escopeta",
+    mag: 8, reserve: 32, fireRate: 0.68, reloadTime: 2.0,
+    kick: 0.065, recoilPitch: 0.072, spreadMove: 0.085, spreadStill: 0.065,
+    pellets: 6, bodyDmg: 14, headDmg: 28,
+    minFalloffDist: 4, maxFalloffDist: 28, minDmgFactor: 0.25,
+    maxRange: 34, color: 0x4d331f, len: 0.72
   },
   {
-    id: "pistol",
-    key: "3",
-    name: "Pistola",
-    mag: 15,
-    reserve: 60,
-    fireRate: 0.19,
-    reloadTime: 1.15,
-    kick: 0.018,
-    spreadMove: 0.009,
-    spreadStill: 0.0015,
-    pellets: 1,
-    bodyDmg: 30,
-    headDmg: 85,
-    maxRange: 80,
-    color: 0x4b5056,
-    len: 0.36
+    id: "pistol", key: "3", name: "Pistola",
+    mag: 15, reserve: 60, fireRate: 0.19, reloadTime: 1.15,
+    kick: 0.018, recoilPitch: 0.021, spreadMove: 0.009, spreadStill: 0.0015,
+    pellets: 1, bodyDmg: 30, headDmg: 85,
+    minFalloffDist: 8, maxFalloffDist: 48, minDmgFactor: 0.4,
+    maxRange: 80, color: 0x4b5056, len: 0.36
   }
 ];
 
@@ -250,6 +245,17 @@ const getShirt = id => SHIRTS.find(s => s.id === id) || SHIRTS[0];
 const getPants = id => PANTS.find(p => p.id === id) || PANTS[0];
 const getGunSkin = id => GUN_SKINS.find(g => g.id === id) || GUN_SKINS[0];
 
+function computeDistanceDamage(baseDmg, dist, wep) {
+  const minD = typeof wep.minFalloffDist === "number" ? wep.minFalloffDist : 8;
+  const maxD = typeof wep.maxFalloffDist === "number" ? wep.maxFalloffDist : 50;
+  const minF = typeof wep.minDmgFactor === "number" ? wep.minDmgFactor : 0.4;
+  if (dist <= minD) return Math.max(1, Math.round(baseDmg));
+  if (dist >= maxD) return Math.max(1, Math.round(baseDmg * minF));
+  const t = (dist - minD) / Math.max(0.001, maxD - minD);
+  const factor = 1 - t * (1 - minF);
+  return Math.max(1, Math.round(baseDmg * factor));
+}
+
 let myHat = "beanie_olive";
 let myShirt = "street_black";
 let myPants = "short_green";
@@ -274,9 +280,7 @@ const curWep = () => WEAPONS[curWepIdx];
 const curAmmoState = () => wepState[curWepIdx];
 const getSkinIdForWep = wepId => gunSkinsByWep[wepId] || "default";
 
-function hexCss(c) {
-  return "#" + c.toString(16).padStart(6, "0");
-}
+function hexCss(c) { return "#" + c.toString(16).padStart(6, "0"); }
 
 function showDamageCounter(amount, isHead = false) {
   const host = $("dmgPopups");
@@ -291,57 +295,51 @@ function showDamageCounter(amount, isHead = false) {
   el.style.opacity = "1";
   el.textContent = isHead ? `${amount}!` : `${amount}`;
   host.appendChild(el);
-
   requestAnimationFrame(() => {
     el.style.transform = "translate(-50%, -95%)";
     el.style.opacity = "0";
   });
-
-  setTimeout(() => {
-    if (el.parentNode) el.parentNode.removeChild(el);
-  }, 470);
+  setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 470);
 }
 
 const skinTexCache = {};
-function getGunSkinTexture(skinId) {
-  if (typeof THREE === "undefined") return null;
-  if (skinTexCache[skinId]) return skinTexCache[skinId];
+const skinCanvasCache = {};
+function buildSkinCanvas(skinId) {
+  if (skinCanvasCache[skinId]) return skinCanvasCache[skinId];
   const sk = getGunSkin(skinId);
   const c = document.createElement("canvas");
-  c.width = 128;
-  c.height = 128;
+  c.width = 128; c.height = 128;
   const ctx = c.getContext("2d");
-
   ctx.fillStyle = sk.base;
   ctx.fillRect(0, 0, 128, 128);
 
   if (sk.pattern === "carbon") {
-    for (let y = 0; y < 128; y += 8) {
+    for (let y = 0; y < 128; y += 8)
       for (let x = 0; x < 128; x += 8) {
         ctx.fillStyle = ((x + y) / 8) % 2 === 0 ? sk.base : sk.accent;
         ctx.fillRect(x, y, 8, 8);
       }
-    }
   } else if (sk.pattern === "camo") {
     ctx.fillStyle = sk.accent;
-    for (let i = 0; i < 14; i++) {
-      ctx.fillRect((i * 37) % 112, (i * 53) % 112, 24, 14);
-    }
+    for (let i = 0; i < 14; i++) ctx.fillRect((i * 37) % 112, (i * 53) % 112, 24, 14);
     ctx.fillStyle = "#8a7f5e";
-    for (let i = 0; i < 8; i++) {
-      ctx.fillRect((i * 47 + 12) % 116, (i * 29 + 18) % 116, 16, 10);
-    }
+    for (let i = 0; i < 8; i++) ctx.fillRect((i * 47 + 12) % 116, (i * 29 + 18) % 116, 16, 10);
   } else if (sk.pattern === "stripe") {
     ctx.fillStyle = sk.accent;
     ctx.fillRect(0, 44, 128, 18);
     ctx.fillRect(0, 82, 128, 8);
   } else {
     ctx.fillStyle = sk.accent;
-    for (let y = 0; y < 128; y += 6) {
-      ctx.fillRect(0, y, 128, 2);
-    }
+    for (let y = 0; y < 128; y += 6) ctx.fillRect(0, y, 128, 2);
   }
+  skinCanvasCache[skinId] = c;
+  return c;
+}
 
+function getGunSkinTexture(skinId) {
+  if (typeof THREE === "undefined") return null;
+  if (skinTexCache[skinId]) return skinTexCache[skinId];
+  const c = buildSkinCanvas(skinId);
   const tex = new THREE.CanvasTexture(c);
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
@@ -349,23 +347,155 @@ function getGunSkinTexture(skinId) {
   return tex;
 }
 
+function drawCharPreview() {
+  const cv = $("charPreviewCanvas");
+  if (!cv) return;
+  const ctx = cv.getContext("2d");
+  const w = cv.width, h = cv.height;
+  ctx.clearRect(0, 0, w, h);
+
+  const hat = getHat(myHat);
+  const shirt = getShirt(myShirt);
+  const pants = getPants(myPants);
+  const cx = w * 0.5;
+  const skin = "#7d5338";
+
+  // Sombra no chão
+  ctx.fillStyle = "rgba(0,0,0,0.35)";
+  ctx.beginPath(); ctx.ellipse(cx, 188, 36, 7, 0, 0, Math.PI * 2); ctx.fill();
+
+  // Pernas
+  ctx.fillStyle = pants.isShort ? skin : hexCss(pants.color);
+  ctx.fillRect(cx - 17, 134, 12, 46);
+  ctx.fillRect(cx + 5, 134, 12, 46);
+
+  // Bermuda ou calça superior
+  ctx.fillStyle = hexCss(pants.color);
+  const legLen = pants.isShort ? 26 : 46;
+  ctx.fillRect(cx - 18, 114, 14, legLen);
+  ctx.fillRect(cx + 4, 114, 14, legLen);
+
+  // Tênis
+  ctx.fillStyle = "#d9e048";
+  ctx.fillRect(cx - 21, 178, 17, 8);
+  ctx.fillRect(cx + 4, 178, 17, 8);
+
+  // Cinto tático
+  ctx.fillStyle = "#1b1c1e";
+  ctx.fillRect(cx - 21, 108, 42, 7);
+  ctx.fillStyle = "#7cb342";
+  ctx.fillRect(cx + 15, 108, 7, 8);
+
+  // Tronco / camiseta
+  ctx.fillStyle = hexCss(shirt.color);
+  ctx.beginPath();
+  ctx.roundRect(cx - 23, 68, 46, 42, 7);
+  ctx.fill();
+
+  // Braços
+  ctx.fillStyle = hexCss(shirt.color);
+  ctx.fillRect(cx - 33, 72, 10, 22);
+  ctx.fillRect(cx + 23, 72, 10, 22);
+  ctx.fillStyle = skin;
+  ctx.fillRect(cx - 33, 94, 9, 20);
+  ctx.fillRect(cx + 24, 94, 9, 20);
+
+  // Pescoço e cabeça
+  ctx.fillStyle = skin;
+  ctx.fillRect(cx - 6, 58, 12, 12);
+  ctx.beginPath(); ctx.arc(cx, 44, 16, 0, Math.PI * 2); ctx.fill();
+
+  // Olhos
+  ctx.fillStyle = "#141414";
+  ctx.fillRect(cx - 7, 42, 4, 3);
+  ctx.fillRect(cx + 3, 42, 4, 3);
+
+  // Gorro / boné / capacete
+  if (hat.kind !== "none" && hat.color !== null) {
+    ctx.fillStyle = hexCss(hat.color);
+    ctx.beginPath(); ctx.arc(cx, 39, 17, Math.PI, 0); ctx.fill();
+    if (hat.kind === "beanie") {
+      ctx.fillRect(cx - 17, 32, 34, 7);
+    } else if (hat.kind === "cap" || hat.kind === "helmet") {
+      ctx.fillRect(cx - 17, 34, 34, 5);
+      if (hat.kind === "cap") ctx.fillRect(cx - 2, 35, 22, 4);
+    }
+  }
+
+  const cap = $("charPreviewCaption");
+  if (cap) cap.textContent = `${hat.name} • ${shirt.name} • ${pants.name}`;
+}
+
+function drawSkinPreview() {
+  const cv = $("skinPreviewCanvas");
+  if (!cv) return;
+  const ctx = cv.getContext("2d");
+  const w = cv.width, h = cv.height;
+  ctx.clearRect(0, 0, w, h);
+
+  const wep = WEAPONS[skinMenuWepIdx] || WEAPONS[0];
+  const sk = getGunSkin(getSkinIdForWep(wep.id));
+  const patCanvas = buildSkinCanvas(sk.id);
+  const pat = ctx.createPattern(patCanvas, "repeat");
+
+  ctx.save();
+  ctx.translate(w * 0.5, h * 0.48);
+  ctx.rotate(-0.18);
+
+  const scale = wep.id === "pistol" ? 0.72 : 1;
+  ctx.scale(scale, scale);
+
+  // Coronha / cabo
+  ctx.fillStyle = wep.id === "shotgun" ? "#5c3b22" : "#1d1f22";
+  if (wep.id === "pistol") {
+    ctx.fillRect(-10, 6, 22, 38);
+  } else {
+    ctx.fillRect(-78, -6, 36, 22);
+    ctx.fillRect(-16, 10, 18, 30);
+  }
+
+  // Corpo principal com a skin
+  ctx.fillStyle = pat || sk.base;
+  ctx.strokeStyle = "#ffb62e";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.roundRect(-46, -12, wep.id === "pistol" ? 64 : 104, 24, 4);
+  ctx.fill();
+  ctx.stroke();
+
+  // Cano
+  ctx.fillStyle = "#181a1d";
+  const barrelX = wep.id === "pistol" ? 18 : 58;
+  const barrelW = wep.id === "pistol" ? 16 : 30;
+  ctx.fillRect(barrelX, -7, barrelW, 9);
+
+  // Carregador
+  if (wep.id !== "pistol") {
+    ctx.fillStyle = "#18191b";
+    ctx.fillRect(8, 12, 16, wep.id === "rifle" ? 26 : 12);
+  }
+
+  ctx.restore();
+
+  const cap = $("skinPreviewCaption");
+  if (cap) cap.textContent = `${wep.name} — ${sk.name} (Dano base: ${wep.bodyDmg} corpo / ${wep.headDmg} head)`;
+}
+
 function openSubModal(id) {
   renderCharModal();
   renderSkinModal();
   const el = $(id);
   if (el) el.classList.add("open");
+  drawCharPreview();
+  drawSkinPreview();
 }
-
 function closeSubModal(id) {
   const el = $(id);
   if (el) el.classList.remove("open");
 }
 
 function renderCharModal() {
-  const hg = $("hatGrid");
-  const sg = $("shirtGrid");
-  const pg = $("pantsGrid");
-
+  const hg = $("hatGrid"), sg = $("shirtGrid"), pg = $("pantsGrid");
   if (hg) {
     hg.innerHTML = "";
     HATS.forEach(h => {
@@ -377,13 +507,12 @@ function renderCharModal() {
       b.onclick = () => {
         myHat = h.id;
         try { localStorage.setItem("myHat", myHat); } catch (_) {}
-        renderCharModal();
+        renderCharModal(); drawCharPreview();
         if (alive) send({ t: "outfit", hat: myHat, shirt: myShirt, pants: myPants });
       };
       hg.appendChild(b);
     });
   }
-
   if (sg) {
     sg.innerHTML = "";
     SHIRTS.forEach(s => {
@@ -394,13 +523,12 @@ function renderCharModal() {
       b.onclick = () => {
         myShirt = s.id;
         try { localStorage.setItem("myShirt", myShirt); } catch (_) {}
-        renderCharModal();
+        renderCharModal(); drawCharPreview();
         if (alive) send({ t: "outfit", hat: myHat, shirt: myShirt, pants: myPants });
       };
       sg.appendChild(b);
     });
   }
-
   if (pg) {
     pg.innerHTML = "";
     PANTS.forEach(p => {
@@ -411,7 +539,7 @@ function renderCharModal() {
       b.onclick = () => {
         myPants = p.id;
         try { localStorage.setItem("myPants", myPants); } catch (_) {}
-        renderCharModal();
+        renderCharModal(); drawCharPreview();
         if (alive) send({ t: "outfit", hat: myHat, shirt: myShirt, pants: myPants });
       };
       pg.appendChild(b);
@@ -420,8 +548,7 @@ function renderCharModal() {
 }
 
 function renderSkinModal() {
-  const wg = $("wepSelectGrid");
-  const gg = $("gunSkinGrid");
+  const wg = $("wepSelectGrid"), gg = $("gunSkinGrid");
   const targetWep = WEAPONS[skinMenuWepIdx] || WEAPONS[0];
   const curSkinId = getSkinIdForWep(targetWep.id);
 
@@ -432,14 +559,10 @@ function renderSkinModal() {
       b.type = "button";
       b.className = "optBtn" + (idx === skinMenuWepIdx ? " sel" : "");
       b.textContent = `[${w.key}] ${w.name}`;
-      b.onclick = () => {
-        skinMenuWepIdx = idx;
-        renderSkinModal();
-      };
+      b.onclick = () => { skinMenuWepIdx = idx; renderSkinModal(); drawSkinPreview(); };
       wg.appendChild(b);
     });
   }
-
   if (gg) {
     gg.innerHTML = "";
     GUN_SKINS.forEach(sk => {
@@ -450,7 +573,7 @@ function renderSkinModal() {
       b.onclick = () => {
         gunSkinsByWep[targetWep.id] = sk.id;
         try { localStorage.setItem("gunSkinsByWep", JSON.stringify(gunSkinsByWep)); } catch (_) {}
-        renderSkinModal();
+        renderSkinModal(); drawSkinPreview();
         if (targetWep.id === curWep().id) applyWeaponVisual();
         if (alive) send({ t: "gunSkin", wep: targetWep.id, skin: sk.id, skins: gunSkinsByWep });
       };
@@ -461,6 +584,8 @@ function renderSkinModal() {
 
 renderCharModal();
 renderSkinModal();
+drawCharPreview();
+drawSkinPreview();
 
 function getSize() {
   return {
@@ -469,16 +594,13 @@ function getSize() {
   };
 }
 
-let use2DFallback = false;
-let canvas2D = null;
-let ctx2D = null;
+let use2DFallback = false, canvas2D = null, ctx2D = null;
 let S = null, C = null, R = null, gun = null, flash = null;
 const boxes = [];
 
 function applyWeaponVisual() {
   const w = curWep();
-  const skinId = getSkinIdForWep(w.id);
-  const tex = getGunSkinTexture(skinId);
+  const tex = getGunSkinTexture(getSkinIdForWep(w.id));
   if (gun && typeof THREE !== "undefined") {
     gun.geometry.dispose();
     gun.geometry = new THREE.BoxGeometry(w.id === "shotgun" ? 0.14 : 0.11, w.id === "pistol" ? 0.12 : 0.14, w.len);
@@ -489,9 +611,7 @@ function applyWeaponVisual() {
     }
     gun.position.set(0.28, -0.25, -0.45 - w.len * 0.2);
   }
-  if (flash && typeof THREE !== "undefined") {
-    flash.position.set(0.28, -0.24, -0.45 - w.len * 0.75);
-  }
+  if (flash && typeof THREE !== "undefined") flash.position.set(0.28, -0.24, -0.45 - w.len * 0.75);
 }
 
 function createHeldGunMesh(wepId, gunSkinId = "default") {
@@ -499,18 +619,15 @@ function createHeldGunMesh(wepId, gunSkinId = "default") {
   const w = getWeaponById(wepId);
   const tex = getGunSkinTexture(gunSkinId);
   const g = new THREE.Group();
-
   const bodyMat = tex
     ? new THREE.MeshLambertMaterial({ map: tex, color: 0xffffff })
     : new THREE.MeshLambertMaterial({ color: w.color });
-
   const body = new THREE.Mesh(
     new THREE.BoxGeometry(w.id === "shotgun" ? 0.14 : 0.11, w.id === "pistol" ? 0.12 : 0.13, w.len),
     bodyMat
   );
   body.position.set(0, 0, w.len * 0.35);
   g.add(body);
-
   const barrel = new THREE.Mesh(
     new THREE.CylinderGeometry(0.024, 0.024, w.len * 0.48, 8),
     new THREE.MeshLambertMaterial({ color: 0x18191b })
@@ -518,7 +635,6 @@ function createHeldGunMesh(wepId, gunSkinId = "default") {
   barrel.rotation.x = Math.PI / 2;
   barrel.position.set(0, 0.02, w.len * 0.78);
   g.add(barrel);
-
   const mag = new THREE.Mesh(
     new THREE.BoxGeometry(0.06, 0.14, 0.09),
     new THREE.MeshLambertMaterial({ color: 0x1f2124 })
@@ -526,7 +642,6 @@ function createHeldGunMesh(wepId, gunSkinId = "default") {
   mag.position.set(0, -0.09, w.len * 0.42);
   mag.rotation.x = 0.18;
   g.add(mag);
-
   g.position.set(0.38, 1.12, 0.14);
   return g;
 }
@@ -537,9 +652,7 @@ function setCharacterWeapon(charObj, wepId, gunSkinId) {
   if (charObj.wepId === validId && charObj.gunSkin === validSkin && charObj.gunMesh) return;
   charObj.wepId = validId;
   charObj.gunSkin = validSkin;
-  if (charObj.gunMesh && charObj.g && charObj.g.remove) {
-    charObj.g.remove(charObj.gunMesh);
-  }
+  if (charObj.gunMesh && charObj.g && charObj.g.remove) charObj.g.remove(charObj.gunMesh);
   if (charObj.g && charObj.g.add && THREE && !use2DFallback) {
     charObj.gunMesh = createHeldGunMesh(validId, validSkin);
     if (charObj.gunMesh) charObj.g.add(charObj.gunMesh);
@@ -564,44 +677,33 @@ function buildRealisticCharacterGroup(attachTarget, shirtHex, pantsHex, skinTone
     return m;
   }
 
-  // Pernas (coxas e canelas) + sapatilhas
-  const pObj = getPants(
-    Object.values(PANTS).find(p => p.color === pantsHex)?.id || "charcoal"
-  );
+  const pObj = getPants(Object.values(PANTS).find(p => p.color === pantsHex)?.id || "charcoal");
   const legMat = pObj.isShort ? skinMat : pantsMat;
-  const thighMat = pantsMat;
 
-  part(new THREE.CylinderGeometry(0.115, 0.10, 0.34, 10), thighMat, -0.15, 0.72, 0);
-  part(new THREE.CylinderGeometry(0.115, 0.10, 0.34, 10), thighMat, 0.15, 0.72, 0);
+  part(new THREE.CylinderGeometry(0.115, 0.10, 0.34, 10), pantsMat, -0.15, 0.72, 0);
+  part(new THREE.CylinderGeometry(0.115, 0.10, 0.34, 10), pantsMat, 0.15, 0.72, 0);
   part(new THREE.CylinderGeometry(0.095, 0.08, 0.42, 10), legMat, -0.15, 0.36, 0);
   part(new THREE.CylinderGeometry(0.095, 0.08, 0.42, 10), legMat, 0.15, 0.36, 0);
-
-  // Sapatilhas/botas
   part(new THREE.BoxGeometry(0.15, 0.11, 0.28), shoeMat, -0.15, 0.055, 0.04);
   part(new THREE.BoxGeometry(0.15, 0.11, 0.28), shoeMat, 0.15, 0.055, 0.04);
 
-  // Cinto tático + coldre/rádio
   part(new THREE.CylinderGeometry(0.22, 0.23, 0.09, 12), beltMat, 0, 0.90, 0);
   part(new THREE.BoxGeometry(0.08, 0.11, 0.07), new THREE.MeshLambertMaterial({ color: 0x7cb342 }), 0.21, 0.92, 0.04);
   part(new THREE.BoxGeometry(0.09, 0.09, 0.08), beltMat, -0.21, 0.91, 0.02);
 
-  // Tronco (camiseta com ombros mais largos)
   const torsoMesh = part(new THREE.CylinderGeometry(0.25, 0.20, 0.54, 12), shirtMat, 0, 1.21, 0);
 
-  // Braços
   part(new THREE.CylinderGeometry(0.075, 0.065, 0.28, 8), shirtMat, -0.31, 1.32, 0);
   part(new THREE.CylinderGeometry(0.075, 0.065, 0.28, 8), shirtMat, 0.31, 1.32, 0);
   part(new THREE.CylinderGeometry(0.062, 0.052, 0.28, 8), skinMat, -0.32, 1.06, 0.05);
   part(new THREE.CylinderGeometry(0.062, 0.052, 0.28, 8), skinMat, 0.32, 1.06, 0.12);
 
-  // Pescoço e cabeça com traços simples
   part(new THREE.CylinderGeometry(0.08, 0.09, 0.10, 10), skinMat, 0, 1.52, 0);
   const headMesh = part(new THREE.SphereGeometry(0.19, 14, 12), skinMat, 0, 1.71, 0.01, true);
   part(new THREE.BoxGeometry(0.04, 0.045, 0.05), skinMat, 0, 1.70, 0.19, true);
   part(new THREE.BoxGeometry(0.032, 0.022, 0.02), eyeMat, -0.065, 1.73, 0.18, true);
   part(new THREE.BoxGeometry(0.032, 0.022, 0.02), eyeMat, 0.065, 1.73, 0.18, true);
 
-  // Gorro / boné / capacete
   const hatGroup = new THREE.Group();
   hatGroup.position.set(0, 1.81, 0.01);
   g.add(hatGroup);
@@ -616,7 +718,6 @@ function buildRealisticCharacterGroup(attachTarget, shirtHex, pantsHex, skinTone
     );
     dome.position.y = -0.02;
     hatGroup.add(dome);
-
     if (hCfg.kind === "beanie") {
       const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.202, 0.205, 0.075, 14), hMat);
       cuff.position.y = -0.03;
@@ -633,17 +734,14 @@ function buildRealisticCharacterGroup(attachTarget, shirtHex, pantsHex, skinTone
   }
 
   setHatStyle(hatCfg || HATS[0]);
-
-  return { group: g, torsoMesh, headMesh, legMat, thighMat, setHatStyle };
+  return { group: g, torsoMesh, headMesh, setHatStyle };
 }
 
 function setOpponentOutfit(op, hatId, shirtId, pantsId) {
   const ha = getHat(hatId || op.hat || "beanie_olive");
   const sh = getShirt(shirtId || op.shirt || "street_black");
   const pa = getPants(pantsId || op.pants || "short_green");
-  op.hat = ha.id;
-  op.shirt = sh.id;
-  op.pants = pa.id;
+  op.hat = ha.id; op.shirt = sh.id; op.pants = pa.id;
   if (op.torsoMesh && op.torsoMesh.material) op.torsoMesh.material.color.setHex(sh.color);
   if (op.setHatStyle) op.setHatStyle(ha);
   if (op.g && op.g.children) {
@@ -658,18 +756,15 @@ function setOpponentOutfit(op, hatId, shirtId, pantsId) {
 
 function initRenderer() {
   const sz = getSize();
-  if (typeof THREE === "undefined") {
-    use2DFallback = true;
-  } else {
+  if (typeof THREE === "undefined") { use2DFallback = true; }
+  else {
     try {
       S = new THREE.Scene();
       S.background = new THREE.Color(0xc9b48a);
       S.fog = new THREE.Fog(0xc9b48a, 16, 95);
-
       C = new THREE.PerspectiveCamera(75, sz.w / sz.h, 0.1, 220);
       C.rotation.order = "YXZ";
       S.add(C);
-
       R = new THREE.WebGLRenderer({ antialias: false, powerPreference: "default" });
       R.setClearColor(0xc9b48a, 1);
       R.setSize(sz.w, sz.h);
@@ -722,21 +817,13 @@ function initRenderer() {
       C.add(flash);
 
       R.domElement.addEventListener("webglcontextlost", e => {
-        e.preventDefault();
-        use2DFallback = true;
-        ensure2DCanvas();
+        e.preventDefault(); use2DFallback = true; ensure2DCanvas();
       }, false);
-
       R.domElement.addEventListener("webglcontextrestored", () => {
-        use2DFallback = false;
-        syncViewport();
-        renderFrame();
+        use2DFallback = false; syncViewport(); renderFrame();
       }, false);
-    } catch (_) {
-      use2DFallback = true;
-    }
+    } catch (_) { use2DFallback = true; }
   }
-
   if (use2DFallback) ensure2DCanvas();
 }
 
@@ -744,8 +831,7 @@ function ensure2DCanvas() {
   if (canvas2D) return;
   const sz = getSize();
   canvas2D = document.createElement("canvas");
-  canvas2D.width = sz.w;
-  canvas2D.height = sz.h;
+  canvas2D.width = sz.w; canvas2D.height = sz.h;
   canvas2D.style.touchAction = "none";
   ctx2D = canvas2D.getContext("2d");
   document.body.prepend(canvas2D);
@@ -760,14 +846,9 @@ initRenderer();
 function syncViewport() {
   const sz = getSize();
   if (C && R && !use2DFallback) {
-    C.aspect = sz.w / sz.h;
-    C.updateProjectionMatrix();
-    R.setSize(sz.w, sz.h);
+    C.aspect = sz.w / sz.h; C.updateProjectionMatrix(); R.setSize(sz.w, sz.h);
   }
-  if (canvas2D) {
-    canvas2D.width = sz.w;
-    canvas2D.height = sz.h;
-  }
+  if (canvas2D) { canvas2D.width = sz.w; canvas2D.height = sz.h; }
   applyHudLayout();
   if (!joyActive) resetJoyVisual();
 }
@@ -777,14 +858,11 @@ addEventListener("orientationchange", () => setTimeout(syncViewport, 120));
 function isFullscreenNow() {
   return !!(document.fullscreenElement || document.webkitFullscreenElement);
 }
-
 function updateFullscreenButtons() {
-  const active = isFullscreenNow();
-  const label = active ? "Sair Tela Cheia" : "Tela Cheia";
+  const label = isFullscreenNow() ? "Sair Tela Cheia" : "Tela Cheia";
   if ($("bFsMenu")) $("bFsMenu").textContent = label;
   if ($("bFsGame")) $("bFsGame").textContent = label;
 }
-
 async function toggleFullscreen() {
   try {
     if (!isFullscreenNow()) {
@@ -796,122 +874,76 @@ async function toggleFullscreen() {
       else if (document.webkitExitFullscreen) await document.webkitExitFullscreen();
     }
   } catch (_) {}
-  setTimeout(() => {
-    syncViewport();
-    updateFullscreenButtons();
-  }, 120);
+  setTimeout(() => { syncViewport(); updateFullscreenButtons(); }, 120);
 }
-
-document.addEventListener("fullscreenchange", () => {
-  syncViewport();
-  updateFullscreenButtons();
-});
-document.addEventListener("webkitfullscreenchange", () => {
-  syncViewport();
-  updateFullscreenButtons();
-});
+document.addEventListener("fullscreenchange", () => { syncViewport(); updateFullscreenButtons(); });
+document.addEventListener("webkitfullscreenchange", () => { syncViewport(); updateFullscreenButtons(); });
 
 const HUD_IDS = ["joy", "bFire", "bJump", "bRel", "bWep"];
 const HUD_NAMES = { joy: "Analógico", bFire: "TIRO", bJump: "PULO", bRel: "R", bWep: "ARMA" };
-let hudLayout = {};
-let hudEditMode = false;
-let selectedHudId = "bFire";
+let hudLayout = {}, hudEditMode = false, selectedHudId = "bFire";
 let dragEl = null, dragId = null, dragTouchId = null, dragOffX = 0, dragOffY = 0;
 
 function loadHudLayout() {
-  try {
-    hudLayout = JSON.parse(localStorage.getItem("hudLayout") || "{}") || {};
-  } catch (_) {
-    hudLayout = {};
-  }
+  try { hudLayout = JSON.parse(localStorage.getItem("hudLayout") || "{}") || {}; }
+  catch (_) { hudLayout = {}; }
 }
-
 function saveHudLayout() {
-  try {
-    localStorage.setItem("hudLayout", JSON.stringify(hudLayout));
-  } catch (_) {}
+  try { localStorage.setItem("hudLayout", JSON.stringify(hudLayout)); } catch (_) {}
 }
-
 function updateHudSelectionUI() {
   HUD_IDS.forEach(id => {
     const el = $(id);
     if (el) el.classList.toggle("hud-sel", hudEditMode && id === selectedHudId);
   });
   const cfg = hudLayout[selectedHudId] || {};
-  const sc = Math.round((cfg.scale || 1) * 100);
   if ($("hudTargetLabel")) {
-    $("hudTargetLabel").textContent = (HUD_NAMES[selectedHudId] || selectedHudId) + " (" + sc + "%)";
+    $("hudTargetLabel").textContent = (HUD_NAMES[selectedHudId] || selectedHudId) + " (" + Math.round((cfg.scale || 1) * 100) + "%)";
   }
 }
-
 function selectHudItem(id) {
   if (!HUD_IDS.includes(id)) return;
   selectedHudId = id;
   updateHudSelectionUI();
 }
-
 function applyHudLayout() {
   const sz = getSize();
   HUD_IDS.forEach(id => {
-    const el = $(id);
-    const cfg = hudLayout[id] || {};
+    const el = $(id), cfg = hudLayout[id] || {};
     if (!el) return;
     const scale = typeof cfg.scale === "number" ? cfg.scale : 1;
     el.style.transform = scale === 1 ? "" : ("scale(" + scale.toFixed(2) + ")");
-
     if (typeof cfg.px === "number" && typeof cfg.py === "number") {
-      const baseW = el.offsetWidth || 64;
-      const baseH = el.offsetHeight || 64;
-      const w = baseW * scale;
-      const h = baseH * scale;
-      const left = Math.max(6, Math.min(sz.w - w - 6, cfg.px * sz.w));
-      const top = Math.max(6, Math.min(sz.h - h - 6, cfg.py * sz.h));
-      el.style.left = left + "px";
-      el.style.top = top + "px";
-      el.style.right = "auto";
-      el.style.bottom = "auto";
+      const w = (el.offsetWidth || 64) * scale, h = (el.offsetHeight || 64) * scale;
+      el.style.left = Math.max(6, Math.min(sz.w - w - 6, cfg.px * sz.w)) + "px";
+      el.style.top = Math.max(6, Math.min(sz.h - h - 6, cfg.py * sz.h)) + "px";
+      el.style.right = "auto"; el.style.bottom = "auto";
     } else {
-      el.style.left = "";
-      el.style.top = "";
-      el.style.right = "";
-      el.style.bottom = "";
+      el.style.left = ""; el.style.top = ""; el.style.right = ""; el.style.bottom = "";
     }
   });
   updateHudSelectionUI();
 }
-
 function resizeSelectedHud(delta) {
   const cur = hudLayout[selectedHudId] || {};
   const nextScale = Math.max(0.55, Math.min(1.85, (typeof cur.scale === "number" ? cur.scale : 1) + delta));
   hudLayout[selectedHudId] = { ...cur, scale: +nextScale.toFixed(2) };
-  saveHudLayout();
-  applyHudLayout();
+  saveHudLayout(); applyHudLayout();
 }
-
 function resetHudLayout() {
-  hudLayout = {};
-  selectedHudId = "bFire";
-  saveHudLayout();
-  applyHudLayout();
-  resetJoyVisual();
+  hudLayout = {}; selectedHudId = "bFire"; saveHudLayout(); applyHudLayout(); resetJoyVisual();
 }
-
 function setHudEditMode(on) {
   hudEditMode = !!on;
   document.body.classList.toggle("hud-edit", hudEditMode);
   if (hudEditMode) {
-    closeSubModal("charModal");
-    closeSubModal("skinModal");
-    fire = false;
-    resetJoyVisual();
-    $("menu").classList.add("hide");
-    $("menu").style.display = "none";
-    $("closeX").style.display = "none";
-    $("touch").style.display = "block";
+    closeSubModal("charModal"); closeSubModal("skinModal");
+    fire = false; resetJoyVisual();
+    $("menu").classList.add("hide"); $("menu").style.display = "none";
+    $("closeX").style.display = "none"; $("touch").style.display = "block";
     applyHudLayout();
   } else {
-    saveHudLayout();
-    setMobileUI(alive);
+    saveHudLayout(); setMobileUI(alive);
     if (!alive) showMenu();
   }
 }
@@ -921,143 +953,80 @@ HUD_IDS.forEach(id => {
   if (!el) return;
   el.addEventListener("touchstart", e => {
     if (!hudEditMode) return;
-    e.preventDefault();
-    e.stopPropagation();
-    selectHudItem(id);
+    e.preventDefault(); e.stopPropagation(); selectHudItem(id);
     if (dragTouchId !== null) return;
-    const t = e.changedTouches[0];
-    const r = el.getBoundingClientRect();
-    dragEl = el;
-    dragId = id;
-    dragTouchId = t.identifier;
-    dragOffX = t.clientX - r.left;
-    dragOffY = t.clientY - r.top;
+    const t = e.changedTouches[0], r = el.getBoundingClientRect();
+    dragEl = el; dragId = id; dragTouchId = t.identifier;
+    dragOffX = t.clientX - r.left; dragOffY = t.clientY - r.top;
   }, { passive: false });
-
   el.addEventListener("mousedown", e => {
     if (!hudEditMode || e.button !== 0) return;
-    e.preventDefault();
-    e.stopPropagation();
-    selectHudItem(id);
+    e.preventDefault(); e.stopPropagation(); selectHudItem(id);
     const r = el.getBoundingClientRect();
-    dragEl = el;
-    dragId = id;
-    dragTouchId = "mouse";
-    dragOffX = e.clientX - r.left;
-    dragOffY = e.clientY - r.top;
+    dragEl = el; dragId = id; dragTouchId = "mouse";
+    dragOffX = e.clientX - r.left; dragOffY = e.clientY - r.top;
   });
 });
 
 function moveDraggedHud(clientX, clientY) {
   if (!hudEditMode || !dragEl || !dragId) return;
-  const sz = getSize();
-  const cfg = hudLayout[dragId] || {};
+  const sz = getSize(), cfg = hudLayout[dragId] || {};
   const scale = typeof cfg.scale === "number" ? cfg.scale : 1;
-  const w = (dragEl.offsetWidth || 64) * scale;
-  const h = (dragEl.offsetHeight || 64) * scale;
+  const w = (dragEl.offsetWidth || 64) * scale, h = (dragEl.offsetHeight || 64) * scale;
   const left = Math.max(6, Math.min(sz.w - w - 6, clientX - dragOffX));
   const top = Math.max(6, Math.min(sz.h - h - 6, clientY - dragOffY));
-  dragEl.style.left = left + "px";
-  dragEl.style.top = top + "px";
-  dragEl.style.right = "auto";
-  dragEl.style.bottom = "auto";
+  dragEl.style.left = left + "px"; dragEl.style.top = top + "px";
+  dragEl.style.right = "auto"; dragEl.style.bottom = "auto";
   hudLayout[dragId] = { ...cfg, px: left / sz.w, py: top / sz.h };
 }
-
 addEventListener("touchmove", e => {
   if (!hudEditMode || dragTouchId === null) return;
-  for (const t of e.changedTouches) {
-    if (t.identifier === dragTouchId) {
-      e.preventDefault();
-      moveDraggedHud(t.clientX, t.clientY);
-    }
-  }
+  for (const t of e.changedTouches) if (t.identifier === dragTouchId) { e.preventDefault(); moveDraggedHud(t.clientX, t.clientY); }
 }, { passive: false });
-
 addEventListener("touchend", e => {
   if (!hudEditMode || dragTouchId === null) return;
-  for (const t of e.changedTouches) {
-    if (t.identifier === dragTouchId) {
-      dragEl = null; dragId = null; dragTouchId = null;
-      saveHudLayout();
-    }
-  }
+  for (const t of e.changedTouches) if (t.identifier === dragTouchId) { dragEl = null; dragId = null; dragTouchId = null; saveHudLayout(); }
 });
+addEventListener("mousemove", e => { if (hudEditMode && dragTouchId === "mouse") moveDraggedHud(e.clientX, e.clientY); });
+addEventListener("mouseup", () => { if (hudEditMode && dragTouchId === "mouse") { dragEl = null; dragId = null; dragTouchId = null; saveHudLayout(); } });
 
-addEventListener("mousemove", e => {
-  if (hudEditMode && dragTouchId === "mouse") {
-    moveDraggedHud(e.clientX, e.clientY);
-  }
-});
-
-addEventListener("mouseup", () => {
-  if (hudEditMode && dragTouchId === "mouse") {
-    dragEl = null; dragId = null; dragTouchId = null;
-    saveHudLayout();
-  }
-});
-
-loadHudLayout();
-applyHudLayout();
+loadHudLayout(); applyHudLayout();
 
 function addObstacle(x, z, w, d, h, c, trimColor) {
   const entry = { x1: x - w / 2, x2: x + w / 2, z1: z - d / 2, z2: z + d / 2, x, z, w, d, c, m: null };
   if (S && !use2DFallback) {
-    const m = new THREE.Mesh(
-      new THREE.BoxGeometry(w, h, d),
-      new THREE.MeshLambertMaterial({ color: c })
-    );
-    m.position.set(x, h / 2, z);
-    S.add(m);
-    entry.m = m;
-
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshLambertMaterial({ color: c }));
+    m.position.set(x, h / 2, z); S.add(m); entry.m = m;
     if (trimColor) {
-      const cap = new THREE.Mesh(
-        new THREE.BoxGeometry(w + 0.08, 0.22, d + 0.08),
-        new THREE.MeshLambertMaterial({ color: trimColor })
-      );
-      cap.position.set(x, h - 0.11, z);
-      S.add(cap);
+      const cap = new THREE.Mesh(new THREE.BoxGeometry(w + 0.08, 0.22, d + 0.08), new THREE.MeshLambertMaterial({ color: trimColor }));
+      cap.position.set(x, h - 0.11, z); S.add(cap);
     }
   }
   boxes.push(entry);
 }
 
-const WALL_C = 0xb59863;
-const TRIM_C = 0x8e7446;
+const WALL_C = 0xb59863, TRIM_C = 0x8e7446;
 addObstacle(0, -18, 37, 1.2, 4.4, WALL_C, TRIM_C);
 addObstacle(0, 18, 37, 1.2, 4.4, WALL_C, TRIM_C);
 addObstacle(-18, 0, 1.2, 36, 4.4, WALL_C, TRIM_C);
 addObstacle(18, 0, 1.2, 36, 4.4, WALL_C, TRIM_C);
-
 if (S && !use2DFallback) {
   const towerMat = new THREE.MeshLambertMaterial({ color: 0xa88b58 });
   const archMat = new THREE.MeshLambertMaterial({ color: 0x5c492e });
-  const tLeft = new THREE.Mesh(new THREE.BoxGeometry(4.2, 6.2, 4.2), towerMat);
-  tLeft.position.set(-16.5, 3.1, -16.5);
-  S.add(tLeft);
-  const tRight = new THREE.Mesh(new THREE.BoxGeometry(4.6, 5.6, 3.2), towerMat);
-  tRight.position.set(6.5, 2.8, -17.2);
-  S.add(tRight);
-  const arch = new THREE.Mesh(new THREE.BoxGeometry(2.4, 2.6, 1.4), archMat);
-  arch.position.set(6.5, 1.3, -17.1);
-  S.add(arch);
+  const tLeft = new THREE.Mesh(new THREE.BoxGeometry(4.2, 6.2, 4.2), towerMat); tLeft.position.set(-16.5, 3.1, -16.5); S.add(tLeft);
+  const tRight = new THREE.Mesh(new THREE.BoxGeometry(4.6, 5.6, 3.2), towerMat); tRight.position.set(6.5, 2.8, -17.2); S.add(tRight);
+  const arch = new THREE.Mesh(new THREE.BoxGeometry(2.4, 2.6, 1.4), archMat); arch.position.set(6.5, 1.3, -17.1); S.add(arch);
 }
-
 addObstacle(-9.5, 8.5, 7.5, 0.9, 1.35, 0x9f8252, TRIM_C);
 addObstacle(9.5, 8.5, 7.5, 0.9, 1.35, 0x9f8252, TRIM_C);
 addObstacle(-9.5, -8.5, 7.5, 0.9, 1.35, 0x9f8252, TRIM_C);
 addObstacle(9.5, -8.5, 7.5, 0.9, 1.35, 0x9f8252, TRIM_C);
-
-const WOOD_C = 0x9c7a44;
-const MIL_C = 0x3b4d2b;
-
+const WOOD_C = 0x9c7a44, MIL_C = 0x3b4d2b;
 addObstacle(-2.4, 2.2, 1.6, 1.6, 3.1, MIL_C);
 addObstacle(-0.8, 2.5, 1.4, 1.4, 1.4, WOOD_C);
 addObstacle(2.5, 1.4, 1.6, 1.6, 3.1, MIL_C);
 addObstacle(4.1, 1.7, 1.3, 1.3, 1.3, WOOD_C);
 addObstacle(0.5, -0.5, 1.5, 1.5, 1.5, WOOD_C);
-
 addObstacle(-6.5, 11.5, 1.6, 1.6, 1.6, WOOD_C);
 addObstacle(7.2, 11.2, 1.7, 1.7, 1.7, WOOD_C);
 addObstacle(-11.5, 0.5, 1.6, 1.6, 2.9, MIL_C);
@@ -1065,8 +1034,7 @@ addObstacle(11.8, -1.2, 1.6, 1.6, 1.6, WOOD_C);
 addObstacle(-4.5, -11.5, 1.5, 1.5, 2.8, MIL_C);
 addObstacle(5.2, -11.2, 1.6, 1.6, 1.6, WOOD_C);
 
-const hit = (x, z, r) =>
-  boxes.some(b => x > b.x1 - r && x < b.x2 + r && z > b.z1 - r && z < b.z2 + r);
+const hit = (x, z, r) => boxes.some(b => x > b.x1 - r && x < b.x2 + r && z > b.z1 - r && z < b.z2 + r);
 
 let playerName = "Jogador";
 try { playerName = localStorage.getItem("nick") || "Jogador"; } catch (_) {}
@@ -1079,21 +1047,17 @@ $("nick").oninput = e => {
 
 let sens = 8;
 try { sens = +localStorage.getItem("sens") || 8; } catch (_) {}
-$("sens").value = sens;
-$("sv").textContent = sens;
+$("sens").value = sens; $("sv").textContent = sens;
 $("sens").oninput = e => {
-  sens = +e.target.value;
-  $("sv").textContent = sens;
+  sens = +e.target.value; $("sv").textContent = sens;
   try { localStorage.setItem("sens", sens); } catch (_) {}
 };
 
 let joySens = 10;
 try { joySens = +localStorage.getItem("joySens") || 10; } catch (_) {}
-$("joySens").value = joySens;
-$("jsv").textContent = joySens;
+$("joySens").value = joySens; $("jsv").textContent = joySens;
 $("joySens").oninput = e => {
-  joySens = +e.target.value;
-  $("jsv").textContent = joySens;
+  joySens = +e.target.value; $("jsv").textContent = joySens;
   try { localStorage.setItem("joySens", joySens); } catch (_) {}
 };
 
@@ -1104,9 +1068,7 @@ let alive = false, reload = 0, cool = 0, fire = false, starting = false;
 const keys = {};
 
 const opponents = {};
-function onlineCount() {
-  return Object.keys(opponents).length + (alive ? 1 : 0);
-}
+function onlineCount() { return Object.keys(opponents).length + (alive ? 1 : 0); }
 
 const bots = [];
 function randomSpawn() {
@@ -1121,24 +1083,15 @@ function randomSpawn() {
 
 function createBotGroup(o) {
   if (!S || use2DFallback) return { position: { x: 0, y: 0, z: 0 }, rotation: { y: 0 }, visible: true, children: [] };
-  const built = buildRealisticCharacterGroup(
-    m => { m.userData.bot = o; },
-    0x7c2828,
-    0x2a2c2e,
-    0x7d5338,
-    HATS[1]
-  );
+  const built = buildRealisticCharacterGroup(m => { m.userData.bot = o; }, 0x7c2828, 0x2a2c2e, 0x7d5338, HATS[1]);
   S.add(built.group);
   return built.group;
 }
 
 function spawnBot(o) {
   const pos = randomSpawn();
-  o.x = pos.x;
-  o.z = pos.z;
-  o.g.position.set(pos.x, 0, pos.z);
-  o.hp = 100;
-  o.f = 1 + Math.random() * 2;
+  o.x = pos.x; o.z = pos.z; o.g.position.set(pos.x, 0, pos.z);
+  o.hp = 100; o.f = 1 + Math.random() * 2;
   setCharacterWeapon(o, o.wepId || "rifle", o.gunSkin || "default");
   o.g.visible = onlineCount() < 2;
 }
@@ -1157,33 +1110,25 @@ for (let i = 0; i < 2; i++) {
 
 function syncBotsVisibility() {
   const semBots = onlineCount() >= 2;
-  bots.forEach(o => {
-    o.g.visible = !semBots && o.hp > 0;
-  });
+  bots.forEach(o => { o.g.visible = !semBots && o.hp > 0; });
 }
 
 function makeNameSprite(text) {
   if (!THREE || use2DFallback) return null;
   const canvas = document.createElement("canvas");
-  canvas.width = 256;
-  canvas.height = 64;
+  canvas.width = 256; canvas.height = 64;
   const ctx = canvas.getContext("2d");
   ctx.clearRect(0, 0, 256, 64);
   ctx.fillStyle = "rgba(20,16,10,0.75)";
   ctx.fillRect(14, 10, 228, 44);
-  ctx.strokeStyle = "#ffb62e";
-  ctx.lineWidth = 3;
+  ctx.strokeStyle = "#ffb62e"; ctx.lineWidth = 3;
   ctx.strokeRect(14, 10, 228, 44);
-  ctx.fillStyle = "#ffffff";
-  ctx.font = "bold 24px Verdana,sans-serif";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
+  ctx.fillStyle = "#ffffff"; ctx.font = "bold 24px Verdana,sans-serif";
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
   ctx.fillText(String(text || "Jogador").slice(0, 14), 128, 33);
-
   const tex = new THREE.CanvasTexture(canvas);
   tex.minFilter = THREE.LinearFilter;
-  const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
-  const sp = new THREE.Sprite(mat);
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
   sp.position.set(0, 2.24, 0);
   sp.scale.set(1.6, 0.4, 1);
   return sp;
@@ -1203,9 +1148,7 @@ function setOpponentName(op, newName) {
 let myId = null, ws = null, locked = false, tinhaPointerLock = false;
 let rs = 0, sendT = 0, lastAttackerId = null;
 
-function send(o) {
-  if (ws && ws.readyState === 1) ws.send(JSON.stringify(o));
-}
+function send(o) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); }
 
 function createOpponent(id, name, opts = {}) {
   if (id === myId) return null;
@@ -1217,6 +1160,7 @@ function createOpponent(id, name, opts = {}) {
     if (opts.wep || opts.gunSkin) {
       setCharacterWeapon(existing, opts.wep || existing.wepId, opts.gunSkin || getSkinIdForWep(opts.wep || existing.wepId));
     }
+    if (typeof opts.yaw === "number") existing.yaw = opts.yaw;
     return existing;
   }
 
@@ -1224,21 +1168,12 @@ function createOpponent(id, name, opts = {}) {
   const ha = getHat(opts.hat || "beanie_olive");
   const sh = getShirt(opts.shirt || "street_black");
   const pa = getPants(opts.pants || "short_green");
-  let g = { position: { x: pos.x, y: 0, z: pos.z }, visible: true, children: [] };
+  let g = { position: { x: pos.x, y: 0, z: pos.z }, rotation: { y: 0 }, visible: true, children: [] };
   let torsoMesh = null, headMesh = null, setHatStyle = null;
 
   if (S && !use2DFallback) {
-    const built = buildRealisticCharacterGroup(
-      m => { m.userData.oppId = id; },
-      sh.color,
-      pa.color,
-      0x7d5338,
-      ha
-    );
-    g = built.group;
-    torsoMesh = built.torsoMesh;
-    headMesh = built.headMesh;
-    setHatStyle = built.setHatStyle;
+    const built = buildRealisticCharacterGroup(m => { m.userData.oppId = id; }, sh.color, pa.color, 0x7d5338, ha);
+    g = built.group; torsoMesh = built.torsoMesh; headMesh = built.headMesh; setHatStyle = built.setHatStyle;
     g.position.set(pos.x, 0, pos.z);
     S.add(g);
   }
@@ -1248,7 +1183,7 @@ function createOpponent(id, name, opts = {}) {
   if (opts.gunSkin) mergedSkins[startWep] = opts.gunSkin;
 
   const op = {
-    id, g, x: pos.x, z: pos.z, y: 0,
+    id, g, x: pos.x, z: pos.z, y: 0, yaw: typeof opts.yaw === "number" ? opts.yaw : 0, walkPhase: 0,
     kills: 0, deaths: 0, name: "Jogador #" + id, label: null,
     hat: ha.id, shirt: sh.id, pants: pa.id, torsoMesh, headMesh, setHatStyle,
     wepId: "rifle", gunSkin: "default", gunMesh: null, skins: mergedSkins
@@ -1270,41 +1205,27 @@ function removeOpponent(id) {
   delete opponents[id];
   updateModeLabel();
 }
-
-function clearAllOpponents() {
-  Object.keys(opponents).forEach(removeOpponent);
-}
+function clearAllOpponents() { Object.keys(opponents).forEach(removeOpponent); }
 
 function updateModeLabel() {
   const n = onlineCount();
   syncBotsVisibility();
-  $("mode").textContent = n >= 2
-    ? ("Mata-Mata Geral (" + n + " players — sem bots)")
-    : "Contra bots";
+  $("mode").textContent = n >= 2 ? ("Mata-Mata Geral (" + n + " players — sem bots)") : "Contra bots";
   const t = $("top");
   if (n >= 2) {
     t.style.display = "block";
     t.innerHTML = "Mata-Mata Geral<small>" + n + " jogadores online • bots removidos</small>";
-  } else {
-    t.style.display = "none";
-  }
+  } else { t.style.display = "none"; }
 }
 
 function resetAllAmmo() {
-  WEAPONS.forEach((w, i) => {
-    wepState[i].ammo = w.mag;
-    wepState[i].res = w.reserve;
-  });
+  WEAPONS.forEach((w, i) => { wepState[i].ammo = w.mag; wepState[i].res = w.reserve; });
   reload = 0;
 }
-
 function respawn() {
   const pos = randomSpawn();
-  hp = 100;
-  resetAllAmmo();
-  vy = 0; py = 0;
-  P.x = pos.x; P.z = pos.z; yaw = 0; pitch = 0;
-  lastAttackerId = null;
+  hp = 100; resetAllAmmo(); vy = 0; py = 0;
+  P.x = pos.x; P.z = pos.z; yaw = 0; pitch = 0; lastAttackerId = null;
   $("banner").style.display = "none";
   ui();
 }
@@ -1314,51 +1235,29 @@ function conn() {
   const proto = location.protocol === "https:" ? "wss://" : "ws://";
   ws = new WebSocket(proto + location.host);
   ws.onopen = () => {
-    const n = (($("nick").value || playerName) || "Jogador").trim().slice(0, 16) || "Jogador";
-    playerName = n;
+    playerName = (($("nick").value || playerName) || "Jogador").trim().slice(0, 16) || "Jogador";
     if (alive || locked) {
-      send({
-        t: "join",
-        name: playerName,
-        wep: curWep().id,
-        hat: myHat,
-        shirt: myShirt,
-        pants: myPants,
-        skins: gunSkinsByWep
-      });
+      send({ t: "join", name: playerName, wep: curWep().id, hat: myHat, shirt: myShirt, pants: myPants, skins: gunSkinsByWep });
     }
   };
-  ws.onclose = () => {
-    clearAllOpponents();
-    updateModeLabel();
-    setTimeout(conn, 2500);
-  };
+  ws.onclose = () => { clearAllOpponents(); updateModeLabel(); setTimeout(conn, 2500); };
   ws.onmessage = e => {
     const m = JSON.parse(e.data);
     if (m.t === "lobby") {
       myId = m.myId;
       const lista = Array.isArray(m.players) ? m.players : [];
       const ativos = new Set(lista.map(p => typeof p === "object" ? p.id : p));
-      Object.keys(opponents).forEach(k => {
-        if (!ativos.has(+k)) removeOpponent(+k);
-      });
+      Object.keys(opponents).forEach(k => { if (!ativos.has(+k)) removeOpponent(+k); });
       lista.forEach(p => {
         const pid = typeof p === "object" ? p.id : p;
         const pname = typeof p === "object" ? p.name : ("Jogador #" + pid);
-        if (pid !== myId) {
-          createOpponent(pid, pname, typeof p === "object" ? p : {});
-        }
+        if (pid !== myId) createOpponent(pid, pname, typeof p === "object" ? p : {});
       });
       updateModeLabel();
     } else if (m.t === "p_join") {
-      if (m.id !== myId) {
-        createOpponent(m.id, m.name, m);
-        updateModeLabel();
-      }
+      if (m.id !== myId) { createOpponent(m.id, m.name, m); updateModeLabel(); }
     } else if (m.t === "p_name") {
-      if (m.id !== myId && opponents[m.id]) {
-        setOpponentName(opponents[m.id], m.name);
-      }
+      if (m.id !== myId && opponents[m.id]) setOpponentName(opponents[m.id], m.name);
     } else if (m.t === "outfit") {
       if (m.fromId && m.fromId !== myId) {
         const op = opponents[m.fromId] || createOpponent(m.fromId, null, m);
@@ -1379,6 +1278,7 @@ function conn() {
       if (m.fromId && m.fromId !== myId) {
         const op = opponents[m.fromId] || createOpponent(m.fromId, null, m);
         op.x = m.x; op.z = m.z; op.y = m.y;
+        if (typeof m.yaw === "number") op.yaw = m.yaw;
         if (m.hat || m.shirt || m.pants) setOpponentOutfit(op, m.hat, m.shirt, m.pants);
         if (m.skins) op.skins = { ...(op.skins || {}), ...m.skins };
         if (m.wep) {
@@ -1387,15 +1287,11 @@ function conn() {
         }
       }
     } else if (m.t === "h") {
-      if (alive && rs <= 0) {
-        if (m.fromId) lastAttackerId = m.fromId;
-        hurt(m.d);
-      }
+      if (alive && rs <= 0) { if (m.fromId) lastAttackerId = m.fromId; hurt(m.d); }
     } else if (m.t === "k") {
       kills++;
       if (m.victimId && opponents[m.victimId]) opponents[m.victimId].deaths++;
-      $("banner").textContent = "Abate confirmado!";
-      $("banner").style.display = "block";
+      $("banner").textContent = "Abate confirmado!"; $("banner").style.display = "block";
       setTimeout(() => { if (rs <= 0) $("banner").style.display = "none"; }, 1100);
       ui();
     } else if (m.t === "a") {
@@ -1403,8 +1299,7 @@ function conn() {
     } else if (m.t === "f") {
       if (m.fromId && m.fromId !== myId && opponents[m.fromId] && m.wep) {
         const op = opponents[m.fromId];
-        const sk = (op.skins && op.skins[m.wep]) || m.gunSkin || "default";
-        setCharacterWeapon(op, m.wep, sk);
+        setCharacterWeapon(op, m.wep, (op.skins && op.skins[m.wep]) || m.gunSkin || "default");
       }
       playRemoteGunSound(m.wep);
     }
@@ -1413,13 +1308,9 @@ function conn() {
 if (location.protocol.startsWith("http")) conn();
 
 function los(o) {
-  const ox = o.g ? o.g.position.x : o.x;
-  const oz = o.g ? o.g.position.z : o.z;
-  const dx = P.x - ox, dz = P.z - oz;
-  const n = Math.ceil(Math.hypot(dx, dz) / 0.8);
-  for (let i = 1; i < n; i++) {
-    if (hit(ox + dx * i / n, oz + dz * i / n, 0)) return false;
-  }
+  const ox = o.g ? o.g.position.x : o.x, oz = o.g ? o.g.position.z : o.z;
+  const dx = P.x - ox, dz = P.z - oz, n = Math.ceil(Math.hypot(dx, dz) / 0.8);
+  for (let i = 1; i < n; i++) if (hit(ox + dx * i / n, oz + dz * i / n, 0)) return false;
   return true;
 }
 
@@ -1429,132 +1320,58 @@ function getAudioCtx() {
   if (AC.state === "suspended") AC.resume();
   return AC;
 }
-
 function playGunSound(wepId, volumeScale = 1) {
   try {
-    const ctx = getAudioCtx();
-    const t = ctx.currentTime;
-
+    const ctx = getAudioCtx(), t = ctx.currentTime;
     if (wepId === "shotgun") {
-      const bufSize = Math.floor(ctx.sampleRate * 0.24);
-      const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
-      const data = buf.getChannelData(0);
-      for (let i = 0; i < bufSize; i++) {
-        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufSize * 0.35));
-      }
-      const noise = ctx.createBufferSource();
-      noise.buffer = buf;
-
-      const filter = ctx.createBiquadFilter();
-      filter.type = "lowpass";
-      filter.frequency.setValueAtTime(950, t);
-      filter.frequency.exponentialRampToValueAtTime(110, t + 0.23);
-
-      const nGain = ctx.createGain();
-      nGain.gain.setValueAtTime(0.32 * volumeScale, t);
-      nGain.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
-
-      noise.connect(filter);
-      filter.connect(nGain);
-      nGain.connect(ctx.destination);
-      noise.start(t);
-
-      const punch = ctx.createOscillator();
-      punch.type = "triangle";
-      punch.frequency.setValueAtTime(155, t);
-      punch.frequency.exponentialRampToValueAtTime(34, t + 0.16);
-      const pGain = ctx.createGain();
-      pGain.gain.setValueAtTime(0.28 * volumeScale, t);
-      pGain.gain.exponentialRampToValueAtTime(0.001, t + 0.17);
-      punch.connect(pGain);
-      pGain.connect(ctx.destination);
-      punch.start(t);
-      punch.stop(t + 0.17);
+      const bufSize = Math.floor(ctx.sampleRate * 0.24), buf = ctx.createBuffer(1, bufSize, ctx.sampleRate), data = buf.getChannelData(0);
+      for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufSize * 0.35));
+      const noise = ctx.createBufferSource(); noise.buffer = buf;
+      const filter = ctx.createBiquadFilter(); filter.type = "lowpass";
+      filter.frequency.setValueAtTime(950, t); filter.frequency.exponentialRampToValueAtTime(110, t + 0.23);
+      const nGain = ctx.createGain(); nGain.gain.setValueAtTime(0.32 * volumeScale, t); nGain.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+      noise.connect(filter); filter.connect(nGain); nGain.connect(ctx.destination); noise.start(t);
     } else if (wepId === "pistol") {
-      const osc = ctx.createOscillator();
-      osc.type = "square";
-      osc.frequency.setValueAtTime(520, t);
-      osc.frequency.exponentialRampToValueAtTime(75, t + 0.085);
-
-      const g = ctx.createGain();
-      g.gain.setValueAtTime(0.16 * volumeScale, t);
-      g.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
-
-      osc.connect(g);
-      g.connect(ctx.destination);
-      osc.start(t);
-      osc.stop(t + 0.09);
+      const osc = ctx.createOscillator(); osc.type = "square";
+      osc.frequency.setValueAtTime(520, t); osc.frequency.exponentialRampToValueAtTime(75, t + 0.085);
+      const g = ctx.createGain(); g.gain.setValueAtTime(0.16 * volumeScale, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+      osc.connect(g); g.connect(ctx.destination); osc.start(t); osc.stop(t + 0.09);
     } else {
-      const osc = ctx.createOscillator();
-      osc.type = "sawtooth";
-      osc.frequency.setValueAtTime(240, t);
-      osc.frequency.exponentialRampToValueAtTime(42, t + 0.12);
-
-      const g = ctx.createGain();
-      g.gain.setValueAtTime(0.16 * volumeScale, t);
-      g.gain.exponentialRampToValueAtTime(0.001, t + 0.125);
-
-      osc.connect(g);
-      g.connect(ctx.destination);
-      osc.start(t);
-      osc.stop(t + 0.125);
+      const osc = ctx.createOscillator(); osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(240, t); osc.frequency.exponentialRampToValueAtTime(42, t + 0.12);
+      const g = ctx.createGain(); g.gain.setValueAtTime(0.16 * volumeScale, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.125);
+      osc.connect(g); g.connect(ctx.destination); osc.start(t); osc.stop(t + 0.125);
     }
   } catch (_) {}
 }
-
-function playRemoteGunSound(wepId) {
-  playGunSound(wepId || "rifle", 0.35);
-}
-
+function playRemoteGunSound(wepId) { playGunSound(wepId || "rifle", 0.35); }
 function playSwitchSound() {
   try {
-    const ctx = getAudioCtx();
-    const t = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    osc.type = "triangle";
-    osc.frequency.setValueAtTime(360, t);
-    osc.frequency.setValueAtTime(580, t + 0.035);
-    const g = ctx.createGain();
-    g.gain.setValueAtTime(0.08, t);
-    g.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
-    osc.connect(g);
-    g.connect(ctx.destination);
-    osc.start(t);
-    osc.stop(t + 0.08);
+    const ctx = getAudioCtx(), t = ctx.currentTime, osc = ctx.createOscillator(), g = ctx.createGain();
+    osc.type = "triangle"; osc.frequency.setValueAtTime(360, t); osc.frequency.setValueAtTime(580, t + 0.035);
+    g.gain.setValueAtTime(0.08, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
+    osc.connect(g); g.connect(ctx.destination); osc.start(t); osc.stop(t + 0.08);
   } catch (_) {}
 }
-
 function snd(f, d, v, type) {
   try {
-    const ctx = getAudioCtx();
-    const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
-    o.type = type || "square";
-    o.frequency.setValueAtTime(f, t);
-    o.frequency.exponentialRampToValueAtTime(40, t + d);
-    g.gain.setValueAtTime(v, t);
-    g.gain.exponentialRampToValueAtTime(0.001, t + d);
-    o.connect(g);
-    g.connect(ctx.destination);
-    o.start();
-    o.stop(t + d);
+    const ctx = getAudioCtx(), t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type || "square"; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(40, t + d);
+    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + d);
+    o.connect(g); g.connect(ctx.destination); o.start(); o.stop(t + d);
   } catch (_) {}
 }
 
 function selectWeapon(idx) {
   const next = ((idx % WEAPONS.length) + WEAPONS.length) % WEAPONS.length;
   if (next === curWepIdx) return;
-  curWepIdx = next;
-  reload = 0;
-  cool = 0.08;
-  applyWeaponVisual();
-  playSwitchSound();
-  ui();
+  curWepIdx = next; reload = 0; cool = 0.08;
+  applyWeaponVisual(); playSwitchSound(); ui();
   if (alive) send({ t: "wep", wep: curWep().id, gunSkin: getSkinIdForWep(curWep().id) });
 }
 
 const ui = () => {
-  const st = curAmmoState();
-  const w = curWep();
+  const st = curAmmoState(), w = curWep();
   $("hp").textContent = Math.max(0, Math.ceil(hp));
   $("kills").textContent = kills;
   $("ammo").textContent = st.ammo + " / " + st.res;
@@ -1564,22 +1381,15 @@ const ui = () => {
 
 function drawTab() {
   const row = (n, k, m, d) => "<tr><td>" + n + "</td><td>" + k + "</td><td>" + m + "</td><td>" + d + "</td></tr>";
-  let html = "<table><tr><th>Jogador</th><th>Abates</th><th>Mortes</th><th>Dano</th></tr>" +
-    row(playerName + " (Você)", kills, deaths, dealt);
-  Object.values(opponents).forEach(op => {
-    html += row(op.name, op.kills || 0, op.deaths || 0, "-");
-  });
-  html += "</table>";
-  $("tab").innerHTML = html;
+  let html = "<table><tr><th>Jogador</th><th>Abates</th><th>Mortes</th><th>Dano</th></tr>" + row(playerName + " (Você)", kills, deaths, dealt);
+  Object.values(opponents).forEach(op => { html += row(op.name, op.kills || 0, op.deaths || 0, "-"); });
+  $("tab").innerHTML = html + "</table>";
 }
 
 function hurt(n) {
   const ap = Math.min(n, hp);
   hp -= n;
-  if (lastAttackerId && opponents[lastAttackerId]) {
-    odealt += ap;
-    send({ t: "a", d: ap, targetId: lastAttackerId });
-  }
+  if (lastAttackerId && opponents[lastAttackerId]) { odealt += ap; send({ t: "a", d: ap, targetId: lastAttackerId }); }
   $("dmg").style.opacity = 0.7;
   if (hp <= 0) {
     hp = 0; deaths++; fire = false;
@@ -1587,47 +1397,32 @@ function hurt(n) {
       opponents[lastAttackerId].kills = (opponents[lastAttackerId].kills || 0) + 1;
       send({ t: "k", victimId: myId, targetId: lastAttackerId });
     }
-    rs = 2.5;
-    $("banner").textContent = "Você caiu! Renascendo...";
-    $("banner").style.display = "block";
+    rs = 2.5; $("banner").textContent = "Você caiu! Renascendo..."; $("banner").style.display = "block";
   }
   ui();
 }
 
 function showMenu() {
-  starting = false;
-  updateFullscreenButtons();
+  starting = false; updateFullscreenButtons();
   $("title").textContent = (kills || deaths) ? "Jogo pausado" : "Tiro Rápido";
   $("msg").textContent = "Com 1 jogador há bots. Com 2 ou mais jogadores reais, os bots saem e vira Mata-Mata Geral.";
-  $("menu").classList.remove("hide");
-  $("menu").style.display = "flex";
-  $("closeX").style.display = "flex";
+  $("menu").classList.remove("hide"); $("menu").style.display = "flex"; $("closeX").style.display = "flex";
+  drawCharPreview(); drawSkinPreview();
 }
 
 function leaveSession(closeSocket = false) {
   if (!alive && !locked) return;
   alive = false; fire = false; locked = false; tinhaPointerLock = false; starting = false;
-  send({ t: "leave" });
-  clearAllOpponents();
-  setMobileUI(false);
-  updateModeLabel();
-  if (closeSocket && ws) {
-    try { ws.close(); } catch (_) {}
-  }
+  send({ t: "leave" }); clearAllOpponents(); setMobileUI(false); updateModeLabel();
+  if (closeSocket && ws) { try { ws.close(); } catch (_) {} }
 }
 
-document.addEventListener("visibilitychange", () => {
-  if (document.hidden && !hudEditMode) {
-    leaveSession(false);
-    showMenu();
-  }
-});
+document.addEventListener("visibilitychange", () => { if (document.hidden && !hudEditMode) { leaveSession(false); showMenu(); } });
 addEventListener("pagehide", () => leaveSession(true));
 addEventListener("beforeunload", () => leaveSession(true));
 
 const isMobile = ("ontouchstart" in window) || navigator.maxTouchPoints > 0;
-let joyX = 0, joyY = 0, joyId = null, joyActive = false;
-let joyOriginX = 0, joyOriginY = 0;
+let joyX = 0, joyY = 0, joyId = null, joyActive = false, joyOriginX = 0, joyOriginY = 0;
 let lookId = null, lastLX = 0, lastLY = 0;
 const JOY_MAX_R = 40;
 
@@ -1637,86 +1432,52 @@ function setMobileUI(on) {
   $("bPause").style.display = on ? "block" : "none";
   $("bFsGame").style.display = on ? "block" : "none";
   $("bHudGame").style.display = on ? "block" : "none";
-  updateFullscreenButtons();
-  applyHudLayout();
+  updateFullscreenButtons(); applyHudLayout();
   if (!on) resetJoyVisual();
 }
 
 const joyZone = $("joyZone"), joy = $("joy"), knob = $("knob");
-
 function resetJoyVisual() {
-  joyActive = false;
-  joyId = null;
-  joyX = 0;
-  joyY = 0;
-  applyHudLayout();
-  knob.style.left = "35px";
-  knob.style.top = "35px";
+  joyActive = false; joyId = null; joyX = 0; joyY = 0;
+  applyHudLayout(); knob.style.left = "35px"; knob.style.top = "35px";
 }
-
 function placeDynamicJoy(clientX, clientY) {
   const sz = getSize();
   const scale = (hudLayout.joy && typeof hudLayout.joy.scale === "number") ? hudLayout.joy.scale : 1;
   const half = 60 * scale;
   const cx = Math.max(half + 10, Math.min(sz.w * 0.5, clientX));
   const cy = Math.max(half + 10, Math.min(sz.h - half - 10, clientY));
-  joyOriginX = cx;
-  joyOriginY = cy;
-  joy.style.bottom = "auto";
-  joy.style.right = "auto";
-  joy.style.left = (cx - 60) + "px";
-  joy.style.top = (cy - 60) + "px";
-  knob.style.left = "35px";
-  knob.style.top = "35px";
+  joyOriginX = cx; joyOriginY = cy;
+  joy.style.bottom = "auto"; joy.style.right = "auto";
+  joy.style.left = (cx - 60) + "px"; joy.style.top = (cy - 60) + "px";
+  knob.style.left = "35px"; knob.style.top = "35px";
 }
-
 function updateDynamicJoy(clientX, clientY) {
   const scale = (hudLayout.joy && typeof hudLayout.joy.scale === "number") ? hudLayout.joy.scale : 1;
   const maxR = JOY_MAX_R * scale;
-  let dx = clientX - joyOriginX;
-  let dy = clientY - joyOriginY;
+  let dx = clientX - joyOriginX, dy = clientY - joyOriginY;
   const dist = Math.hypot(dx, dy);
-  if (dist > maxR) {
-    dx = (dx / dist) * maxR;
-    dy = (dy / dist) * maxR;
-  }
+  if (dist > maxR) { dx = (dx / dist) * maxR; dy = (dy / dist) * maxR; }
   const sensScale = joySens / 10;
   joyX = Math.max(-1.6, Math.min(1.6, (dx / maxR) * sensScale));
   joyY = Math.max(-1.6, Math.min(1.6, (-dy / maxR) * sensScale));
-  knob.style.left = (35 + dx / scale) + "px";
-  knob.style.top = (35 + dy / scale) + "px";
+  knob.style.left = (35 + dx / scale) + "px"; knob.style.top = (35 + dy / scale) + "px";
 }
 
 joyZone.addEventListener("touchstart", e => {
   if (!alive || hudEditMode) return;
   e.preventDefault();
   if (joyId !== null) return;
-  const t = e.changedTouches[0];
-  joyId = t.identifier;
-  joyActive = true;
-  placeDynamicJoy(t.clientX, t.clientY);
-  updateDynamicJoy(t.clientX, t.clientY);
+  const t = e.changedTouches[0]; joyId = t.identifier; joyActive = true;
+  placeDynamicJoy(t.clientX, t.clientY); updateDynamicJoy(t.clientX, t.clientY);
 }, { passive: false });
-
 joyZone.addEventListener("touchmove", e => {
   if (!alive || !joyActive || hudEditMode) return;
   e.preventDefault();
-  for (const t of e.changedTouches) {
-    if (t.identifier === joyId) {
-      updateDynamicJoy(t.clientX, t.clientY);
-    }
-  }
+  for (const t of e.changedTouches) if (t.identifier === joyId) updateDynamicJoy(t.clientX, t.clientY);
 }, { passive: false });
-
-const endJoy = e => {
-  for (const t of e.changedTouches) {
-    if (t.identifier === joyId) {
-      resetJoyVisual();
-    }
-  }
-};
-joyZone.addEventListener("touchend", endJoy);
-joyZone.addEventListener("touchcancel", endJoy);
+const endJoy = e => { for (const t of e.changedTouches) if (t.identifier === joyId) resetJoyVisual(); };
+joyZone.addEventListener("touchend", endJoy); joyZone.addEventListener("touchcancel", endJoy);
 
 function attachLookEvents(el) {
   if (!el) return;
@@ -1727,7 +1488,6 @@ function attachLookEvents(el) {
       if (lookId === null) { lookId = t.identifier; lastLX = t.clientX; lastLY = t.clientY; }
     }
   }, { passive: false });
-
   el.addEventListener("touchmove", e => {
     if (!alive || hudEditMode) return;
     e.preventDefault();
@@ -1740,12 +1500,8 @@ function attachLookEvents(el) {
       }
     }
   }, { passive: false });
-
-  const endLook = e => {
-    for (const t of e.changedTouches) if (t.identifier === lookId) lookId = null;
-  };
-  el.addEventListener("touchend", endLook);
-  el.addEventListener("touchcancel", endLook);
+  const endLook = e => { for (const t of e.changedTouches) if (t.identifier === lookId) lookId = null; };
+  el.addEventListener("touchend", endLook); el.addEventListener("touchcancel", endLook);
 }
 attachLookEvents(getInputElement());
 
@@ -1756,75 +1512,38 @@ $("bJump").addEventListener("touchstart", e => { if (hudEditMode) return; e.prev
 $("bJump").addEventListener("touchend", () => { if (!hudEditMode) keys.Space = 0; });
 $("bRel").addEventListener("touchstart", e => { if (hudEditMode) return; e.preventDefault(); doReload(); }, { passive: false });
 $("bWep").addEventListener("touchstart", e => { if (hudEditMode) return; e.preventDefault(); selectWeapon(curWepIdx + 1); }, { passive: false });
-$("bPause").onclick = () => {
-  if (hudEditMode) setHudEditMode(false);
-  leaveSession(false);
-  showMenu();
-};
+$("bPause").onclick = () => { if (hudEditMode) setHudEditMode(false); leaveSession(false); showMenu(); };
 
 function render2DFallback() {
   ensure2DCanvas();
   if (!ctx2D || !canvas2D) return;
   const w = canvas2D.width, h = canvas2D.height;
-  ctx2D.fillStyle = "#c9b48a";
-  ctx2D.fillRect(0, 0, w, h);
-
+  ctx2D.fillStyle = "#c9b48a"; ctx2D.fillRect(0, 0, w, h);
   const scale = Math.min(w, h) / 42;
-  const cx = w / 2, cy = h / 2;
-
-  ctx2D.save();
-  ctx2D.translate(cx, cy);
-  ctx2D.scale(scale, scale);
-  ctx2D.translate(-P.x, -P.z);
-
-  ctx2D.fillStyle = "#c5a56d";
-  ctx2D.fillRect(-18, -18, 36, 36);
-
-  boxes.forEach(b => {
-    ctx2D.fillStyle = "#" + b.c.toString(16).padStart(6, "0");
-    ctx2D.fillRect(b.x1, b.z1, b.x2 - b.x1, b.z2 - b.z1);
-  });
-
+  ctx2D.save(); ctx2D.translate(w / 2, h / 2); ctx2D.scale(scale, scale); ctx2D.translate(-P.x, -P.z);
+  ctx2D.fillStyle = "#c5a56d"; ctx2D.fillRect(-18, -18, 36, 36);
+  boxes.forEach(b => { ctx2D.fillStyle = "#" + b.c.toString(16).padStart(6, "0"); ctx2D.fillRect(b.x1, b.z1, b.x2 - b.x1, b.z2 - b.z1); });
   if (onlineCount() < 2) {
     bots.forEach(o => {
       if (!o.g.visible || o.hp <= 0) return;
-      ctx2D.fillStyle = "#d93838";
-      ctx2D.beginPath();
-      ctx2D.arc(o.x, o.z, 0.7, 0, Math.PI * 2);
-      ctx2D.fill();
+      ctx2D.fillStyle = "#d93838"; ctx2D.beginPath(); ctx2D.arc(o.x, o.z, 0.7, 0, Math.PI * 2); ctx2D.fill();
     });
   }
-
   Object.values(opponents).forEach(op => {
     ctx2D.fillStyle = hexCss(getShirt(op.shirt).color);
-    ctx2D.beginPath();
-    ctx2D.arc(op.x, op.z, 0.75, 0, Math.PI * 2);
-    ctx2D.fill();
-    ctx2D.fillStyle = "#14100a";
-    ctx2D.font = "bold 1.4px Verdana,sans-serif";
-    ctx2D.textAlign = "center";
+    ctx2D.beginPath(); ctx2D.arc(op.x, op.z, 0.75, 0, Math.PI * 2); ctx2D.fill();
+    ctx2D.fillStyle = "#14100a"; ctx2D.font = "bold 1.4px Verdana,sans-serif"; ctx2D.textAlign = "center";
     ctx2D.fillText(op.name, op.x, op.z - 1.1);
   });
-
   ctx2D.fillStyle = hexCss(getShirt(myShirt).color);
-  ctx2D.beginPath();
-  ctx2D.arc(P.x, P.z, 0.7, 0, Math.PI * 2);
-  ctx2D.fill();
-  ctx2D.strokeStyle = "#ffffff";
-  ctx2D.lineWidth = 0.25;
-  ctx2D.beginPath();
-  ctx2D.moveTo(P.x, P.z);
-  ctx2D.lineTo(P.x - Math.sin(yaw) * 2.2, P.z - Math.cos(yaw) * 2.2);
-  ctx2D.stroke();
-
+  ctx2D.beginPath(); ctx2D.arc(P.x, P.z, 0.7, 0, Math.PI * 2); ctx2D.fill();
+  ctx2D.strokeStyle = "#ffffff"; ctx2D.lineWidth = 0.25;
+  ctx2D.beginPath(); ctx2D.moveTo(P.x, P.z); ctx2D.lineTo(P.x - Math.sin(yaw) * 2.2, P.z - Math.cos(yaw) * 2.2); ctx2D.stroke();
   ctx2D.restore();
 }
 
 function renderFrame() {
-  if (use2DFallback) {
-    render2DFallback();
-    return;
-  }
+  if (use2DFallback) { render2DFallback(); return; }
   if (!R || !S || !C) return;
   if (gun) {
     gun.position.z = -0.45 - curWep().len * 0.2 + (cool > 0 ? 0.045 : 0) + (reload > 0 ? 0.11 : 0);
@@ -1832,55 +1551,30 @@ function renderFrame() {
   }
   C.position.set(P.x, 1.6 + py, P.z);
   C.rotation.set(pitch + kick, yaw, 0);
-  try {
-    R.render(S, C);
-  } catch (_) {
-    use2DFallback = true;
-    render2DFallback();
-  }
+  try { R.render(S, C); } catch (_) { use2DFallback = true; render2DFallback(); }
 }
 
 function fecharMenu() {
-  closeSubModal("charModal");
-  closeSubModal("skinModal");
+  closeSubModal("charModal"); closeSubModal("skinModal");
   if (hudEditMode) setHudEditMode(false);
-  const m = document.getElementById("menu");
-  const x = document.getElementById("closeX");
-  if (m) {
-    m.classList.add("hide");
-    m.style.display = "none";
-  }
+  const m = $("menu"), x = $("closeX");
+  if (m) { m.classList.add("hide"); m.style.display = "none"; }
   if (x) x.style.display = "none";
-
   if (starting) return;
   starting = true;
 
-  const nickEl = document.getElementById("nick");
+  const nickEl = $("nick");
   playerName = ((nickEl && nickEl.value) || playerName || "Jogador").trim().slice(0, 16) || "Jogador";
   if (nickEl) nickEl.value = playerName;
   try { localStorage.setItem("nick", playerName); } catch (_) {}
   if (hp <= 0) respawn();
 
-  alive = true;
-  locked = true;
-  syncViewport();
-  setMobileUI(true);
-  updateModeLabel();
-  renderFrame();
-  send({
-    t: "join",
-    name: playerName,
-    wep: curWep().id,
-    hat: myHat,
-    shirt: myShirt,
-    pants: myPants,
-    skins: gunSkinsByWep
-  });
+  alive = true; locked = true;
+  syncViewport(); setMobileUI(true); updateModeLabel(); renderFrame();
+  send({ t: "join", name: playerName, wep: curWep().id, hat: myHat, shirt: myShirt, pants: myPants, skins: gunSkinsByWep });
 
   const inputEl = getInputElement();
-  if (!isMobile && inputEl && inputEl.requestPointerLock) {
-    try { inputEl.requestPointerLock(); } catch (_) {}
-  }
+  if (!isMobile && inputEl && inputEl.requestPointerLock) { try { inputEl.requestPointerLock(); } catch (_) {} }
 }
 
 document.addEventListener("pointerlockchange", () => {
@@ -1888,17 +1582,10 @@ document.addEventListener("pointerlockchange", () => {
   const inputEl = getInputElement();
   const lk = inputEl && document.pointerLockElement === inputEl;
   if (lk) {
-    tinhaPointerLock = true;
-    alive = true;
-    locked = true;
-    $("menu").classList.add("hide");
-    $("menu").style.display = "none";
-    $("closeX").style.display = "none";
+    tinhaPointerLock = true; alive = true; locked = true;
+    $("menu").classList.add("hide"); $("menu").style.display = "none"; $("closeX").style.display = "none";
     updateModeLabel();
-  } else if (tinhaPointerLock) {
-    leaveSession(false);
-    showMenu();
-  }
+  } else if (tinhaPointerLock) { leaveSession(false); showMenu(); }
 });
 
 addEventListener("keydown", e => {
@@ -1911,18 +1598,12 @@ addEventListener("keydown", e => {
   else if (e.code === "KeyF") toggleFullscreen();
   else if (e.code === "Tab") { e.preventDefault(); $("tab").style.display = "block"; drawTab(); }
 });
-
 addEventListener("keyup", e => {
   if (document.activeElement === $("nick")) return;
   keys[e.code] = 0;
   if (e.code === "Tab") $("tab").style.display = "none";
 });
-
-addEventListener("wheel", e => {
-  if (!alive) return;
-  selectWeapon(curWepIdx + (e.deltaY > 0 ? 1 : -1));
-}, { passive: true });
-
+addEventListener("wheel", e => { if (alive) selectWeapon(curWepIdx + (e.deltaY > 0 ? 1 : -1)); }, { passive: true });
 addEventListener("mousedown", e => { if (alive && !hudEditMode && e.button === 0) fire = true; });
 addEventListener("mouseup", () => { fire = false; });
 addEventListener("mousemove", e => {
@@ -1932,26 +1613,20 @@ addEventListener("mousemove", e => {
 });
 
 function doReload() {
-  const w = curWep();
-  const st = curAmmoState();
+  const w = curWep(), st = curAmmoState();
   if (!alive || reload > 0 || st.ammo >= w.mag || st.res <= 0) return;
   reload = w.reloadTime;
 }
 
 function shoot() {
-  const w = curWep();
-  const st = curAmmoState();
-  st.ammo--;
-  cool = w.fireRate;
-  kick += w.kick;
+  const w = curWep(), st = curAmmoState();
+  st.ammo--; cool = w.fireRate; kick += w.kick;
+  const climb = (w.recoilPitch || 0.022) * (0.85 + Math.random() * 0.3);
+  pitch = Math.min(1.42, pitch + climb);
   ui();
   playGunSound(w.id, 1);
   send({ t: "f", wep: w.id, gunSkin: getSkinIdForWep(w.id) });
-
-  if (flash) {
-    flash.visible = true;
-    setTimeout(() => { flash.visible = false; }, 45);
-  }
+  if (flash) { flash.visible = true; setTimeout(() => { flash.visible = false; }, 45); }
 
   let anyHit = false;
   const mark = (dmgShown, isHead = false) => {
@@ -1970,36 +1645,24 @@ function shoot() {
     for (let p = 0; p < w.pellets; p++) {
       const ang = yaw + (Math.random() - 0.5) * sp * 2.2;
       const fx = -Math.sin(ang), fz = -Math.cos(ang);
-
       if (onlineCount() < 2) {
         for (const o of bots) {
           if (!o.g.visible || o.hp <= 0) continue;
-          const dx = o.x - P.x, dz = o.z - P.z;
-          const dist = Math.hypot(dx, dz);
+          const dx = o.x - P.x, dz = o.z - P.z, dist = Math.hypot(dx, dz);
           if (dist > 0 && dist < w.maxRange && (dx * fx + dz * fz) / dist > 0.96) {
-            const actual = Math.min(w.bodyDmg, o.hp);
-            dealt += actual;
-            o.hp -= w.bodyDmg;
-            mark(actual, false);
-            if (o.hp <= 0) {
-              o.g.visible = false;
-              o.rt = 3;
-              kills++;
-              st.res += 12;
-              ui();
-            }
+            const dm = computeDistanceDamage(w.bodyDmg, dist, w);
+            const actual = Math.min(dm, o.hp);
+            dealt += actual; o.hp -= dm; mark(actual, false);
+            if (o.hp <= 0) { o.g.visible = false; o.rt = 3; kills++; st.res += 12; ui(); }
             break;
           }
         }
       }
       for (const op of Object.values(opponents)) {
-        const dx = op.x - P.x, dz = op.z - P.z;
-        const dist = Math.hypot(dx, dz);
+        const dx = op.x - P.x, dz = op.z - P.z, dist = Math.hypot(dx, dz);
         if (dist > 0 && dist < w.maxRange && (dx * fx + dz * fz) / dist > 0.96) {
-          dealt += w.bodyDmg;
-          send({ t: "h", d: w.bodyDmg, targetId: op.id });
-          mark(w.bodyDmg, false);
-          break;
+          const dm = computeDistanceDamage(w.bodyDmg, dist, w);
+          dealt += dm; send({ t: "h", d: dm, targetId: op.id }); mark(dm, false); break;
         }
       }
     }
@@ -2008,11 +1671,8 @@ function shoot() {
 
   const rc = new THREE.Raycaster();
   rc.far = w.maxRange;
-
   const list = [];
-  if (onlineCount() < 2) {
-    bots.forEach(o => { if (o.hp > 0) list.push(...o.g.children); });
-  }
+  if (onlineCount() < 2) bots.forEach(o => { if (o.hp > 0) list.push(...o.g.children); });
   boxes.forEach(b => { if (b.m) list.push(b.m); });
   Object.values(opponents).forEach(op => { if (op.g && op.g.children) list.push(...op.g.children); });
 
@@ -2020,26 +1680,15 @@ function shoot() {
     rc.setFromCamera(new THREE.Vector2((Math.random() - 0.5) * sp, (Math.random() - 0.5) * sp), C);
     const h = rc.intersectObjects(list)[0];
     if (!h) continue;
-
     const isHead = !!h.object.userData.head;
-    const dm = isHead ? w.headDmg : w.bodyDmg;
+    const base = isHead ? w.headDmg : w.bodyDmg;
+    const dm = computeDistanceDamage(base, h.distance || 0, w);
     if (h.object.userData.oppId) {
-      dealt += dm;
-      send({ t: "h", d: dm, targetId: h.object.userData.oppId });
-      mark(dm, isHead);
+      dealt += dm; send({ t: "h", d: dm, targetId: h.object.userData.oppId }); mark(dm, isHead);
     } else if (h.object.userData.bot && onlineCount() < 2) {
-      const o = h.object.userData.bot;
-      const actual = Math.min(dm, o.hp);
-      dealt += actual;
-      o.hp -= dm;
-      mark(actual, isHead);
-      if (o.hp <= 0) {
-        o.g.visible = false;
-        o.rt = 3;
-        kills++;
-        st.res += 12;
-        ui();
-      }
+      const o = h.object.userData.bot, actual = Math.min(dm, o.hp);
+      dealt += actual; o.hp -= dm; mark(actual, isHead);
+      if (o.hp <= 0) { o.g.visible = false; o.rt = 3; kills++; st.res += 12; ui(); }
     }
   }
 }
@@ -2061,20 +1710,15 @@ function loop(now) {
     if (!hit(P.x + mx, P.z, 0.4)) P.x += mx;
     if (!hit(P.x, P.z + mz, 0.4)) P.z += mz;
     if (keys.Space && py === 0 && rs <= 0) vy = 6;
-    vy -= 18 * dt;
-    py += vy * dt;
+    vy -= 18 * dt; py += vy * dt;
     if (py <= 0) { py = 0; vy = 0; }
 
     cool -= dt;
     if (reload > 0) {
       reload -= dt;
       if (reload <= 0) {
-        const w = curWep();
-        const st = curAmmoState();
-        const n = Math.min(w.mag - st.ammo, st.res);
-        st.ammo += n;
-        st.res -= n;
-        ui();
+        const w = curWep(), st = curAmmoState(), n = Math.min(w.mag - st.ammo, st.res);
+        st.ammo += n; st.res -= n; ui();
       }
     }
     if (fire && rs <= 0 && cool <= 0 && reload <= 0) {
@@ -2085,28 +1729,20 @@ function loop(now) {
 
     if (onlineCount() < 2) {
       bots.forEach(o => {
-        if (o.hp <= 0) {
-          o.g.visible = false;
-          if ((o.rt -= dt) <= 0) spawnBot(o);
-          return;
-        }
+        if (o.hp <= 0) { o.g.visible = false; if ((o.rt -= dt) <= 0) spawnBot(o); return; }
         o.g.visible = true;
-        const dx = P.x - o.x, dz = P.z - o.z;
-        const d = Math.hypot(dx, dz) || 1;
+        const dx = P.x - o.x, dz = P.z - o.z, d = Math.hypot(dx, dz) || 1;
         if (o.g.rotation) o.g.rotation.y = Math.atan2(dx, dz);
         if ((o.st -= dt) <= 0) { o.s = -o.s; o.st = 1.5 + Math.random() * 2; }
         let vx = 0, vz = 0;
-        if (d > 8) { vx = dx / d; vz = dz / d; }
-        else if (d < 4.5) { vx = -dx / d; vz = -dz / d; }
-        vx += -dz / d * o.s;
-        vz += dx / d * o.s;
+        if (d > 8) { vx = dx / d; vz = dz / d; } else if (d < 4.5) { vx = -dx / d; vz = -dz / d; }
+        vx += -dz / d * o.s; vz += dx / d * o.s;
         const k = 2.4 * dt;
         if (!hit(o.x + vx * k, o.z, 0.5)) o.x += vx * k;
         if (!hit(o.x, o.z + vz * k, 0.5)) o.z += vz * k;
         o.g.position.set(o.x, 0, o.z);
         if ((o.f -= dt) <= 0 && d < 28 && los(o)) {
-          o.f = 0.9 + Math.random() * 0.8;
-          snd(140, 0.15, 0.05);
+          o.f = 0.9 + Math.random() * 0.8; snd(140, 0.15, 0.05);
           if (Math.random() < 0.35) hurt(7 + Math.floor(Math.random() * 6));
         }
       });
@@ -2115,8 +1751,7 @@ function loop(now) {
     }
 
     if (rs > 0) {
-      rs -= dt;
-      $("dmg").style.opacity = hp <= 0 ? 0.85 : 0;
+      rs -= dt; $("dmg").style.opacity = hp <= 0 ? 0.85 : 0;
       if (rs <= 0) { respawn(); $("dmg").style.opacity = 0; }
     } else {
       $("dmg").style.opacity = Math.max(0, $("dmg").style.opacity - dt * 1.5);
@@ -2129,6 +1764,7 @@ function loop(now) {
         x: +P.x.toFixed(2),
         z: +P.z.toFixed(2),
         y: +py.toFixed(2),
+        yaw: +yaw.toFixed(3),
         wep: curWep().id,
         hat: myHat,
         shirt: myShirt,
@@ -2140,9 +1776,34 @@ function loop(now) {
 
   Object.values(opponents).forEach(op => {
     op.g.visible = true;
-    op.g.position.x += (op.x - op.g.position.x) * 0.3;
-    op.g.position.z += (op.z - op.g.position.z) * 0.3;
+    const dx = op.x - op.g.position.x;
+    const dz = op.z - op.g.position.z;
+    const moveDist = Math.hypot(dx, dz);
+
+    op.g.position.x += dx * 0.3;
+    op.g.position.z += dz * 0.3;
     op.g.position.y = op.y;
+
+    let targetYaw = typeof op.yaw === "number" ? op.yaw : op.g.rotation.y;
+    if (typeof op.yaw !== "number" && moveDist > 0.015) {
+      targetYaw = Math.atan2(dx, dz);
+    }
+    if (op.g.rotation && typeof targetYaw === "number") {
+      let diff = targetYaw - op.g.rotation.y;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+      op.g.rotation.y += diff * 0.35;
+    }
+
+    op.walkPhase = (op.walkPhase || 0) + (moveDist > 0.01 ? dt * 12 : 0);
+    const swing = moveDist > 0.01 ? Math.sin(op.walkPhase) * 0.12 : 0;
+    if (op.g.children) {
+      op.g.children.forEach(ch => {
+        if (ch.geometry && ch.geometry.type === "CylinderGeometry" && ch.position.y < 0.85) {
+          ch.position.z = ch.position.x < 0 ? swing : -swing;
+        }
+      });
+    }
   });
 
   if ($("tab").style.display === "block") drawTab();
