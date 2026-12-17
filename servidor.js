@@ -35,7 +35,6 @@ const servidor = http.createServer((pedido, resposta) => {
 
 const wss = new WebSocket.Server({ server: servidor });
 let proximoId = 1;
-// id -> { ws, ativo, nome }
 const jogadores = new Map();
 
 function limparNome(nome) {
