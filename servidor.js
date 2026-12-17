@@ -35,8 +35,23 @@ const servidor = http.createServer((pedido, resposta) => {
 
 const wss = new WebSocket.Server({ server: servidor });
 let proximoId = 1;
-// Mapa: id -> { ws, ativo }
+// id -> { ws, ativo, nome }
 const jogadores = new Map();
+
+function limparNome(nome) {
+    const limpo = String(nome || "").trim().replace(/\s+/g, " ").slice(0, 16);
+    return limpo || null;
+}
+
+function listaAtivos() {
+    const ativos = [];
+    for (const [id, info] of jogadores.entries()) {
+        if (info.ws.readyState === WebSocket.OPEN && info.ativo) {
+            ativos.push({ id, name: info.nome || ("Jogador #" + id) });
+        }
+    }
+    return ativos;
+}
 
 function broadcast(payload, excluirId = null) {
     const texto = JSON.stringify(payload);
@@ -48,13 +63,7 @@ function broadcast(payload, excluirId = null) {
 }
 
 function sincronizarJogadores() {
-    const ativos = [];
-    for (const [id, info] of jogadores.entries()) {
-        if (info.ws.readyState === WebSocket.OPEN && info.ativo) {
-            ativos.push(id);
-        }
-    }
-
+    const ativos = listaAtivos();
     for (const [id, info] of jogadores.entries()) {
         if (info.ws.readyState === WebSocket.OPEN) {
             info.ws.send(JSON.stringify({
@@ -67,9 +76,20 @@ function sincronizarJogadores() {
     }
 }
 
+function sairDaPartida(id) {
+    const atual = jogadores.get(id);
+    if (!atual) return;
+    const estavaAtivo = atual.ativo;
+    atual.ativo = false;
+    if (estavaAtivo) {
+        broadcast({ t: "p_leave", id }, id);
+        sincronizarJogadores();
+    }
+}
+
 wss.on("connection", (ws) => {
     const id = proximoId++;
-    jogadores.set(id, { ws, ativo: false });
+    jogadores.set(id, { ws, ativo: false, nome: "Jogador #" + id });
 
     ws.on("message", (bruto) => {
         let msg;
@@ -83,15 +103,19 @@ wss.on("connection", (ws) => {
         if (!atual) return;
 
         if (msg.t === "join") {
+            atual.nome = limparNome(msg.name) || ("Jogador #" + id);
             atual.ativo = true;
             sincronizarJogadores();
-            broadcast({ t: "p_join", id }, id);
+            broadcast({ t: "p_join", id, name: atual.nome }, id);
+        } else if (msg.t === "name") {
+            atual.nome = limparNome(msg.name) || ("Jogador #" + id);
+            if (atual.ativo) {
+                broadcast({ t: "p_name", id, name: atual.nome }, id);
+                sincronizarJogadores();
+            }
         } else if (msg.t === "leave") {
-            atual.ativo = false;
-            broadcast({ t: "p_leave", id }, id);
-            sincronizarJogadores();
+            sairDaPartida(id);
         } else if (["s", "h", "k", "a", "f"].includes(msg.t)) {
-            // Se houver alvo específico (ex: tiro/dano em um id), manda só pra ele; senão manda pros outros
             if (msg.targetId && jogadores.has(msg.targetId)) {
                 const alvo = jogadores.get(msg.targetId);
                 if (alvo.ws.readyState === WebSocket.OPEN) {
@@ -104,12 +128,8 @@ wss.on("connection", (ws) => {
     });
 
     ws.on("close", () => {
-        const estavaAtivo = jogadores.get(id)?.ativo;
+        sairDaPartida(id);
         jogadores.delete(id);
-        if (estavaAtivo) {
-            broadcast({ t: "p_leave", id });
-            sincronizarJogadores();
-        }
     });
 });
 
