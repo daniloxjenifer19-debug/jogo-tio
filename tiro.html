@@ -31,14 +31,20 @@ canvas{display:block;touch-action:none}
 #tab th{font-weight:normal;opacity:.75;border-bottom:1px solid #5a4a28}
 .slider{width:165px;accent-color:#ffb62e;vertical-align:middle}
 #nick{padding:7px 10px;width:190px;max-width:100%;background:#1a1712;color:#fff;border:1px solid #ffb62e;font:bold 14px Verdana,sans-serif}
-#menu{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(20,16,10,.82);z-index:20}
+#menu,.subModal{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(20,16,10,.84);z-index:20}
+.subModal{display:none;z-index:26}
+.subModal.open{display:flex}
 #menu.hide{display:none!important}
-#box{position:relative;max-width:440px;margin:16px;padding:24px 28px;background:#2a2318;border:2px solid #ffb62e;max-height:88vh;overflow-y:auto}
+#box,.subBox{position:relative;max-width:450px;width:92vw;margin:16px;padding:22px 26px;background:#2a2318;border:2px solid #ffb62e;max-height:88vh;overflow-y:auto;box-sizing:border-box}
 #closeX{position:fixed;top:14px;right:16px;width:46px;height:46px;border-radius:8px;border:2px solid #ffb62e;background:#2a2318;color:#ffb62e;font:bold 24px Verdana,sans-serif;cursor:pointer;touch-action:manipulation;z-index:30;display:flex;align-items:center;justify-content:center}
 #closeX:hover{background:#ffb62e;color:#1a1712}
-#box h1{margin:0 0 8px;font-size:26px}
-#box p{margin:8px 0;line-height:1.45;color:#e8d9b8;font-size:13px}
+#box h1,.subBox h2{margin:0 0 10px;font-size:24px}
+#box p,.subBox p{margin:8px 0;line-height:1.45;color:#e8d9b8;font-size:13px}
 .rowBtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.optGrid{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0 14px}
+.optBtn{padding:7px 11px;border-radius:6px;border:1px solid #8c6d32;background:#1a1712;color:#e8d9b8;font:bold 12px Verdana,sans-serif;cursor:pointer;touch-action:manipulation;display:inline-flex;align-items:center;gap:6px}
+.optBtn.sel{border-color:#ffb62e;background:#ffb62e;color:#1a1712}
+.swatch{width:12px;height:12px;border-radius:3px;border:1px solid rgba(255,255,255,.45);display:inline-block}
 .mbtn{padding:8px 12px;border-radius:6px;border:1px solid #ffb62e;background:#1a1712;color:#ffb62e;font:bold 12px Verdana,sans-serif;cursor:pointer;touch-action:manipulation}
 .mbtn:hover,.mbtn.active{background:#ffb62e;color:#1a1712}
 #touch{position:fixed;inset:0;pointer-events:none;display:none;z-index:5;user-select:none;-webkit-user-select:none}
@@ -92,10 +98,15 @@ body.hud-edit #hudBar{display:flex}
   <button id="bFsGame" class="topbtn" type="button" onclick="toggleFullscreen()">Tela Cheia</button>
   <button id="bPause" class="topbtn" type="button">Pausar</button>
 </div>
+
 <div id="menu"><div id="box">
   <h1 id="title">Tiro Rápido</h1>
   <p id="msg">Com 1 jogador há bots. Com 2 ou mais jogadores reais, os bots saem e vira Mata-Mata Geral.</p>
   <p><label>Seu nome <input id="nick" type="text" maxlength="16" placeholder="Digite seu nome"></label></p>
+  <div class="rowBtns">
+    <button class="mbtn" type="button" onclick="openSubModal('charModal')">Menu Boneco (Roupas)</button>
+    <button class="mbtn" type="button" onclick="openSubModal('skinModal')">Menu Skin Armas</button>
+  </div>
   <p>W A S D andar &nbsp; Mouse mirar &nbsp; Clique atirar<br>1 2 3 ou Scroll trocar arma &nbsp; R recarregar<br>Espaço pular &nbsp; Shift andar &nbsp; F tela cheia &nbsp; Tab placar</p>
   <p><label>Sensibilidade Mira <input id="sens" class="slider" type="range" min="1" max="20" step="1" value="8"> <b id="sv">8</b></label></p>
   <p><label>Sens. Analógico <input id="joySens" class="slider" type="range" min="1" max="20" step="1" value="10"> <b id="jsv">10</b></label></p>
@@ -103,6 +114,32 @@ body.hud-edit #hudBar{display:flex}
     <button id="bFsMenu" class="mbtn" type="button" onclick="toggleFullscreen()">Tela Cheia</button>
     <button id="bHudMenu" class="mbtn" type="button" onclick="setHudEditMode(true)">Configurar HUD</button>
     <button class="mbtn" type="button" onclick="resetHudLayout()">Resetar HUD</button>
+  </div>
+</div></div>
+
+<!-- MENU 1: BONECO E ROUPAS -->
+<div id="charModal" class="subModal"><div class="subBox">
+  <h2>Menu de Boneco (Roupas)</h2>
+  <p>Escolha a camisa/colete e a calça do seu boneco:</p>
+  <p><b>Camisa / Colete</b></p>
+  <div id="shirtGrid" class="optGrid"></div>
+  <p><b>Calça</b></p>
+  <div id="pantsGrid" class="optGrid"></div>
+  <div class="rowBtns">
+    <button class="mbtn active" type="button" onclick="closeSubModal('charModal')">Concluir</button>
+  </div>
+</div></div>
+
+<!-- MENU 2: SKIN DE ARMAS -->
+<div id="skinModal" class="subModal"><div class="subBox">
+  <h2>Menu de Skin das Armas</h2>
+  <p>Selecione a arma e depois escolha a skin dela:</p>
+  <p><b>Arma</b></p>
+  <div id="wepSelectGrid" class="optGrid"></div>
+  <p><b>Skin da Arma</b></p>
+  <div id="gunSkinGrid" class="optGrid"></div>
+  <div class="rowBtns">
+    <button class="mbtn active" type="button" onclick="closeSubModal('skinModal')">Concluir</button>
   </div>
 </div></div>
 
@@ -167,14 +204,155 @@ const WEAPONS = [
   }
 ];
 
-function getWeaponById(id) {
-  return WEAPONS.find(w => w.id === id) || WEAPONS[0];
-}
+const SHIRTS = [
+  { id: "blue", name: "Azul Tático", color: 0x2d4f8a },
+  { id: "olive", name: "Verde Oliva", color: 0x3f5e36 },
+  { id: "sand", name: "Areia", color: 0xb8965c },
+  { id: "black", name: "Preto", color: 0x222222 },
+  { id: "crimson", name: "Vermelho", color: 0x992a2a },
+  { id: "white", name: "Branco", color: 0xd8d8d8 }
+];
+
+const PANTS = [
+  { id: "charcoal", name: "Grafite", color: 0x3a3a3a },
+  { id: "khaki", name: "Cáqui", color: 0x7a6544 },
+  { id: "forest", name: "Militar", color: 0x2b3626 },
+  { id: "dark", name: "Preta", color: 0x161616 },
+  { id: "navy", name: "Marinho", color: 0x1e3254 }
+];
+
+const GUN_SKINS = [
+  { id: "default", name: "Padrão", color: null },
+  { id: "gold", name: "Ouro", color: 0xd4a017 },
+  { id: "camo", name: "Camo Verde", color: 0x4b6334 },
+  { id: "snow", name: "Branco Neve", color: 0xe6e6e6 },
+  { id: "neon", name: "Neon Vermelho", color: 0xd93838 },
+  { id: "cobalt", name: "Azul Aço", color: 0x2b6cb0 }
+];
+
+const getWeaponById = id => WEAPONS.find(w => w.id === id) || WEAPONS[0];
+const getShirt = id => SHIRTS.find(s => s.id === id) || SHIRTS[0];
+const getPants = id => PANTS.find(p => p.id === id) || PANTS[0];
+const getGunSkin = id => GUN_SKINS.find(g => g.id === id) || GUN_SKINS[0];
+
+let myShirt = "blue";
+let myPants = "charcoal";
+let skinMenuWepIdx = 0;
+let gunSkinsByWep = { rifle: "default", shotgun: "default", pistol: "default" };
+
+try {
+  myShirt = localStorage.getItem("myShirt") || "blue";
+  myPants = localStorage.getItem("myPants") || "charcoal";
+  const savedSkins = JSON.parse(localStorage.getItem("gunSkinsByWep") || "{}") || {};
+  gunSkinsByWep = {
+    rifle: savedSkins.rifle || "default",
+    shotgun: savedSkins.shotgun || "default",
+    pistol: savedSkins.pistol || "default"
+  };
+} catch (_) {}
 
 let curWepIdx = 0;
 const wepState = WEAPONS.map(w => ({ ammo: w.mag, res: w.reserve }));
 const curWep = () => WEAPONS[curWepIdx];
 const curAmmoState = () => wepState[curWepIdx];
+const getSkinIdForWep = wepId => gunSkinsByWep[wepId] || "default";
+
+function hexCss(c) {
+  return "#" + c.toString(16).padStart(6, "0");
+}
+
+function openSubModal(id) {
+  renderCharModal();
+  renderSkinModal();
+  const el = $(id);
+  if (el) el.classList.add("open");
+}
+
+function closeSubModal(id) {
+  const el = $(id);
+  if (el) el.classList.remove("open");
+}
+
+function renderCharModal() {
+  const sg = $("shirtGrid");
+  const pg = $("pantsGrid");
+  if (sg) {
+    sg.innerHTML = "";
+    SHIRTS.forEach(s => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "optBtn" + (s.id === myShirt ? " sel" : "");
+      b.innerHTML = `<span class="swatch" style="background:${hexCss(s.color)}"></span>${s.name}`;
+      b.onclick = () => {
+        myShirt = s.id;
+        try { localStorage.setItem("myShirt", myShirt); } catch (_) {}
+        renderCharModal();
+        if (alive) send({ t: "outfit", shirt: myShirt, pants: myPants });
+      };
+      sg.appendChild(b);
+    });
+  }
+  if (pg) {
+    pg.innerHTML = "";
+    PANTS.forEach(p => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "optBtn" + (p.id === myPants ? " sel" : "");
+      b.innerHTML = `<span class="swatch" style="background:${hexCss(p.color)}"></span>${p.name}`;
+      b.onclick = () => {
+        myPants = p.id;
+        try { localStorage.setItem("myPants", myPants); } catch (_) {}
+        renderCharModal();
+        if (alive) send({ t: "outfit", shirt: myShirt, pants: myPants });
+      };
+      pg.appendChild(b);
+    });
+  }
+}
+
+function renderSkinModal() {
+  const wg = $("wepSelectGrid");
+  const gg = $("gunSkinGrid");
+  const targetWep = WEAPONS[skinMenuWepIdx] || WEAPONS[0];
+  const curSkinId = getSkinIdForWep(targetWep.id);
+
+  if (wg) {
+    wg.innerHTML = "";
+    WEAPONS.forEach((w, idx) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "optBtn" + (idx === skinMenuWepIdx ? " sel" : "");
+      b.textContent = `[${w.key}] ${w.name}`;
+      b.onclick = () => {
+        skinMenuWepIdx = idx;
+        renderSkinModal();
+      };
+      wg.appendChild(b);
+    });
+  }
+
+  if (gg) {
+    gg.innerHTML = "";
+    GUN_SKINS.forEach(sk => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "optBtn" + (sk.id === curSkinId ? " sel" : "");
+      const swCol = sk.color !== null ? hexCss(sk.color) : hexCss(targetWep.color);
+      b.innerHTML = `<span class="swatch" style="background:${swCol}"></span>${sk.name}`;
+      b.onclick = () => {
+        gunSkinsByWep[targetWep.id] = sk.id;
+        try { localStorage.setItem("gunSkinsByWep", JSON.stringify(gunSkinsByWep)); } catch (_) {}
+        renderSkinModal();
+        if (targetWep.id === curWep().id) applyWeaponVisual();
+        if (alive) send({ t: "gunSkin", wep: targetWep.id, skin: sk.id, skins: gunSkinsByWep });
+      };
+      gg.appendChild(b);
+    });
+  }
+}
+
+renderCharModal();
+renderSkinModal();
 
 function getSize() {
   return {
@@ -191,10 +369,12 @@ const boxes = [];
 
 function applyWeaponVisual() {
   const w = curWep();
+  const gs = getGunSkin(getSkinIdForWep(w.id));
+  const col = gs.color !== null ? gs.color : w.color;
   if (gun && typeof THREE !== "undefined") {
     gun.geometry.dispose();
     gun.geometry = new THREE.BoxGeometry(w.id === "shotgun" ? 0.14 : 0.11, w.id === "pistol" ? 0.12 : 0.14, w.len);
-    gun.material.color.setHex(w.color);
+    gun.material.color.setHex(col);
     gun.position.set(0.28, -0.25, -0.45 - w.len * 0.2);
   }
   if (flash && typeof THREE !== "undefined") {
@@ -202,14 +382,16 @@ function applyWeaponVisual() {
   }
 }
 
-function createHeldGunMesh(wepId) {
+function createHeldGunMesh(wepId, gunSkinId = "default") {
   if (!THREE || use2DFallback) return null;
   const w = getWeaponById(wepId);
+  const gs = getGunSkin(gunSkinId);
+  const col = gs.color !== null ? gs.color : w.color;
   const g = new THREE.Group();
 
   const body = new THREE.Mesh(
     new THREE.BoxGeometry(w.id === "shotgun" ? 0.14 : 0.11, w.id === "pistol" ? 0.12 : 0.13, w.len),
-    new THREE.MeshLambertMaterial({ color: w.color })
+    new THREE.MeshLambertMaterial({ color: col })
   );
   body.position.set(0, 0, w.len * 0.35);
   g.add(body);
@@ -226,17 +408,28 @@ function createHeldGunMesh(wepId) {
   return g;
 }
 
-function setCharacterWeapon(charObj, wepId) {
+function setCharacterWeapon(charObj, wepId, gunSkinId) {
   const validId = getWeaponById(wepId).id;
-  if (charObj.wepId === validId && charObj.gunMesh) return;
+  const validSkin = getGunSkin(gunSkinId || (charObj.skins && charObj.skins[validId]) || charObj.gunSkin || "default").id;
+  if (charObj.wepId === validId && charObj.gunSkin === validSkin && charObj.gunMesh) return;
   charObj.wepId = validId;
+  charObj.gunSkin = validSkin;
   if (charObj.gunMesh && charObj.g && charObj.g.remove) {
     charObj.g.remove(charObj.gunMesh);
   }
   if (charObj.g && charObj.g.add && THREE && !use2DFallback) {
-    charObj.gunMesh = createHeldGunMesh(validId);
+    charObj.gunMesh = createHeldGunMesh(validId, validSkin);
     if (charObj.gunMesh) charObj.g.add(charObj.gunMesh);
   }
+}
+
+function setOpponentOutfit(op, shirtId, pantsId) {
+  const sh = getShirt(shirtId || op.shirt || "blue");
+  const pa = getPants(pantsId || op.pants || "charcoal");
+  op.shirt = sh.id;
+  op.pants = pa.id;
+  if (op.torsoMesh && op.torsoMesh.material) op.torsoMesh.material.color.setHex(sh.color);
+  if (op.legsMesh && op.legsMesh.material) op.legsMesh.material.color.setHex(pa.color);
 }
 
 function initRenderer() {
@@ -288,9 +481,10 @@ function initRenderer() {
       });
 
       const w = curWep();
+      const gs = getGunSkin(getSkinIdForWep(w.id));
       gun = new THREE.Mesh(
         new THREE.BoxGeometry(0.11, 0.14, w.len),
-        new THREE.MeshLambertMaterial({ color: w.color })
+        new THREE.MeshLambertMaterial({ color: gs.color !== null ? gs.color : w.color })
       );
       gun.position.set(0.28, -0.25, -0.58);
       C.add(gun);
@@ -393,7 +587,6 @@ document.addEventListener("webkitfullscreenchange", () => {
   updateFullscreenButtons();
 });
 
-// Editor de HUD (posição e escala salvas no localStorage)
 const HUD_IDS = ["joy", "bFire", "bJump", "bRel", "bWep"];
 const HUD_NAMES = { joy: "Analógico", bFire: "TIRO", bJump: "PULO", bRel: "R", bWep: "ARMA" };
 let hudLayout = {};
@@ -483,6 +676,8 @@ function setHudEditMode(on) {
   hudEditMode = !!on;
   document.body.classList.toggle("hud-edit", hudEditMode);
   if (hudEditMode) {
+    closeSubModal("charModal");
+    closeSubModal("skinModal");
     fire = false;
     resetJoyVisual();
     $("menu").classList.add("hide");
@@ -724,7 +919,7 @@ function spawnBot(o) {
   o.g.position.set(pos.x, 0, pos.z);
   o.hp = 100;
   o.f = 1 + Math.random() * 2;
-  setCharacterWeapon(o, o.wepId || "rifle");
+  setCharacterWeapon(o, o.wepId || "rifle", o.gunSkin || "default");
   o.g.visible = onlineCount() < 2;
 }
 
@@ -732,10 +927,10 @@ for (let i = 0; i < 2; i++) {
   const o = {
     x: 0, z: 0, hp: 100, rt: 0, f: 1,
     s: Math.random() < 0.5 ? 0.6 : -0.6, st: 2,
-    g: null, wepId: i === 1 ? "shotgun" : "rifle", gunMesh: null
+    g: null, wepId: i === 1 ? "shotgun" : "rifle", gunSkin: "default", gunMesh: null
   };
   o.g = createBotGroup(o);
-  setCharacterWeapon(o, o.wepId);
+  setCharacterWeapon(o, o.wepId, o.gunSkin);
   bots.push(o);
   spawnBot(o);
 }
@@ -792,15 +987,25 @@ function send(o) {
   if (ws && ws.readyState === 1) ws.send(JSON.stringify(o));
 }
 
-function createOpponent(id, name, wepId = "rifle") {
+function createOpponent(id, name, opts = {}) {
   if (id === myId) return null;
   if (opponents[id]) {
-    if (name) setOpponentName(opponents[id], name);
-    if (wepId) setCharacterWeapon(opponents[id], wepId);
-    return opponents[id];
+    const existing = opponents[id];
+    if (name) setOpponentName(existing, name);
+    if (opts.shirt || opts.pants) setOpponentOutfit(existing, opts.shirt, opts.pants);
+    if (opts.skins) existing.skins = { ...(existing.skins || {}), ...opts.skins };
+    if (opts.wep || opts.gunSkin) {
+      setCharacterWeapon(existing, opts.wep || existing.wepId, opts.gunSkin || getSkinIdForWep(opts.wep || existing.wepId));
+    }
+    return existing;
   }
+
   const pos = randomSpawn();
+  const sh = getShirt(opts.shirt || "blue");
+  const pa = getPants(opts.pants || "charcoal");
   let g = { position: { x: pos.x, y: 0, z: pos.z }, visible: true, children: [] };
+  let torsoMesh = null, legsMesh = null, headMesh = null;
+
   if (S && !use2DFallback) {
     g = new THREE.Group();
     function addOppPart(geo, col, y) {
@@ -810,20 +1015,26 @@ function createOpponent(id, name, wepId = "rifle") {
       g.add(m);
       return m;
     }
-    addOppPart(new THREE.BoxGeometry(0.7, 1.2, 0.4), 0x2d4f8a, 0.9);
-    addOppPart(new THREE.BoxGeometry(0.6, 0.6, 0.3), 0x3a3a3a, 0.3);
-    addOppPart(new THREE.SphereGeometry(0.22, 8, 6), 0xd9a67a, 1.72).userData.head = true;
+    torsoMesh = addOppPart(new THREE.BoxGeometry(0.7, 1.2, 0.4), sh.color, 0.9);
+    legsMesh = addOppPart(new THREE.BoxGeometry(0.6, 0.6, 0.3), pa.color, 0.3);
+    headMesh = addOppPart(new THREE.SphereGeometry(0.22, 8, 6), 0xd9a67a, 1.72);
+    headMesh.userData.head = true;
     g.position.set(pos.x, 0, pos.z);
     S.add(g);
   }
 
+  const startWep = opts.wep || "rifle";
+  const mergedSkins = { rifle: "default", shotgun: "default", pistol: "default", ...(opts.skins || {}) };
+  if (opts.gunSkin) mergedSkins[startWep] = opts.gunSkin;
+
   const op = {
     id, g, x: pos.x, z: pos.z, y: 0,
     kills: 0, deaths: 0, name: "Jogador #" + id, label: null,
-    wepId: "rifle", gunMesh: null
+    shirt: sh.id, pants: pa.id, torsoMesh, legsMesh, headMesh,
+    wepId: "rifle", gunSkin: "default", gunMesh: null, skins: mergedSkins
   };
   setOpponentName(op, name || ("Jogador #" + id));
-  setCharacterWeapon(op, wepId);
+  setCharacterWeapon(op, startWep, mergedSkins[startWep]);
   opponents[id] = op;
   return op;
 }
@@ -885,7 +1096,16 @@ function conn() {
   ws.onopen = () => {
     const n = (($("nick").value || playerName) || "Jogador").trim().slice(0, 16) || "Jogador";
     playerName = n;
-    if (alive || locked) send({ t: "join", name: playerName, wep: curWep().id });
+    if (alive || locked) {
+      send({
+        t: "join",
+        name: playerName,
+        wep: curWep().id,
+        shirt: myShirt,
+        pants: myPants,
+        skins: gunSkinsByWep
+      });
+    }
   };
   ws.onclose = () => {
     clearAllOpponents();
@@ -904,26 +1124,46 @@ function conn() {
       lista.forEach(p => {
         const pid = typeof p === "object" ? p.id : p;
         const pname = typeof p === "object" ? p.name : ("Jogador #" + pid);
-        const pwep = typeof p === "object" && p.wep ? p.wep : "rifle";
-        if (pid !== myId) createOpponent(pid, pname, pwep);
+        if (pid !== myId) {
+          createOpponent(pid, pname, typeof p === "object" ? p : {});
+        }
       });
       updateModeLabel();
     } else if (m.t === "p_join") {
       if (m.id !== myId) {
-        createOpponent(m.id, m.name, m.wep || "rifle");
+        createOpponent(m.id, m.name, m);
         updateModeLabel();
       }
     } else if (m.t === "p_name") {
       if (m.id !== myId && opponents[m.id]) {
         setOpponentName(opponents[m.id], m.name);
       }
+    } else if (m.t === "outfit") {
+      if (m.fromId && m.fromId !== myId) {
+        const op = opponents[m.fromId] || createOpponent(m.fromId, null, m);
+        setOpponentOutfit(op, m.shirt, m.pants);
+      }
+    } else if (m.t === "gunSkin") {
+      if (m.fromId && m.fromId !== myId) {
+        const op = opponents[m.fromId] || createOpponent(m.fromId, null, m);
+        if (m.skins) op.skins = { ...(op.skins || {}), ...m.skins };
+        if (m.wep && m.skin) {
+          op.skins = { ...(op.skins || {}), [m.wep]: m.skin };
+          if (op.wepId === m.wep) setCharacterWeapon(op, m.wep, m.skin);
+        }
+      }
     } else if (m.t === "p_leave") {
       removeOpponent(m.id);
     } else if (m.t === "s") {
       if (m.fromId && m.fromId !== myId) {
-        const op = opponents[m.fromId] || createOpponent(m.fromId, null, m.wep || "rifle");
+        const op = opponents[m.fromId] || createOpponent(m.fromId, null, m);
         op.x = m.x; op.z = m.z; op.y = m.y;
-        if (m.wep) setCharacterWeapon(op, m.wep);
+        if (m.shirt || m.pants) setOpponentOutfit(op, m.shirt, m.pants);
+        if (m.skins) op.skins = { ...(op.skins || {}), ...m.skins };
+        if (m.wep) {
+          const sk = (op.skins && op.skins[m.wep]) || m.gunSkin || "default";
+          setCharacterWeapon(op, m.wep, sk);
+        }
       }
     } else if (m.t === "h") {
       if (alive && rs <= 0) {
@@ -941,7 +1181,9 @@ function conn() {
       dealt += m.d;
     } else if (m.t === "f") {
       if (m.fromId && m.fromId !== myId && opponents[m.fromId] && m.wep) {
-        setCharacterWeapon(opponents[m.fromId], m.wep);
+        const op = opponents[m.fromId];
+        const sk = (op.skins && op.skins[m.wep]) || m.gunSkin || "default";
+        setCharacterWeapon(op, m.wep, sk);
       }
       playRemoteGunSound(m.wep);
     }
@@ -1086,7 +1328,7 @@ function selectWeapon(idx) {
   applyWeaponVisual();
   playSwitchSound();
   ui();
-  if (alive) send({ t: "wep", wep: curWep().id });
+  if (alive) send({ t: "wep", wep: curWep().id, gunSkin: getSkinIdForWep(curWep().id) });
 }
 
 const ui = () => {
@@ -1333,7 +1575,7 @@ function render2DFallback() {
   }
 
   Object.values(opponents).forEach(op => {
-    ctx2D.fillStyle = "#2d7dff";
+    ctx2D.fillStyle = hexCss(getShirt(op.shirt).color);
     ctx2D.beginPath();
     ctx2D.arc(op.x, op.z, 0.75, 0, Math.PI * 2);
     ctx2D.fill();
@@ -1343,7 +1585,7 @@ function render2DFallback() {
     ctx2D.fillText(op.name, op.x, op.z - 1.1);
   });
 
-  ctx2D.fillStyle = "#25a847";
+  ctx2D.fillStyle = hexCss(getShirt(myShirt).color);
   ctx2D.beginPath();
   ctx2D.arc(P.x, P.z, 0.7, 0, Math.PI * 2);
   ctx2D.fill();
@@ -1378,6 +1620,8 @@ function renderFrame() {
 }
 
 function fecharMenu() {
+  closeSubModal("charModal");
+  closeSubModal("skinModal");
   if (hudEditMode) setHudEditMode(false);
   const m = document.getElementById("menu");
   const x = document.getElementById("closeX");
@@ -1402,7 +1646,14 @@ function fecharMenu() {
   setMobileUI(true);
   updateModeLabel();
   renderFrame();
-  send({ t: "join", name: playerName, wep: curWep().id });
+  send({
+    t: "join",
+    name: playerName,
+    wep: curWep().id,
+    shirt: myShirt,
+    pants: myPants,
+    skins: gunSkinsByWep
+  });
 
   const inputEl = getInputElement();
   if (!isMobile && inputEl && inputEl.requestPointerLock) {
@@ -1473,7 +1724,7 @@ function shoot() {
   kick += w.kick;
   ui();
   playGunSound(w.id, 1);
-  send({ t: "f", wep: w.id });
+  send({ t: "f", wep: w.id, gunSkin: getSkinIdForWep(w.id) });
 
   if (flash) {
     flash.visible = true;
@@ -1647,7 +1898,16 @@ function loop(now) {
 
     if ((sendT -= dt) <= 0) {
       sendT = 0.05;
-      send({ t: "s", x: +P.x.toFixed(2), z: +P.z.toFixed(2), y: +py.toFixed(2), wep: curWep().id });
+      send({
+        t: "s",
+        x: +P.x.toFixed(2),
+        z: +P.z.toFixed(2),
+        y: +py.toFixed(2),
+        wep: curWep().id,
+        shirt: myShirt,
+        pants: myPants,
+        skins: gunSkinsByWep
+      });
     }
   }
 
