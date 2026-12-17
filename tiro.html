@@ -7,12 +7,20 @@
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#1a1712;font-family:Verdana,Geneva,sans-serif;color:#ffb62e}
 canvas{display:block;touch-action:none}
-#hud{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:flex-end;padding:14px 26px;font-size:34px;font-weight:bold;pointer-events:none;text-shadow:0 0 6px #000}
+#scopeOverlay{position:fixed;inset:0;pointer-events:none;display:none;z-index:4;background:radial-gradient(circle at 50% 50%,transparent 22%,rgba(8,10,8,.55) 36%,rgba(0,0,0,.92) 62%)}
+#scopeOverlay.z1{display:block;background:radial-gradient(circle at 50% 50%,transparent 28%,rgba(8,10,8,.42) 44%,rgba(0,0,0,.84) 70%)}
+#scopeOverlay.z2{display:block;background:radial-gradient(circle at 50% 50%,transparent 16%,rgba(8,10,8,.68) 29%,rgba(0,0,0,.96) 54%)}
+#scopeLines{position:fixed;inset:0;pointer-events:none;display:none;z-index:5}
+#scopeLines.active{display:block}
+#scopeLines::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(92,255,92,.45)}
+#scopeLines::after{content:"";position:absolute;top:0;bottom:0;left:50%;width:1px;background:rgba(92,255,92,.45)}
+#zoomBadge{position:fixed;top:44px;left:16px;font-size:12px;color:#5cff5c;text-shadow:0 0 4px #000;pointer-events:none;z-index:6}
+#hud{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:flex-end;padding:14px 26px;font-size:34px;font-weight:bold;pointer-events:none;text-shadow:0 0 6px #000;z-index:6}
 #hud small{display:block;font-size:12px;font-weight:normal;opacity:.8}
 #hud div:nth-child(2){text-align:center}
 #hud div:nth-child(3){text-align:right}
 #wepBadge{display:block;font-size:13px;font-weight:bold;color:#ffd070;margin-top:2px}
-#cross{position:fixed;left:50%;top:50%;width:0;height:0;pointer-events:none}
+#cross{position:fixed;left:50%;top:50%;width:0;height:0;pointer-events:none;z-index:7}
 #cross i{position:absolute;background:#5cff5c}
 #cross i:nth-child(1){left:-1px;top:-14px;width:2px;height:8px}
 #cross i:nth-child(2){left:-1px;top:6px;width:2px;height:8px}
@@ -20,14 +28,15 @@ canvas{display:block;touch-action:none}
 #cross i:nth-child(4){left:6px;top:-1px;width:8px;height:2px}
 #cross.h i{background:#ff4040}
 #dmgPopups{position:fixed;inset:0;pointer-events:none;z-index:8;overflow:hidden}
-.dmgNum{position:fixed;transform:translate(-50%,-50%);font-weight:900;font-size:20px;color:#fff275;text-shadow:0 2px 0 #000,0 0 8px rgba(0,0,0,.9);transition:transform .45s ease-out,opacity .45s ease-out;white-space:nowrap}
-.dmgNum.crit{color:#ff4747;font-size:24px}
-#dmg{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(transparent 40%,#c00 130%)}
-#mode{position:fixed;top:12px;left:16px;font-size:13px;text-shadow:0 0 4px #000;pointer-events:none}
-#top{position:fixed;top:10px;left:50%;transform:translateX(-50%);display:none;text-align:center;font-weight:bold;font-size:20px;text-shadow:0 0 6px #000;pointer-events:none}
+.dmgNum{position:fixed;transform:translate(-50%,-50%);font-weight:900;font-size:19px;color:#fff275;text-shadow:0 2px 0 #000,0 0 8px rgba(0,0,0,.9);transition:transform .5s ease-out,opacity .5s ease-out;white-space:nowrap}
+.dmgNum.crit{color:#ff4747;font-size:23px}
+.dmgNum span{font-size:12px;color:#ffd070;font-weight:700;margin-left:4px}
+#dmg{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(transparent 40%,#c00 130%);z-index:4}
+#mode{position:fixed;top:12px;left:16px;font-size:13px;text-shadow:0 0 4px #000;pointer-events:none;z-index:6}
+#top{position:fixed;top:10px;left:50%;transform:translateX(-50%);display:none;text-align:center;font-weight:bold;font-size:20px;text-shadow:0 0 6px #000;pointer-events:none;z-index:6}
 #top small{display:block;font-size:12px;font-weight:normal;opacity:.8}
-#banner{position:fixed;top:30%;left:0;right:0;text-align:center;font-size:28px;font-weight:bold;text-shadow:0 0 8px #000;pointer-events:none;display:none}
-#tab{position:fixed;top:18%;left:50%;transform:translateX(-50%);display:none;min-width:440px;max-width:92vw;padding:14px 18px;background:rgba(20,16,10,.88);border:1px solid #ffb62e;font-size:15px}
+#banner{position:fixed;top:30%;left:0;right:0;text-align:center;font-size:28px;font-weight:bold;text-shadow:0 0 8px #000;pointer-events:none;display:none;z-index:9}
+#tab{position:fixed;top:18%;left:50%;transform:translateX(-50%);display:none;min-width:440px;max-width:92vw;padding:14px 18px;background:rgba(20,16,10,.88);border:1px solid #ffb62e;font-size:15px;z-index:9}
 #tab table{width:100%;border-collapse:collapse}
 #tab th,#tab td{padding:6px 10px;text-align:right}
 #tab th:first-child,#tab td:first-child{text-align:left}
@@ -38,8 +47,8 @@ canvas{display:block;touch-action:none}
 .subModal{display:none;z-index:26}
 .subModal.open{display:flex}
 #menu.hide{display:none!important}
-#box{position:relative;max-width:460px;width:92vw;margin:16px;padding:22px 26px;background:#2a2318;border:2px solid #ffb62e;max-height:88vh;overflow-y:auto;box-sizing:border-box}
-.subBox{position:relative;max-width:740px;width:94vw;margin:16px;padding:22px 24px;background:#2a2318;border:2px solid #ffb62e;max-height:88vh;overflow-y:auto;box-sizing:border-box}
+#box{position:relative;max-width:470px;width:92vw;margin:16px;padding:22px 26px;background:#2a2318;border:2px solid #ffb62e;max-height:88vh;overflow-y:auto;box-sizing:border-box}
+.subBox{position:relative;max-width:750px;width:94vw;margin:16px;padding:22px 24px;background:#2a2318;border:2px solid #ffb62e;max-height:88vh;overflow-y:auto;box-sizing:border-box}
 .modalSplit{display:flex;gap:18px;align-items:stretch;flex-wrap:wrap}
 .modalControls{flex:1.25;min-width:260px}
 .modalPreview{flex:0.9;min-width:210px;background:#1a1712;border:1px solid #8c6d32;border-radius:8px;padding:12px;display:flex;flex-direction:column;align-items:center;justify-content:space-between}
@@ -66,6 +75,7 @@ canvas{display:block;touch-action:none}
 #bJump{right:112px;bottom:92px;width:58px;height:58px}
 #bRel{right:28px;bottom:198px;width:58px;height:58px}
 #bWep{right:112px;bottom:164px;width:64px;height:64px;background:rgba(255,182,46,.32)}
+#bScope{right:184px;bottom:136px;width:58px;height:58px;background:rgba(92,255,92,.25);border-color:#5cff5c}
 body.hud-edit #touch{display:block!important;z-index:25}
 body.hud-edit #joyZone{display:none}
 body.hud-edit #joy,body.hud-edit .tbtn{pointer-events:auto;outline:2px dashed #5cff5c;outline-offset:3px}
@@ -78,11 +88,14 @@ body.hud-edit #hudBar{display:flex}
 </style>
 </head>
 <body>
+<div id="scopeOverlay"></div>
+<div id="scopeLines"></div>
 <button id="closeX" type="button" aria-label="Fechar menu" onclick="fecharMenu()">✕</button>
 <div id="cross"><i></i><i></i><i></i><i></i></div>
 <div id="dmgPopups"></div>
 <div id="dmg"></div>
 <div id="mode">Contra bots</div>
+<div id="zoomBadge"></div>
 <div id="top"></div><div id="banner"></div><div id="tab"></div>
 <div id="hud">
   <div><small>Vida</small><span id="hp">100</span></div>
@@ -96,6 +109,7 @@ body.hud-edit #hudBar{display:flex}
   <div id="bJump" class="tbtn">PULO</div>
   <div id="bRel" class="tbtn">R</div>
   <div id="bWep" class="tbtn">ARMA</div>
+  <div id="bScope" class="tbtn">ZOOM</div>
 </div>
 <div id="hudBar">
   <span id="hudTargetLabel" style="font-size:12px;color:#fff;white-space:nowrap">Botão: TIRO</span>
@@ -118,7 +132,7 @@ body.hud-edit #hudBar{display:flex}
     <button class="mbtn" type="button" onclick="openSubModal('charModal')">Menu Boneco (Roupas)</button>
     <button class="mbtn" type="button" onclick="openSubModal('skinModal')">Menu Skin Armas</button>
   </div>
-  <p>W A S D andar &nbsp; Mouse mirar &nbsp; Clique atirar<br>1 2 3 ou Scroll trocar arma &nbsp; R recarregar<br>Espaço pular &nbsp; Shift andar &nbsp; F tela cheia &nbsp; Tab placar</p>
+  <p>W A S D andar &nbsp; Mouse mirar &nbsp; Clique atirar &nbsp; Botão Direito: Zoom Sniper<br>1 2 3 4 ou Scroll trocar arma &nbsp; R recarregar<br>Espaço pular &nbsp; Shift andar &nbsp; F tela cheia &nbsp; Tab placar</p>
   <p><label>Sensibilidade Mira <input id="sens" class="slider" type="range" min="1" max="20" step="1" value="8"> <b id="sv">8</b></label></p>
   <p><label>Sens. Analógico <input id="joySens" class="slider" type="range" min="1" max="20" step="1" value="10"> <b id="jsv">10</b></label></p>
   <div class="rowBtns">
@@ -133,19 +147,19 @@ body.hud-edit #hudBar{display:flex}
   <h2>Menu de Boneco (Roupas)</h2>
   <div class="modalSplit">
     <div class="modalControls">
-      <p>Escolha gorro/capacete, camiseta/colete e bermuda/calça:</p>
-      <p><b>Gorro / Cabeça</b></p>
+      <p>Escolha o visual/personagem, camiseta/traje e calça/bermuda:</p>
+      <p><b>Personagem / Cabelo & Gorro</b></p>
       <div id="hatGrid" class="optGrid"></div>
-      <p><b>Camisa / Colete</b></p>
+      <p><b>Camisa / Traje</b></p>
       <div id="shirtGrid" class="optGrid"></div>
-      <p><b>Bermuda / Calça</b></p>
+      <p><b>Calça / Bermuda</b></p>
       <div id="pantsGrid" class="optGrid"></div>
       <div class="rowBtns">
         <button class="mbtn active" type="button" onclick="closeSubModal('charModal')">Concluir</button>
       </div>
     </div>
     <div class="modalPreview">
-      <div class="previewTitle">Prévia do Boneco</div>
+      <div class="previewTitle">Prévia do Personagem</div>
       <canvas id="charPreviewCanvas" class="previewCanvas" width="190" height="210"></canvas>
       <div id="charPreviewCaption" class="previewSub"></div>
     </div>
@@ -178,42 +192,53 @@ body.hud-edit #hudBar{display:flex}
 <script>
 const $ = id => document.getElementById(id);
 
+// Queda de dano por distância bem clara: perto bate forte, longe cai bastante
 const WEAPONS = [
   {
     id: "rifle", key: "1", name: "Rifle",
     mag: 30, reserve: 90, fireRate: 0.11, reloadTime: 1.5,
     kick: 0.022, recoilPitch: 0.024, spreadMove: 0.013, spreadStill: 0.0035,
-    pellets: 1, bodyDmg: 25, headDmg: 75,
-    minFalloffDist: 10, maxFalloffDist: 55, minDmgFactor: 0.45,
-    maxRange: 95, color: 0x2a2d30, len: 0.66
+    pellets: 1, bodyDmg: 30, headDmg: 85,
+    minFalloffDist: 6, maxFalloffDist: 28, minDmgFactor: 0.25,
+    maxRange: 95, color: 0x2a2d30, len: 0.66, zooms: [75]
   },
   {
     id: "shotgun", key: "2", name: "Escopeta",
     mag: 8, reserve: 32, fireRate: 0.68, reloadTime: 2.0,
     kick: 0.065, recoilPitch: 0.072, spreadMove: 0.085, spreadStill: 0.065,
-    pellets: 6, bodyDmg: 14, headDmg: 28,
-    minFalloffDist: 4, maxFalloffDist: 28, minDmgFactor: 0.25,
-    maxRange: 34, color: 0x4d331f, len: 0.72
+    pellets: 6, bodyDmg: 18, headDmg: 34,
+    minFalloffDist: 4, maxFalloffDist: 22, minDmgFactor: 0.15,
+    maxRange: 34, color: 0x4d331f, len: 0.72, zooms: [75]
   },
   {
     id: "pistol", key: "3", name: "Pistola",
     mag: 15, reserve: 60, fireRate: 0.19, reloadTime: 1.15,
     kick: 0.018, recoilPitch: 0.021, spreadMove: 0.009, spreadStill: 0.0015,
-    pellets: 1, bodyDmg: 30, headDmg: 85,
-    minFalloffDist: 8, maxFalloffDist: 48, minDmgFactor: 0.4,
-    maxRange: 80, color: 0x4b5056, len: 0.36
+    pellets: 1, bodyDmg: 34, headDmg: 92,
+    minFalloffDist: 5, maxFalloffDist: 25, minDmgFactor: 0.22,
+    maxRange: 80, color: 0x4b5056, len: 0.36, zooms: [75]
+  },
+  {
+    id: "sniper", key: "4", name: "Sniper",
+    mag: 5, reserve: 25, fireRate: 1.05, reloadTime: 2.2,
+    kick: 0.085, recoilPitch: 0.095, spreadMove: 0.075, spreadStill: 0.0005,
+    pellets: 1, bodyDmg: 95, headDmg: 160,
+    minFalloffDist: 8, maxFalloffDist: 38, minDmgFactor: 0.38,
+    maxRange: 120, color: 0x232724, len: 0.98, zooms: [75, 34, 16]
   }
 ];
 
 const HATS = [
-  { id: "beanie_olive", name: "Gorro Oliva", color: 0x2f3b2b, kind: "beanie" },
-  { id: "beanie_black", name: "Gorro Preto", color: 0x1d1e21, kind: "beanie" },
-  { id: "cap_sand", name: "Boné Areia", color: 0x9e8253, kind: "cap" },
-  { id: "helmet_tactical", name: "Capacete Ops", color: 0x374334, kind: "helmet" },
-  { id: "none", name: "Sem Gorro", color: null, kind: "none" }
+  { id: "katniss_braid", name: "Trança Caçadora", color: 0x2c1d14, kind: "braid", female: true },
+  { id: "beanie_olive", name: "Gorro Oliva", color: 0x2f3b2b, kind: "beanie", female: false },
+  { id: "beanie_black", name: "Gorro Preto", color: 0x1d1e21, kind: "beanie", female: false },
+  { id: "cap_sand", name: "Boné Areia", color: 0x9e8253, kind: "cap", female: false },
+  { id: "helmet_tactical", name: "Capacete Ops", color: 0x374334, kind: "helmet", female: false },
+  { id: "none", name: "Sem Gorro", color: null, kind: "none", female: false }
 ];
 
 const SHIRTS = [
+  { id: "hunter_suit", name: "Traje Caçadora", color: 0x232528, trim: 0xd6dae0 },
   { id: "street_black", name: "Camiseta Preta", color: 0x1f2024 },
   { id: "blue", name: "Camisa Azul", color: 0x294b84 },
   { id: "olive", name: "Camisa Oliva", color: 0x3c5934 },
@@ -223,6 +248,7 @@ const SHIRTS = [
 ];
 
 const PANTS = [
+  { id: "hunter_tights", name: "Calça Tática Preta", color: 0x18191c, isShort: false, kneePad: true },
   { id: "short_green", name: "Bermuda Verde", color: 0x12542e, isShort: true },
   { id: "charcoal", name: "Calça Grafite", color: 0x35373b, isShort: false },
   { id: "khaki", name: "Calça Cáqui", color: 0x756040, isShort: false },
@@ -246,9 +272,9 @@ const getPants = id => PANTS.find(p => p.id === id) || PANTS[0];
 const getGunSkin = id => GUN_SKINS.find(g => g.id === id) || GUN_SKINS[0];
 
 function computeDistanceDamage(baseDmg, dist, wep) {
-  const minD = typeof wep.minFalloffDist === "number" ? wep.minFalloffDist : 8;
-  const maxD = typeof wep.maxFalloffDist === "number" ? wep.maxFalloffDist : 50;
-  const minF = typeof wep.minDmgFactor === "number" ? wep.minDmgFactor : 0.4;
+  const minD = typeof wep.minFalloffDist === "number" ? wep.minFalloffDist : 6;
+  const maxD = typeof wep.maxFalloffDist === "number" ? wep.maxFalloffDist : 28;
+  const minF = typeof wep.minDmgFactor === "number" ? wep.minDmgFactor : 0.25;
   if (dist <= minD) return Math.max(1, Math.round(baseDmg));
   if (dist >= maxD) return Math.max(1, Math.round(baseDmg * minF));
   const t = (dist - minD) / Math.max(0.001, maxD - minD);
@@ -256,21 +282,23 @@ function computeDistanceDamage(baseDmg, dist, wep) {
   return Math.max(1, Math.round(baseDmg * factor));
 }
 
-let myHat = "beanie_olive";
-let myShirt = "street_black";
-let myPants = "short_green";
+let myHat = "katniss_braid";
+let myShirt = "hunter_suit";
+let myPants = "hunter_tights";
 let skinMenuWepIdx = 0;
-let gunSkinsByWep = { rifle: "default", shotgun: "default", pistol: "default" };
+let gunSkinsByWep = { rifle: "default", shotgun: "default", pistol: "default", sniper: "carbon" };
+let scopeLevel = 0; // 0 = sem zoom, 1 = zoom 1, 2 = zoom 2
 
 try {
-  myHat = localStorage.getItem("myHat") || "beanie_olive";
-  myShirt = localStorage.getItem("myShirt") || "street_black";
-  myPants = localStorage.getItem("myPants") || "short_green";
+  myHat = localStorage.getItem("myHat") || "katniss_braid";
+  myShirt = localStorage.getItem("myShirt") || "hunter_suit";
+  myPants = localStorage.getItem("myPants") || "hunter_tights";
   const savedSkins = JSON.parse(localStorage.getItem("gunSkinsByWep") || "{}") || {};
   gunSkinsByWep = {
     rifle: savedSkins.rifle || "default",
     shotgun: savedSkins.shotgun || "default",
-    pistol: savedSkins.pistol || "default"
+    pistol: savedSkins.pistol || "default",
+    sniper: savedSkins.sniper || "carbon"
   };
 } catch (_) {}
 
@@ -280,9 +308,44 @@ const curWep = () => WEAPONS[curWepIdx];
 const curAmmoState = () => wepState[curWepIdx];
 const getSkinIdForWep = wepId => gunSkinsByWep[wepId] || "default";
 
+function applyScopeUI() {
+  const w = curWep();
+  const zooms = w.zooms || [75];
+  if (scopeLevel >= zooms.length) scopeLevel = 0;
+  const ov = $("scopeOverlay");
+  const ln = $("scopeLines");
+  const zb = $("zoomBadge");
+  if (ov) {
+    ov.className = scopeLevel === 1 ? "z1" : scopeLevel === 2 ? "z2" : "";
+  }
+  if (ln) ln.classList.toggle("active", scopeLevel > 0 && w.id === "sniper");
+  if (zb) {
+    if (w.id === "sniper") {
+      zb.textContent = scopeLevel === 0 ? "Mira Sniper: 1x (Botão Direito / ZOOM)" : scopeLevel === 1 ? "Mira Sniper: 2.2x (Volume 1)" : "Mira Sniper: 4.7x (Volume 2)";
+    } else {
+      zb.textContent = "";
+    }
+  }
+  if (C && !use2DFallback) {
+    C.fov = zooms[scopeLevel] || 75;
+    C.updateProjectionMatrix();
+  }
+  if (gun) {
+    gun.visible = !(w.id === "sniper" && scopeLevel > 0);
+  }
+}
+
+function cycleScope() {
+  const w = curWep();
+  if (w.id !== "sniper") { scopeLevel = 0; applyScopeUI(); return; }
+  scopeLevel = (scopeLevel + 1) % (w.zooms ? w.zooms.length : 3);
+  playSwitchSound();
+  applyScopeUI();
+}
+
 function hexCss(c) { return "#" + c.toString(16).padStart(6, "0"); }
 
-function showDamageCounter(amount, isHead = false) {
+function showDamageCounter(amount, isHead = false, distMeters = null) {
   const host = $("dmgPopups");
   if (!host || amount <= 0) return;
   const sz = getSize();
@@ -293,13 +356,14 @@ function showDamageCounter(amount, isHead = false) {
   el.style.left = (sz.w * 0.5 + ox) + "px";
   el.style.top = (sz.h * 0.5 + oy) + "px";
   el.style.opacity = "1";
-  el.textContent = isHead ? `${amount}!` : `${amount}`;
+  const dTxt = typeof distMeters === "number" ? `<span>${Math.max(1, Math.round(distMeters))}m</span>` : "";
+  el.innerHTML = `${isHead ? amount + "!" : amount}${dTxt}`;
   host.appendChild(el);
   requestAnimationFrame(() => {
     el.style.transform = "translate(-50%, -95%)";
     el.style.opacity = "0";
   });
-  setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 470);
+  setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 520);
 }
 
 const skinTexCache = {};
@@ -358,67 +422,93 @@ function drawCharPreview() {
   const shirt = getShirt(myShirt);
   const pants = getPants(myPants);
   const cx = w * 0.5;
-  const skin = "#7d5338";
+  const skin = hat.female ? "#c99679" : "#7d5338";
+  const isFem = !!hat.female || shirt.id === "hunter_suit";
 
-  // Sombra no chão
   ctx.fillStyle = "rgba(0,0,0,0.35)";
-  ctx.beginPath(); ctx.ellipse(cx, 188, 36, 7, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(cx, 188, 34, 7, 0, 0, Math.PI * 2); ctx.fill();
+
+  // Trança lateral se for o estilo feminino da imagem
+  if (hat.kind === "braid") {
+    ctx.fillStyle = hexCss(hat.color);
+    ctx.beginPath(); ctx.arc(cx, 40, 16, Math.PI, 0); ctx.fill();
+    for (let i = 0; i < 6; i++) {
+      ctx.beginPath();
+      ctx.arc(cx - 16 - i * 1.2, 54 + i * 13, 7.5 - i * 0.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
 
   // Pernas
+  const legW = isFem ? 9.5 : 12;
   ctx.fillStyle = pants.isShort ? skin : hexCss(pants.color);
-  ctx.fillRect(cx - 17, 134, 12, 46);
-  ctx.fillRect(cx + 5, 134, 12, 46);
+  ctx.fillRect(cx - 14, 134, legW, 46);
+  ctx.fillRect(cx + 4.5, 134, legW, 46);
 
-  // Bermuda ou calça superior
+  // Calça ou bermuda
   ctx.fillStyle = hexCss(pants.color);
   const legLen = pants.isShort ? 26 : 46;
-  ctx.fillRect(cx - 18, 114, 14, legLen);
-  ctx.fillRect(cx + 4, 114, 14, legLen);
+  ctx.fillRect(cx - 15, 114, legW + 2, legLen);
+  ctx.fillRect(cx + 3.5, 114, legW + 2, legLen);
 
-  // Tênis
-  ctx.fillStyle = "#d9e048";
-  ctx.fillRect(cx - 21, 178, 17, 8);
-  ctx.fillRect(cx + 4, 178, 17, 8);
+  // Joelheiras
+  if (pants.kneePad) {
+    ctx.fillStyle = "#111214";
+    ctx.fillRect(cx - 15, 150, legW + 2, 7);
+    ctx.fillRect(cx + 3.5, 150, legW + 2, 7);
+  }
 
-  // Cinto tático
+  // Botas / tênis
+  ctx.fillStyle = pants.kneePad ? "#242629" : "#d9e048";
+  ctx.fillRect(cx - 18, 178, 15, 8);
+  ctx.fillRect(cx + 3.5, 178, 15, 8);
+
+  // Cintura / cinto
   ctx.fillStyle = "#1b1c1e";
-  ctx.fillRect(cx - 21, 108, 42, 7);
-  ctx.fillStyle = "#7cb342";
-  ctx.fillRect(cx + 15, 108, 7, 8);
+  ctx.fillRect(cx - 18, 108, 36, 7);
 
-  // Tronco / camiseta
+  // Tronco (mais acinturado no traje feminino)
   ctx.fillStyle = hexCss(shirt.color);
+  const torsoW = isFem ? 36 : 46;
   ctx.beginPath();
-  ctx.roundRect(cx - 23, 68, 46, 42, 7);
+  ctx.roundRect(cx - torsoW / 2, 68, torsoW, 42, 7);
   ctx.fill();
 
+  // Detalhes laterais claros no traje da caçadora
+  if (shirt.trim) {
+    ctx.fillStyle = hexCss(shirt.trim);
+    ctx.fillRect(cx - torsoW / 2 - 1, 70, 5, 22);
+    ctx.fillRect(cx + torsoW / 2 - 4, 70, 5, 22);
+  }
+
   // Braços
+  const armX = isFem ? 18 : 23;
   ctx.fillStyle = hexCss(shirt.color);
-  ctx.fillRect(cx - 33, 72, 10, 22);
-  ctx.fillRect(cx + 23, 72, 10, 22);
+  ctx.fillRect(cx - armX - 8, 72, 8, 22);
+  ctx.fillRect(cx + armX, 72, 8, 22);
   ctx.fillStyle = skin;
-  ctx.fillRect(cx - 33, 94, 9, 20);
-  ctx.fillRect(cx + 24, 94, 9, 20);
+  ctx.fillRect(cx - armX - 8, 94, 8, 20);
+  ctx.fillRect(cx + armX, 94, 8, 20);
 
   // Pescoço e cabeça
   ctx.fillStyle = skin;
-  ctx.fillRect(cx - 6, 58, 12, 12);
-  ctx.beginPath(); ctx.arc(cx, 44, 16, 0, Math.PI * 2); ctx.fill();
+  ctx.fillRect(cx - 5, 58, 10, 12);
+  ctx.beginPath(); ctx.arc(cx, 44, 15, 0, Math.PI * 2); ctx.fill();
 
   // Olhos
   ctx.fillStyle = "#141414";
-  ctx.fillRect(cx - 7, 42, 4, 3);
-  ctx.fillRect(cx + 3, 42, 4, 3);
+  ctx.fillRect(cx - 6, 42, 3.5, 3);
+  ctx.fillRect(cx + 2.5, 42, 3.5, 3);
 
   // Gorro / boné / capacete
-  if (hat.kind !== "none" && hat.color !== null) {
+  if (hat.kind !== "none" && hat.kind !== "braid" && hat.color !== null) {
     ctx.fillStyle = hexCss(hat.color);
-    ctx.beginPath(); ctx.arc(cx, 39, 17, Math.PI, 0); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx, 39, 16, Math.PI, 0); ctx.fill();
     if (hat.kind === "beanie") {
-      ctx.fillRect(cx - 17, 32, 34, 7);
+      ctx.fillRect(cx - 16, 32, 32, 7);
     } else if (hat.kind === "cap" || hat.kind === "helmet") {
-      ctx.fillRect(cx - 17, 34, 34, 5);
-      if (hat.kind === "cap") ctx.fillRect(cx - 2, 35, 22, 4);
+      ctx.fillRect(cx - 16, 34, 32, 5);
+      if (hat.kind === "cap") ctx.fillRect(cx - 2, 35, 21, 4);
     }
   }
 
@@ -442,10 +532,9 @@ function drawSkinPreview() {
   ctx.translate(w * 0.5, h * 0.48);
   ctx.rotate(-0.18);
 
-  const scale = wep.id === "pistol" ? 0.72 : 1;
+  const scale = wep.id === "pistol" ? 0.72 : wep.id === "sniper" ? 1.05 : 1;
   ctx.scale(scale, scale);
 
-  // Coronha / cabo
   ctx.fillStyle = wep.id === "shotgun" ? "#5c3b22" : "#1d1f22";
   if (wep.id === "pistol") {
     ctx.fillRect(-10, 6, 22, 38);
@@ -454,22 +543,24 @@ function drawSkinPreview() {
     ctx.fillRect(-16, 10, 18, 30);
   }
 
-  // Corpo principal com a skin
   ctx.fillStyle = pat || sk.base;
   ctx.strokeStyle = "#ffb62e";
   ctx.lineWidth = 1.5;
   ctx.beginPath();
-  ctx.roundRect(-46, -12, wep.id === "pistol" ? 64 : 104, 24, 4);
+  ctx.roundRect(-46, -12, wep.id === "pistol" ? 64 : wep.id === "sniper" ? 118 : 104, 24, 4);
   ctx.fill();
   ctx.stroke();
 
-  // Cano
+  if (wep.id === "sniper") {
+    ctx.fillStyle = "#121416";
+    ctx.fillRect(-20, -22, 46, 10);
+  }
+
   ctx.fillStyle = "#181a1d";
-  const barrelX = wep.id === "pistol" ? 18 : 58;
-  const barrelW = wep.id === "pistol" ? 16 : 30;
+  const barrelX = wep.id === "pistol" ? 18 : wep.id === "sniper" ? 72 : 58;
+  const barrelW = wep.id === "pistol" ? 16 : wep.id === "sniper" ? 38 : 30;
   ctx.fillRect(barrelX, -7, barrelW, 9);
 
-  // Carregador
   if (wep.id !== "pistol") {
     ctx.fillStyle = "#18191b";
     ctx.fillRect(8, 12, 16, wep.id === "rifle" ? 26 : 12);
@@ -478,16 +569,14 @@ function drawSkinPreview() {
   ctx.restore();
 
   const cap = $("skinPreviewCaption");
-  if (cap) cap.textContent = `${wep.name} — ${sk.name} (Dano base: ${wep.bodyDmg} corpo / ${wep.headDmg} head)`;
+  if (cap) cap.textContent = `${wep.name} — ${sk.name} (Perto: ${wep.bodyDmg} / Longe: ${Math.round(wep.bodyDmg * wep.minDmgFactor)})`;
 }
 
 function openSubModal(id) {
-  renderCharModal();
-  renderSkinModal();
+  renderCharModal(); renderSkinModal();
   const el = $(id);
   if (el) el.classList.add("open");
-  drawCharPreview();
-  drawSkinPreview();
+  drawCharPreview(); drawSkinPreview();
 }
 function closeSubModal(id) {
   const el = $(id);
@@ -506,7 +595,13 @@ function renderCharModal() {
       b.innerHTML = `${sw}${h.name}`;
       b.onclick = () => {
         myHat = h.id;
-        try { localStorage.setItem("myHat", myHat); } catch (_) {}
+        if (h.female && myShirt === "street_black") myShirt = "hunter_suit";
+        if (h.female && myPants === "short_green") myPants = "hunter_tights";
+        try {
+          localStorage.setItem("myHat", myHat);
+          localStorage.setItem("myShirt", myShirt);
+          localStorage.setItem("myPants", myPants);
+        } catch (_) {}
         renderCharModal(); drawCharPreview();
         if (alive) send({ t: "outfit", hat: myHat, shirt: myShirt, pants: myPants });
       };
@@ -582,10 +677,7 @@ function renderSkinModal() {
   }
 }
 
-renderCharModal();
-renderSkinModal();
-drawCharPreview();
-drawSkinPreview();
+renderCharModal(); renderSkinModal(); drawCharPreview(); drawSkinPreview();
 
 function getSize() {
   return {
@@ -612,6 +704,7 @@ function applyWeaponVisual() {
     gun.position.set(0.28, -0.25, -0.45 - w.len * 0.2);
   }
   if (flash && typeof THREE !== "undefined") flash.position.set(0.28, -0.24, -0.45 - w.len * 0.75);
+  applyScopeUI();
 }
 
 function createHeldGunMesh(wepId, gunSkinId = "default") {
@@ -642,7 +735,7 @@ function createHeldGunMesh(wepId, gunSkinId = "default") {
   mag.position.set(0, -0.09, w.len * 0.42);
   mag.rotation.x = 0.18;
   g.add(mag);
-  g.position.set(0.38, 1.12, 0.14);
+  g.position.set(0.34, 1.12, 0.14);
   return g;
 }
 
@@ -661,11 +754,12 @@ function setCharacterWeapon(charObj, wepId, gunSkinId) {
 
 function buildRealisticCharacterGroup(attachTarget, shirtHex, pantsHex, skinToneHex = 0x7d5338, hatCfg = null) {
   const g = new THREE.Group();
+  const isFem = !!(hatCfg && hatCfg.female);
   const skinMat = new THREE.MeshLambertMaterial({ color: skinToneHex });
   const shirtMat = new THREE.MeshLambertMaterial({ color: shirtHex });
   const pantsMat = new THREE.MeshLambertMaterial({ color: pantsHex });
   const beltMat = new THREE.MeshLambertMaterial({ color: 0x1b1c1e });
-  const shoeMat = new THREE.MeshLambertMaterial({ color: 0xd9e048 });
+  const shoeMat = new THREE.MeshLambertMaterial({ color: isFem ? 0x242629 : 0xd9e048 });
   const eyeMat = new THREE.MeshBasicMaterial({ color: 0x141414 });
 
   function part(geo, mat, x, y, z, tagHead = false) {
@@ -679,30 +773,29 @@ function buildRealisticCharacterGroup(attachTarget, shirtHex, pantsHex, skinTone
 
   const pObj = getPants(Object.values(PANTS).find(p => p.color === pantsHex)?.id || "charcoal");
   const legMat = pObj.isShort ? skinMat : pantsMat;
+  const legSpread = isFem ? 0.12 : 0.15;
 
-  part(new THREE.CylinderGeometry(0.115, 0.10, 0.34, 10), pantsMat, -0.15, 0.72, 0);
-  part(new THREE.CylinderGeometry(0.115, 0.10, 0.34, 10), pantsMat, 0.15, 0.72, 0);
-  part(new THREE.CylinderGeometry(0.095, 0.08, 0.42, 10), legMat, -0.15, 0.36, 0);
-  part(new THREE.CylinderGeometry(0.095, 0.08, 0.42, 10), legMat, 0.15, 0.36, 0);
-  part(new THREE.BoxGeometry(0.15, 0.11, 0.28), shoeMat, -0.15, 0.055, 0.04);
-  part(new THREE.BoxGeometry(0.15, 0.11, 0.28), shoeMat, 0.15, 0.055, 0.04);
+  part(new THREE.CylinderGeometry(isFem ? 0.095 : 0.115, isFem ? 0.085 : 0.10, 0.34, 10), pantsMat, -legSpread, 0.72, 0);
+  part(new THREE.CylinderGeometry(isFem ? 0.095 : 0.115, isFem ? 0.085 : 0.10, 0.34, 10), pantsMat, legSpread, 0.72, 0);
+  part(new THREE.CylinderGeometry(isFem ? 0.08 : 0.095, isFem ? 0.07 : 0.08, 0.42, 10), legMat, -legSpread, 0.36, 0);
+  part(new THREE.CylinderGeometry(isFem ? 0.08 : 0.095, isFem ? 0.07 : 0.08, 0.42, 10), legMat, legSpread, 0.36, 0);
+  part(new THREE.BoxGeometry(0.14, 0.11, 0.27), shoeMat, -legSpread, 0.055, 0.04);
+  part(new THREE.BoxGeometry(0.14, 0.11, 0.27), shoeMat, legSpread, 0.055, 0.04);
 
-  part(new THREE.CylinderGeometry(0.22, 0.23, 0.09, 12), beltMat, 0, 0.90, 0);
-  part(new THREE.BoxGeometry(0.08, 0.11, 0.07), new THREE.MeshLambertMaterial({ color: 0x7cb342 }), 0.21, 0.92, 0.04);
-  part(new THREE.BoxGeometry(0.09, 0.09, 0.08), beltMat, -0.21, 0.91, 0.02);
+  part(new THREE.CylinderGeometry(isFem ? 0.18 : 0.22, isFem ? 0.19 : 0.23, 0.09, 12), beltMat, 0, 0.90, 0);
+  const torsoMesh = part(new THREE.CylinderGeometry(isFem ? 0.21 : 0.25, isFem ? 0.165 : 0.20, 0.54, 12), shirtMat, 0, 1.21, 0);
 
-  const torsoMesh = part(new THREE.CylinderGeometry(0.25, 0.20, 0.54, 12), shirtMat, 0, 1.21, 0);
+  const armX = isFem ? 0.26 : 0.31;
+  part(new THREE.CylinderGeometry(0.068, 0.058, 0.28, 8), shirtMat, -armX, 1.32, 0);
+  part(new THREE.CylinderGeometry(0.068, 0.058, 0.28, 8), shirtMat, armX, 1.32, 0);
+  part(new THREE.CylinderGeometry(0.055, 0.046, 0.28, 8), skinMat, -armX, 1.06, 0.05);
+  part(new THREE.CylinderGeometry(0.055, 0.046, 0.28, 8), skinMat, armX, 1.06, 0.12);
 
-  part(new THREE.CylinderGeometry(0.075, 0.065, 0.28, 8), shirtMat, -0.31, 1.32, 0);
-  part(new THREE.CylinderGeometry(0.075, 0.065, 0.28, 8), shirtMat, 0.31, 1.32, 0);
-  part(new THREE.CylinderGeometry(0.062, 0.052, 0.28, 8), skinMat, -0.32, 1.06, 0.05);
-  part(new THREE.CylinderGeometry(0.062, 0.052, 0.28, 8), skinMat, 0.32, 1.06, 0.12);
-
-  part(new THREE.CylinderGeometry(0.08, 0.09, 0.10, 10), skinMat, 0, 1.52, 0);
-  const headMesh = part(new THREE.SphereGeometry(0.19, 14, 12), skinMat, 0, 1.71, 0.01, true);
-  part(new THREE.BoxGeometry(0.04, 0.045, 0.05), skinMat, 0, 1.70, 0.19, true);
-  part(new THREE.BoxGeometry(0.032, 0.022, 0.02), eyeMat, -0.065, 1.73, 0.18, true);
-  part(new THREE.BoxGeometry(0.032, 0.022, 0.02), eyeMat, 0.065, 1.73, 0.18, true);
+  part(new THREE.CylinderGeometry(0.072, 0.082, 0.10, 10), skinMat, 0, 1.52, 0);
+  const headMesh = part(new THREE.SphereGeometry(0.18, 14, 12), skinMat, 0, 1.71, 0.01, true);
+  part(new THREE.BoxGeometry(0.036, 0.042, 0.045), skinMat, 0, 1.70, 0.18, true);
+  part(new THREE.BoxGeometry(0.03, 0.02, 0.02), eyeMat, -0.06, 1.73, 0.17, true);
+  part(new THREE.BoxGeometry(0.03, 0.02, 0.02), eyeMat, 0.06, 1.73, 0.17, true);
 
   const hatGroup = new THREE.Group();
   hatGroup.position.set(0, 1.81, 0.01);
@@ -712,6 +805,20 @@ function buildRealisticCharacterGroup(attachTarget, shirtHex, pantsHex, skinTone
     while (hatGroup.children.length) hatGroup.remove(hatGroup.children[0]);
     if (!hCfg || hCfg.kind === "none" || !hCfg.color) return;
     const hMat = new THREE.MeshLambertMaterial({ color: hCfg.color });
+    if (hCfg.kind === "braid") {
+      const hairCap = new THREE.Mesh(
+        new THREE.SphereGeometry(0.19, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.72),
+        hMat
+      );
+      hairCap.position.set(0, -0.08, -0.02);
+      hatGroup.add(hairCap);
+      for (let i = 0; i < 6; i++) {
+        const seg = new THREE.Mesh(new THREE.SphereGeometry(0.062 - i * 0.005, 8, 8), hMat);
+        seg.position.set(-0.17 - i * 0.012, -0.22 - i * 0.11, -0.04);
+        hatGroup.add(seg);
+      }
+      return;
+    }
     const dome = new THREE.Mesh(
       new THREE.SphereGeometry(0.20, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.62),
       hMat
@@ -738,9 +845,9 @@ function buildRealisticCharacterGroup(attachTarget, shirtHex, pantsHex, skinTone
 }
 
 function setOpponentOutfit(op, hatId, shirtId, pantsId) {
-  const ha = getHat(hatId || op.hat || "beanie_olive");
-  const sh = getShirt(shirtId || op.shirt || "street_black");
-  const pa = getPants(pantsId || op.pants || "short_green");
+  const ha = getHat(hatId || op.hat || "katniss_braid");
+  const sh = getShirt(shirtId || op.shirt || "hunter_suit");
+  const pa = getPants(pantsId || op.pants || "hunter_tights");
   op.hat = ha.id; op.shirt = sh.id; op.pants = pa.id;
   if (op.torsoMesh && op.torsoMesh.material) op.torsoMesh.material.color.setHex(sh.color);
   if (op.setHatStyle) op.setHatStyle(ha);
@@ -748,7 +855,7 @@ function setOpponentOutfit(op, hatId, shirtId, pantsId) {
     op.g.children.forEach(ch => {
       if (ch.geometry && ch.geometry.type === "CylinderGeometry" && ch.position.y < 0.85) {
         if (ch.position.y > 0.55) ch.material.color.setHex(pa.color);
-        else ch.material.color.setHex(pa.isShort ? 0x7d5338 : pa.color);
+        else ch.material.color.setHex(pa.isShort ? 0xc99679 : pa.color);
       }
     });
   }
@@ -879,8 +986,8 @@ async function toggleFullscreen() {
 document.addEventListener("fullscreenchange", () => { syncViewport(); updateFullscreenButtons(); });
 document.addEventListener("webkitfullscreenchange", () => { syncViewport(); updateFullscreenButtons(); });
 
-const HUD_IDS = ["joy", "bFire", "bJump", "bRel", "bWep"];
-const HUD_NAMES = { joy: "Analógico", bFire: "TIRO", bJump: "PULO", bRel: "R", bWep: "ARMA" };
+const HUD_IDS = ["joy", "bFire", "bJump", "bRel", "bWep", "bScope"];
+const HUD_NAMES = { joy: "Analógico", bFire: "TIRO", bJump: "PULO", bRel: "R", bWep: "ARMA", bScope: "ZOOM" };
 let hudLayout = {}, hudEditMode = false, selectedHudId = "bFire";
 let dragEl = null, dragId = null, dragTouchId = null, dragOffX = 0, dragOffY = 0;
 
@@ -1083,7 +1190,7 @@ function randomSpawn() {
 
 function createBotGroup(o) {
   if (!S || use2DFallback) return { position: { x: 0, y: 0, z: 0 }, rotation: { y: 0 }, visible: true, children: [] };
-  const built = buildRealisticCharacterGroup(m => { m.userData.bot = o; }, 0x7c2828, 0x2a2c2e, 0x7d5338, HATS[1]);
+  const built = buildRealisticCharacterGroup(m => { m.userData.bot = o; }, 0x7c2828, 0x2a2c2e, 0x7d5338, HATS[2]);
   S.add(built.group);
   return built.group;
 }
@@ -1165,21 +1272,21 @@ function createOpponent(id, name, opts = {}) {
   }
 
   const pos = randomSpawn();
-  const ha = getHat(opts.hat || "beanie_olive");
-  const sh = getShirt(opts.shirt || "street_black");
-  const pa = getPants(opts.pants || "short_green");
+  const ha = getHat(opts.hat || "katniss_braid");
+  const sh = getShirt(opts.shirt || "hunter_suit");
+  const pa = getPants(opts.pants || "hunter_tights");
   let g = { position: { x: pos.x, y: 0, z: pos.z }, rotation: { y: 0 }, visible: true, children: [] };
   let torsoMesh = null, headMesh = null, setHatStyle = null;
 
   if (S && !use2DFallback) {
-    const built = buildRealisticCharacterGroup(m => { m.userData.oppId = id; }, sh.color, pa.color, 0x7d5338, ha);
+    const built = buildRealisticCharacterGroup(m => { m.userData.oppId = id; }, sh.color, pa.color, ha.female ? 0xc99679 : 0x7d5338, ha);
     g = built.group; torsoMesh = built.torsoMesh; headMesh = built.headMesh; setHatStyle = built.setHatStyle;
     g.position.set(pos.x, 0, pos.z);
     S.add(g);
   }
 
   const startWep = opts.wep || "rifle";
-  const mergedSkins = { rifle: "default", shotgun: "default", pistol: "default", ...(opts.skins || {}) };
+  const mergedSkins = { rifle: "default", shotgun: "default", pistol: "default", sniper: "carbon", ...(opts.skins || {}) };
   if (opts.gunSkin) mergedSkins[startWep] = opts.gunSkin;
 
   const op = {
@@ -1225,7 +1332,8 @@ function resetAllAmmo() {
 function respawn() {
   const pos = randomSpawn();
   hp = 100; resetAllAmmo(); vy = 0; py = 0;
-  P.x = pos.x; P.z = pos.z; yaw = 0; pitch = 0; lastAttackerId = null;
+  P.x = pos.x; P.z = pos.z; yaw = 0; pitch = 0; scopeLevel = 0; lastAttackerId = null;
+  applyScopeUI();
   $("banner").style.display = "none";
   ui();
 }
@@ -1323,7 +1431,15 @@ function getAudioCtx() {
 function playGunSound(wepId, volumeScale = 1) {
   try {
     const ctx = getAudioCtx(), t = ctx.currentTime;
-    if (wepId === "shotgun") {
+    if (wepId === "sniper") {
+      const bufSize = Math.floor(ctx.sampleRate * 0.32), buf = ctx.createBuffer(1, bufSize, ctx.sampleRate), data = buf.getChannelData(0);
+      for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufSize * 0.25));
+      const noise = ctx.createBufferSource(); noise.buffer = buf;
+      const filter = ctx.createBiquadFilter(); filter.type = "bandpass";
+      filter.frequency.setValueAtTime(1400, t); filter.frequency.exponentialRampToValueAtTime(120, t + 0.3);
+      const nGain = ctx.createGain(); nGain.gain.setValueAtTime(0.36 * volumeScale, t); nGain.gain.exponentialRampToValueAtTime(0.001, t + 0.32);
+      noise.connect(filter); filter.connect(nGain); nGain.connect(ctx.destination); noise.start(t);
+    } else if (wepId === "shotgun") {
       const bufSize = Math.floor(ctx.sampleRate * 0.24), buf = ctx.createBuffer(1, bufSize, ctx.sampleRate), data = buf.getChannelData(0);
       for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufSize * 0.35));
       const noise = ctx.createBufferSource(); noise.buffer = buf;
@@ -1365,7 +1481,7 @@ function snd(f, d, v, type) {
 function selectWeapon(idx) {
   const next = ((idx % WEAPONS.length) + WEAPONS.length) % WEAPONS.length;
   if (next === curWepIdx) return;
-  curWepIdx = next; reload = 0; cool = 0.08;
+  curWepIdx = next; reload = 0; cool = 0.08; scopeLevel = 0;
   applyWeaponVisual(); playSwitchSound(); ui();
   if (alive) send({ t: "wep", wep: curWep().id, gunSkin: getSkinIdForWep(curWep().id) });
 }
@@ -1376,6 +1492,7 @@ const ui = () => {
   $("kills").textContent = kills;
   $("ammo").textContent = st.ammo + " / " + st.res;
   $("wepBadge").textContent = "[" + w.key + "] " + w.name;
+  applyScopeUI();
   updateModeLabel();
 };
 
@@ -1403,7 +1520,7 @@ function hurt(n) {
 }
 
 function showMenu() {
-  starting = false; updateFullscreenButtons();
+  starting = false; scopeLevel = 0; applyScopeUI(); updateFullscreenButtons();
   $("title").textContent = (kills || deaths) ? "Jogo pausado" : "Tiro Rápido";
   $("msg").textContent = "Com 1 jogador há bots. Com 2 ou mais jogadores reais, os bots saem e vira Mata-Mata Geral.";
   $("menu").classList.remove("hide"); $("menu").style.display = "flex"; $("closeX").style.display = "flex";
@@ -1412,7 +1529,7 @@ function showMenu() {
 
 function leaveSession(closeSocket = false) {
   if (!alive && !locked) return;
-  alive = false; fire = false; locked = false; tinhaPointerLock = false; starting = false;
+  alive = false; fire = false; locked = false; tinhaPointerLock = false; starting = false; scopeLevel = 0; applyScopeUI();
   send({ t: "leave" }); clearAllOpponents(); setMobileUI(false); updateModeLabel();
   if (closeSocket && ws) { try { ws.close(); } catch (_) {} }
 }
@@ -1479,6 +1596,12 @@ joyZone.addEventListener("touchmove", e => {
 const endJoy = e => { for (const t of e.changedTouches) if (t.identifier === joyId) resetJoyVisual(); };
 joyZone.addEventListener("touchend", endJoy); joyZone.addEventListener("touchcancel", endJoy);
 
+function getAimSensFactor() {
+  if (scopeLevel === 1) return 0.55;
+  if (scopeLevel === 2) return 0.28;
+  return 1;
+}
+
 function attachLookEvents(el) {
   if (!el) return;
   el.addEventListener("touchstart", e => {
@@ -1495,8 +1618,9 @@ function attachLookEvents(el) {
       if (t.identifier === lookId) {
         const dx = t.clientX - lastLX, dy = t.clientY - lastLY;
         lastLX = t.clientX; lastLY = t.clientY;
-        yaw -= dx * sens * 0.00055;
-        pitch = Math.max(-1.5, Math.min(1.5, pitch - dy * sens * 0.00055));
+        const sf = getAimSensFactor();
+        yaw -= dx * sens * 0.00055 * sf;
+        pitch = Math.max(-1.5, Math.min(1.5, pitch - dy * sens * 0.00055 * sf));
       }
     }
   }, { passive: false });
@@ -1512,6 +1636,7 @@ $("bJump").addEventListener("touchstart", e => { if (hudEditMode) return; e.prev
 $("bJump").addEventListener("touchend", () => { if (!hudEditMode) keys.Space = 0; });
 $("bRel").addEventListener("touchstart", e => { if (hudEditMode) return; e.preventDefault(); doReload(); }, { passive: false });
 $("bWep").addEventListener("touchstart", e => { if (hudEditMode) return; e.preventDefault(); selectWeapon(curWepIdx + 1); }, { passive: false });
+$("bScope").addEventListener("touchstart", e => { if (hudEditMode) return; e.preventDefault(); if (alive) cycleScope(); }, { passive: false });
 $("bPause").onclick = () => { if (hudEditMode) setHudEditMode(false); leaveSession(false); showMenu(); };
 
 function render2DFallback() {
@@ -1532,6 +1657,8 @@ function render2DFallback() {
   Object.values(opponents).forEach(op => {
     ctx2D.fillStyle = hexCss(getShirt(op.shirt).color);
     ctx2D.beginPath(); ctx2D.arc(op.x, op.z, 0.75, 0, Math.PI * 2); ctx2D.fill();
+    ctx2D.strokeStyle = "#ffffff"; ctx2D.lineWidth = 0.2;
+    ctx2D.beginPath(); ctx2D.moveTo(op.x, op.z); ctx2D.lineTo(op.x - Math.sin(op.yaw || 0) * 1.6, op.z - Math.cos(op.yaw || 0) * 1.6); ctx2D.stroke();
     ctx2D.fillStyle = "#14100a"; ctx2D.font = "bold 1.4px Verdana,sans-serif"; ctx2D.textAlign = "center";
     ctx2D.fillText(op.name, op.x, op.z - 1.1);
   });
@@ -1570,7 +1697,7 @@ function fecharMenu() {
   if (hp <= 0) respawn();
 
   alive = true; locked = true;
-  syncViewport(); setMobileUI(true); updateModeLabel(); renderFrame();
+  syncViewport(); setMobileUI(true); applyWeaponVisual(); updateModeLabel(); renderFrame();
   send({ t: "join", name: playerName, wep: curWep().id, hat: myHat, shirt: myShirt, pants: myPants, skins: gunSkinsByWep });
 
   const inputEl = getInputElement();
@@ -1588,14 +1715,20 @@ document.addEventListener("pointerlockchange", () => {
   } else if (tinhaPointerLock) { leaveSession(false); showMenu(); }
 });
 
+addEventListener("contextmenu", e => {
+  if (alive && !hudEditMode) { e.preventDefault(); cycleScope(); }
+});
+
 addEventListener("keydown", e => {
   if (document.activeElement === $("nick")) return;
   keys[e.code] = 1;
   if (e.code === "Digit1") selectWeapon(0);
   else if (e.code === "Digit2") selectWeapon(1);
   else if (e.code === "Digit3") selectWeapon(2);
+  else if (e.code === "Digit4") selectWeapon(3);
   else if (e.code === "KeyR") doReload();
   else if (e.code === "KeyF") toggleFullscreen();
+  else if (e.code === "KeyZ" || e.code === "KeyV") cycleScope();
   else if (e.code === "Tab") { e.preventDefault(); $("tab").style.display = "block"; drawTab(); }
 });
 addEventListener("keyup", e => {
@@ -1604,12 +1737,17 @@ addEventListener("keyup", e => {
   if (e.code === "Tab") $("tab").style.display = "none";
 });
 addEventListener("wheel", e => { if (alive) selectWeapon(curWepIdx + (e.deltaY > 0 ? 1 : -1)); }, { passive: true });
-addEventListener("mousedown", e => { if (alive && !hudEditMode && e.button === 0) fire = true; });
-addEventListener("mouseup", () => { fire = false; });
+addEventListener("mousedown", e => {
+  if (!alive || hudEditMode) return;
+  if (e.button === 0) fire = true;
+  else if (e.button === 2) { e.preventDefault(); cycleScope(); }
+});
+addEventListener("mouseup", e => { if (e.button === 0) fire = false; });
 addEventListener("mousemove", e => {
   if (!alive || hudEditMode) return;
-  yaw -= e.movementX * sens * 0.00028;
-  pitch = Math.max(-1.5, Math.min(1.5, pitch - e.movementY * sens * 0.00028));
+  const sf = getAimSensFactor();
+  yaw -= e.movementX * sens * 0.00028 * sf;
+  pitch = Math.max(-1.5, Math.min(1.5, pitch - e.movementY * sens * 0.00028 * sf));
 });
 
 function doReload() {
@@ -1629,8 +1767,8 @@ function shoot() {
   if (flash) { flash.visible = true; setTimeout(() => { flash.visible = false; }, 45); }
 
   let anyHit = false;
-  const mark = (dmgShown, isHead = false) => {
-    showDamageCounter(dmgShown, isHead);
+  const mark = (dmgShown, isHead = false, distMeters = null) => {
+    showDamageCounter(dmgShown, isHead, distMeters);
     if (anyHit) return;
     anyHit = true;
     $("cross").className = "h";
@@ -1652,7 +1790,7 @@ function shoot() {
           if (dist > 0 && dist < w.maxRange && (dx * fx + dz * fz) / dist > 0.96) {
             const dm = computeDistanceDamage(w.bodyDmg, dist, w);
             const actual = Math.min(dm, o.hp);
-            dealt += actual; o.hp -= dm; mark(actual, false);
+            dealt += actual; o.hp -= dm; mark(actual, false, dist);
             if (o.hp <= 0) { o.g.visible = false; o.rt = 3; kills++; st.res += 12; ui(); }
             break;
           }
@@ -1662,7 +1800,7 @@ function shoot() {
         const dx = op.x - P.x, dz = op.z - P.z, dist = Math.hypot(dx, dz);
         if (dist > 0 && dist < w.maxRange && (dx * fx + dz * fz) / dist > 0.96) {
           const dm = computeDistanceDamage(w.bodyDmg, dist, w);
-          dealt += dm; send({ t: "h", d: dm, targetId: op.id }); mark(dm, false); break;
+          dealt += dm; send({ t: "h", d: dm, targetId: op.id }); mark(dm, false, dist); break;
         }
       }
     }
@@ -1682,12 +1820,13 @@ function shoot() {
     if (!h) continue;
     const isHead = !!h.object.userData.head;
     const base = isHead ? w.headDmg : w.bodyDmg;
-    const dm = computeDistanceDamage(base, h.distance || 0, w);
+    const dist = h.distance || 0;
+    const dm = computeDistanceDamage(base, dist, w);
     if (h.object.userData.oppId) {
-      dealt += dm; send({ t: "h", d: dm, targetId: h.object.userData.oppId }); mark(dm, isHead);
+      dealt += dm; send({ t: "h", d: dm, targetId: h.object.userData.oppId }); mark(dm, isHead, dist);
     } else if (h.object.userData.bot && onlineCount() < 2) {
       const o = h.object.userData.bot, actual = Math.min(dm, o.hp);
-      dealt += actual; o.hp -= dm; mark(actual, isHead);
+      dealt += actual; o.hp -= dm; mark(actual, isHead, dist);
       if (o.hp <= 0) { o.g.visible = false; o.rt = 3; kills++; st.res += 12; ui(); }
     }
   }
@@ -1774,29 +1913,33 @@ function loop(now) {
     }
   }
 
+  // Atualização suave dos adversários: posição + rotação real do corpo + animação de passada
   Object.values(opponents).forEach(op => {
     op.g.visible = true;
     const dx = op.x - op.g.position.x;
     const dz = op.z - op.g.position.z;
     const moveDist = Math.hypot(dx, dz);
 
-    op.g.position.x += dx * 0.3;
-    op.g.position.z += dz * 0.3;
+    op.g.position.x += dx * 0.35;
+    op.g.position.z += dz * 0.35;
     op.g.position.y = op.y;
 
-    let targetYaw = typeof op.yaw === "number" ? op.yaw : op.g.rotation.y;
-    if (typeof op.yaw !== "number" && moveDist > 0.015) {
-      targetYaw = Math.atan2(dx, dz);
+    let targetYaw = null;
+    if (typeof op.yaw === "number" && !Number.isNaN(op.yaw)) {
+      targetYaw = op.yaw;
+    } else if (moveDist > 0.015) {
+      targetYaw = Math.atan2(-dx, -dz);
     }
+
     if (op.g.rotation && typeof targetYaw === "number") {
       let diff = targetYaw - op.g.rotation.y;
       while (diff > Math.PI) diff -= Math.PI * 2;
       while (diff < -Math.PI) diff += Math.PI * 2;
-      op.g.rotation.y += diff * 0.35;
+      op.g.rotation.y += diff * 0.45;
     }
 
-    op.walkPhase = (op.walkPhase || 0) + (moveDist > 0.01 ? dt * 12 : 0);
-    const swing = moveDist > 0.01 ? Math.sin(op.walkPhase) * 0.12 : 0;
+    op.walkPhase = (op.walkPhase || 0) + (moveDist > 0.01 ? dt * 13 : 0);
+    const swing = moveDist > 0.01 ? Math.sin(op.walkPhase) * 0.14 : 0;
     if (op.g.children) {
       op.g.children.forEach(ch => {
         if (ch.geometry && ch.geometry.type === "CylinderGeometry" && ch.position.y < 0.85) {
