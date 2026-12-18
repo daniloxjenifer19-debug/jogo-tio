@@ -2727,10 +2727,16 @@ if (typeof ui === "function") {
   updateUI();
 }
 
-const mainLoop = typeof loop === "function" ? loop : window.loop;
-if (typeof mainLoop === "function") {
+const mainLoop =
+  typeof window !== "undefined" && typeof window.loop === "function"
+    ? window.loop
+    : null;
+
+if (mainLoop) {
   requestAnimationFrame(mainLoop);
 }
 </script>
 </body>
 </html>
+
+
