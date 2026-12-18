@@ -2720,8 +2720,14 @@ function loop(now) {
 }
 }
 if (typeof ui === "function") {
-  ui();
-}
+    ui();
+  } else if (typeof renderUI === "function") {
+    renderUI();
+  } else if (typeof updateUI === "function") {
+    updateUI();
+  }
+  requestAnimationFrame(loop);
+
 requestAnimationFrame(loop);
 </script>
 </body>
