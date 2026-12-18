@@ -2719,7 +2719,9 @@ function loop(now) {
   renderFrame();
 }
 }
-ui();
+if (typeof ui === "function") {
+  ui();
+}
 requestAnimationFrame(loop);
 </script>
 </body>
