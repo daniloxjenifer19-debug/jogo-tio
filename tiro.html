@@ -15,6 +15,7 @@ canvas{display:block;touch-action:none}
 #scopeLines::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(92,255,92,.45)}
 #scopeLines::after{content:"";position:absolute;top:0;bottom:0;left:50%;width:1px;background:rgba(92,255,92,.45)}
 #zoomBadge{position:fixed;top:74px;left:16px;font-size:12px;color:#5cff5c;text-shadow:0 0 4px #000;pointer-events:none;z-index:6}
+#slideBadge{position:fixed;top:92px;left:16px;font-size:12px;font-weight:bold;color:#ffe08a;text-shadow:0 0 4px #000;pointer-events:none;z-index:6;display:none}
 #hud{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:flex-end;padding:14px 26px;font-size:34px;font-weight:bold;pointer-events:none;text-shadow:0 0 6px #000;z-index:6}
 #hud small{display:block;font-size:12px;font-weight:normal;opacity:.8}
 #hud div:nth-child(2){text-align:center}
@@ -54,7 +55,7 @@ canvas{display:block;touch-action:none}
 .subModal{display:none;z-index:26}
 .subModal.open{display:flex}
 #menu.hide{display:none!important}
-#box{position:relative;max-width:480px;width:92vw;margin:16px;padding:22px 26px;background:#2a2318;border:2px solid #ffb62e;max-height:88vh;overflow-y:auto;box-sizing:border-box}
+#box{position:relative;max-width:520px;width:92vw;margin:16px;padding:22px 26px;background:#2a2318;border:2px solid #ffb62e;max-height:88vh;overflow-y:auto;box-sizing:border-box}
 .subBox{position:relative;max-width:760px;width:94vw;margin:16px;padding:22px 24px;background:#2a2318;border:2px solid #ffb62e;max-height:88vh;overflow-y:auto;box-sizing:border-box}
 .voteBox{max-width:620px}
 .mvpCard{background:#1a1712;border:1px solid #ffb62e;border-radius:8px;padding:12px 14px;margin:10px 0 14px}
@@ -72,6 +73,10 @@ canvas{display:block;touch-action:none}
 .previewTitle{font-size:12px;font-weight:bold;color:#ffd070;margin-bottom:6px;text-align:center}
 .previewSub{font-size:11px;color:#d8c7a3;margin-top:6px;text-align:center}
 .previewCanvas{width:190px;height:210px;border-radius:6px;background:radial-gradient(circle at 50% 35%,#3d3426,#17140f);border:1px solid #5a4a28}
+.bindList{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin:10px 0 14px}
+.bindRow{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#1a1712;border:1px solid #8c6d32;border-radius:6px;padding:8px 10px;font-size:12px}
+.bindKeyBtn{padding:5px 10px;border-radius:5px;border:1px solid #ffb62e;background:#2a2318;color:#ffd070;font:bold 11px Verdana,sans-serif;cursor:pointer;min-width:86px;text-align:center}
+.bindKeyBtn.listening{background:#5cff5c;color:#14100a;border-color:#5cff5c}
 #closeX{position:fixed;top:14px;right:16px;width:46px;height:46px;border-radius:8px;border:2px solid #ffb62e;background:#2a2318;color:#ffb62e;font:bold 24px Verdana,sans-serif;cursor:pointer;touch-action:manipulation;z-index:30;display:flex;align-items:center;justify-content:center}
 #closeX:hover{background:#ffb62e;color:#1a1712}
 #box h1,.subBox h2{margin:0 0 10px;font-size:24px}
@@ -118,6 +123,7 @@ body.hud-edit #hudBar{display:flex}
 <div id="matchClock">Tempo: 02:30 • Arena Deserto</div>
 <div id="modeStatus">Modo: Todos contra Todos (FFA)</div>
 <div id="zoomBadge"></div>
+<div id="slideBadge">DESLIZANDO (Pule para embalo!)</div>
 <div id="killFeed"></div>
 <div id="top"></div><div id="banner"></div><div id="tab"></div>
 <div id="hud">
@@ -144,6 +150,7 @@ body.hud-edit #hudBar{display:flex}
   <button class="mbtn active" type="button" onclick="setHudEditMode(false)">Salvar HUD</button>
 </div>
 <div id="topBtns">
+  <button id="bKeybindGame" class="topbtn" type="button" onclick="openSubModal('keybindModal')">Teclas (PC)</button>
   <button id="bAttachGame" class="topbtn" type="button" onclick="openSubModal('attachModal')">Acessórios</button>
   <button id="bHudGame" class="topbtn" type="button" onclick="setHudEditMode(true)">HUD</button>
   <button id="bFsGame" class="topbtn" type="button" onclick="toggleFullscreen()">Tela Cheia</button>
@@ -158,9 +165,10 @@ body.hud-edit #hudBar{display:flex}
     <button class="mbtn" type="button" onclick="openSubModal('charModal')">Boneco (Roupas)</button>
     <button class="mbtn" type="button" onclick="openSubModal('skinModal')">Skin Armas</button>
     <button class="mbtn" type="button" onclick="openSubModal('attachModal')">Miras / Silenciador / Pente</button>
+    <button class="mbtn" type="button" onclick="openSubModal('keybindModal')">Teclas (PC)</button>
     <button class="mbtn" type="button" onclick="openMapVoteModal(true)">Votação (Mapa + Modo 60s)</button>
   </div>
-  <p>W A S D andar &nbsp; Mouse mirar &nbsp; Clique atirar &nbsp; Botão Direito: Zoom Sniper<br>1-4 Armas &nbsp; 5 Faca (+Velocidade) &nbsp; C / Ctrl Deslizar + Espaço Pular com embalo<br>M Acessórios na hora &nbsp; R recarregar &nbsp; F tela cheia &nbsp; Tab placar</p>
+  <p id="controlsSummary"></p>
   <p><label>Sensibilidade Mira <input id="sens" class="slider" type="range" min="1" max="20" step="1" value="8"> <b id="sv">8</b></label></p>
   <p><label>Sens. Analógico <input id="joySens" class="slider" type="range" min="1" max="20" step="1" value="10"> <b id="jsv">10</b></label></p>
   <div class="rowBtns">
@@ -170,13 +178,12 @@ body.hud-edit #hudBar{display:flex}
   </div>
 </div></div>
 
-<!-- MENU 1: BONECO E ROUPAS -->
 <div id="charModal" class="subModal"><div class="subBox">
   <h2>Menu de Boneco (Roupas)</h2>
   <div class="modalSplit">
     <div class="modalControls">
       <p>Escolha o visual/personagem, camiseta/traje e calça/bermuda:</p>
-      <p><b>Personagem / Cabelo & Gorro</b></p>
+      <p><b>Personagem / Cabelo &amp; Gorro</b></p>
       <div id="hatGrid" class="optGrid"></div>
       <p><b>Camisa / Traje</b></p>
       <div id="shirtGrid" class="optGrid"></div>
@@ -194,7 +201,6 @@ body.hud-edit #hudBar{display:flex}
   </div>
 </div></div>
 
-<!-- MENU 2: SKIN DE ARMAS -->
 <div id="skinModal" class="subModal"><div class="subBox">
   <h2>Menu de Skin das Armas</h2>
   <div class="modalSplit">
@@ -216,10 +222,9 @@ body.hud-edit #hudBar{display:flex}
   </div>
 </div></div>
 
-<!-- MENU 3: ACESSÓRIOS RÁPIDOS (MIRAS, SILENCIADOR, PENTE ESTENDIDO) -->
 <div id="attachModal" class="subModal"><div class="subBox">
   <h2>Personalização Simples — Acessórios</h2>
-  <p>Troque antes ou durante o jogo (atalho <b>M</b>). Aplica na hora sem sair da partida.</p>
+  <p>Troque antes ou durante o jogo. Aplica na hora sem sair da partida.</p>
   <p><b>Arma</b></p>
   <div id="attWepGrid" class="optGrid"></div>
   <p><b>Mira</b></p>
@@ -234,7 +239,16 @@ body.hud-edit #hudBar{display:flex}
   </div>
 </div></div>
 
-<!-- MENU 4: VOTAÇÃO DE MAPA E MODO DE JOGO (60s SINCRONIZADOS) -->
+<div id="keybindModal" class="subModal"><div class="subBox">
+  <h2>Configurar Teclas (PC)</h2>
+  <p>Clique na tecla ao lado da ação e pressione a nova tecla no teclado. <b>Shift</b> já vem configurado para deslizar sem conflitar com atalhos do navegador.</p>
+  <div id="keybindList" class="bindList"></div>
+  <div class="rowBtns">
+    <button class="mbtn" type="button" onclick="resetKeybinds()">Restaurar Padrão (Shift)</button>
+    <button class="mbtn active" type="button" onclick="closeSubModal('keybindModal')">Concluir</button>
+  </div>
+</div></div>
+
 <div id="voteModal" class="subModal"><div class="subBox voteBox">
   <h2 id="voteTitle">Votação de Mapa e Modo (60s)</h2>
   <p id="voteSubtitle">Troca sincronizada para todos em <b id="voteTimer">60s</b>.</p>
@@ -251,58 +265,120 @@ body.hud-edit #hudBar{display:flex}
   </div>
 </div></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script>
 const $ = id => document.getElementById(id);
 
+const DEFAULT_KEYBINDS = {
+  forward: "KeyW",
+  backward: "KeyS",
+  left: "KeyA",
+  right: "KeyD",
+  jump: "Space",
+  slide: "ShiftLeft",
+  knife: "Digit5",
+  reload: "KeyR",
+  attach: "KeyM",
+  zoom: "KeyZ"
+};
+
+const KEYBIND_LABELS = {
+  forward: "Andar Frente",
+  backward: "Andar Trás",
+  left: "Esquerda",
+  right: "Direita",
+  jump: "Pular / Embalo",
+  slide: "Deslizar (Shift)",
+  knife: "Puxar Faca",
+  reload: "Recarregar",
+  attach: "Menu Acessórios",
+  zoom: "Zoom Sniper"
+};
+
+function formatKeyCode(code) {
+  if (!code) return "—";
+  if (code === "ShiftLeft" || code === "ShiftRight") return "Shift";
+  if (code === "ControlLeft" || code === "ControlRight") return "Ctrl";
+  if (code === "AltLeft" || code === "AltRight") return "Alt";
+  if (code === "Space") return "Espaço";
+  if (code.startsWith("Key")) return code.slice(3);
+  if (code.startsWith("Digit")) return code.slice(5);
+  return code;
+}
+
+let keybinds = { ...DEFAULT_KEYBINDS };
+try {
+  const savedBinds = JSON.parse(localStorage.getItem("pcKeybinds") || "{}") || {};
+  keybinds = { ...DEFAULT_KEYBINDS, ...savedBinds };
+  if (keybinds.slide === "ControlLeft" || keybinds.slide === "ControlRight") keybinds.slide = "ShiftLeft";
+} catch (_) {}
+
+let listeningAction = null;
+
+function isSlideKey(code) {
+  return code === keybinds.slide || code === "ShiftLeft" || code === "ShiftRight";
+}
+
+function isJumpKey(code) {
+  return code === keybinds.jump || code === "Space";
+}
+
+function updateControlsSummaryText() {
+  const el = $("controlsSummary");
+  if (!el) return;
+  el.textContent =
+    `${formatKeyCode(keybinds.forward)} ${formatKeyCode(keybinds.left)} ${formatKeyCode(keybinds.backward)} ${formatKeyCode(keybinds.right)} andar • ` +
+    `Mouse mirar & atirar • Dir. Zoom Sniper • 1-4 Armas • [${formatKeyCode(keybinds.knife)}] Faca • ` +
+    `[Shift] Deslizar + [${formatKeyCode(keybinds.jump)}] Embalo • ` +
+    `[${formatKeyCode(keybinds.attach)}] Acessórios • [${formatKeyCode(keybinds.reload)}] Recarregar • F Tela Cheia • Tab Placar`;
+}
+
+function renderKeybindModal() {
+  const host = $("keybindList");
+  if (!host) return;
+  host.innerHTML = "";
+  Object.keys(DEFAULT_KEYBINDS).forEach(act => {
+    const row = document.createElement("div");
+    row.className = "bindRow";
+    const lbl = document.createElement("span");
+    lbl.textContent = KEYBIND_LABELS[act] || act;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    const isListening = listeningAction === act;
+    btn.className = "bindKeyBtn" + (isListening ? " listening" : "");
+    btn.textContent = isListening ? "Pressione..." : formatKeyCode(keybinds[act]);
+    btn.onclick = () => {
+      listeningAction = act;
+      renderKeybindModal();
+    };
+    row.appendChild(lbl);
+    row.appendChild(btn);
+    host.appendChild(row);
+  });
+  updateControlsSummaryText();
+}
+
+function resetKeybinds() {
+  keybinds = { ...DEFAULT_KEYBINDS };
+  listeningAction = null;
+  try { localStorage.setItem("pcKeybinds", JSON.stringify(keybinds)); } catch (_) {}
+  renderKeybindModal();
+  applyScopeUI();
+}
+
 const MAPS = [
-  {
-    id: "desert",
-    name: "Arena Deserto",
-    desc: "Areia dourada, muralhas de pedra e caixas de suprimento.",
-    sky: 0xc9b48a, ground: 0xb89a64, floor: 0xc5a56d,
-    wall: 0xb59863, trim: 0x8e7446, cover: 0x9f8252
-  },
-  {
-    id: "industrial",
-    name: "Base Industrial",
-    desc: "Concreto escuro, estruturas metálicas e cobertura média.",
-    sky: 0x6f7a85, ground: 0x495057, floor: 0x5c646d,
-    wall: 0x7a828c, trim: 0x3b4046, cover: 0x676f78
-  },
-  {
-    id: "outpost",
-    name: "Pátio Tático",
-    desc: "Piso de grama seca, barricadas militares e rotas rápidas.",
-    sky: 0x8ea88c, ground: 0x5c6e46, floor: 0x6d7f52,
-    wall: 0x8a846e, trim: 0x4f4b3c, cover: 0x7c7458
-  }
+  { id: "desert", name: "Arena Deserto", desc: "Areia dourada, muralhas de pedra e caixas de suprimento.", sky: 0xc9b48a, ground: 0xb89a64, floor: 0xc5a56d, wall: 0xb59863, trim: 0x8e7446, cover: 0x9f8252 },
+  { id: "industrial", name: "Base Industrial", desc: "Concreto escuro, estruturas metálicas e cobertura média.", sky: 0x6f7a85, ground: 0x495057, floor: 0x5c646d, wall: 0x7a828c, trim: 0x3b4046, cover: 0x676f78 },
+  { id: "outpost", name: "Pátio Tático", desc: "Piso de grama seca, barricadas militares e rotas rápidas.", sky: 0x8ea88c, ground: 0x5c6e46, floor: 0x6d7f52, wall: 0x8a846e, trim: 0x4f4b3c, cover: 0x7c7458 }
 ];
 
 const GAME_MODES = [
-  {
-    id: "ffa",
-    name: "Todos contra Todos (FFA)",
-    short: "FFA",
-    desc: "Sem times: quem entrar já sai atirando e somando abates."
-  },
-  {
-    id: "gungame",
-    name: "Jogo de Armas (Gun Game)",
-    short: "Gun Game",
-    desc: "Todos começam iguais; cada abate avança de arma até a Faca!"
-  },
-  {
-    id: "koth",
-    name: "Rei do Pedaço (KOTH)",
-    short: "Rei do Pedaço",
-    desc: "Zona no centro do mapa dá pontos contínuos para quem ficar nela."
-  }
+  { id: "ffa", name: "Todos contra Todos (FFA)", short: "FFA", desc: "Sem times: quem entrar já sai atirando e somando abates." },
+  { id: "gungame", name: "Jogo de Armas (Gun Game)", short: "Gun Game", desc: "Todos começam iguais; cada abate avança de arma até a Faca!" },
+  { id: "koth", name: "Rei do Pedaço (KOTH)", short: "Rei do Pedaço", desc: "Zona no centro do mapa dá pontos contínuos para quem ficar nela." }
 ];
 
 const GUN_GAME_ORDER = ["rifle", "shotgun", "pistol", "sniper", "knife"];
 
-// Relógio global sincronizado: 2m30s de partida + 60s fixos de votação para todos
 const MATCH_DURATION_SEC = 150;
 const VOTE_DURATION_SEC = 60;
 const CYCLE_DURATION_SEC = MATCH_DURATION_SEC + VOTE_DURATION_SEC;
@@ -332,36 +408,22 @@ function getGlobalCycleState(nowMs = Date.now()) {
   const cycleIndex = Math.floor(nowSec / CYCLE_DURATION_SEC);
   const posInCycle = nowSec - cycleIndex * CYCLE_DURATION_SEC;
   if (posInCycle < MATCH_DURATION_SEC) {
-    return {
-      phase: "match",
-      cycleIndex,
-      matchLeft: MATCH_DURATION_SEC - posInCycle,
-      voteLeft: VOTE_DURATION_SEC
-    };
+    return { phase: "match", cycleIndex, matchLeft: MATCH_DURATION_SEC - posInCycle, voteLeft: VOTE_DURATION_SEC };
   }
-  return {
-    phase: "vote",
-    cycleIndex,
-    matchLeft: 0,
-    voteLeft: CYCLE_DURATION_SEC - posInCycle
-  };
+  return { phase: "vote", cycleIndex, matchLeft: 0, voteLeft: CYCLE_DURATION_SEC - posInCycle };
 }
 
 function formatClock(sec) {
   const s = Math.max(0, Math.ceil(sec));
-  const mm = String(Math.floor(s / 60)).padStart(2, "0");
-  const ss = String(s % 60).padStart(2, "0");
-  return `${mm}:${ss}`;
+  return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
 }
 
 function updateModeStatusUI() {
-  const el = $("modeStatus");
-  const midLbl = $("midStatLabel");
+  const el = $("modeStatus"), midLbl = $("midStatLabel");
   if (!el) return;
   const gm = getGameMode(curGameMode);
   if (curGameMode === "gungame") {
-    const stageId = GUN_GAME_ORDER[Math.min(gunGameStage, GUN_GAME_ORDER.length - 1)];
-    const stageW = getWeaponById(stageId);
+    const stageW = getWeaponById(GUN_GAME_ORDER[Math.min(gunGameStage, GUN_GAME_ORDER.length - 1)]);
     el.textContent = `Modo: ${gm.short} • Nível ${gunGameStage + 1}/${GUN_GAME_ORDER.length} (${stageW.name})`;
     if (midLbl) midLbl.textContent = "Nível / Abates";
   } else if (curGameMode === "koth") {
@@ -407,31 +469,17 @@ function escapeHtml(str) {
 }
 
 function getLeaderboardSorted() {
-  const rows = [
-    { name: `${playerName} (Você)`, kills: kills + (curGameMode === "koth" ? kothPoints : 0), deaths, dealt, isMe: true }
-  ];
+  const rows = [{ name: `${playerName} (Você)`, kills: kills + (curGameMode === "koth" ? kothPoints : 0), deaths, dealt, isMe: true }];
   Object.values(opponents).forEach(op => {
-    rows.push({
-      name: op.name || `Jogador #${op.id}`,
-      kills: (op.kills || 0) + (op.pts || 0),
-      deaths: op.deaths || 0,
-      dealt: null,
-      isMe: false
-    });
+    rows.push({ name: op.name || `Jogador #${op.id}`, kills: (op.kills || 0) + (op.pts || 0), deaths: op.deaths || 0, dealt: null, isMe: false });
   });
   return rows.sort((a, b) => (b.kills - a.kills) || (a.deaths - b.deaths));
 }
 
 function renderVoteModal() {
-  const sorted = getLeaderboardSorted();
-  const top = sorted[0];
-  const mvpEl = $("mvpWinner");
-  const listEl = $("mvpList");
-  if (mvpEl) {
-    mvpEl.textContent = top
-      ? `Destaque da Rodada: ${top.name} — ${top.kills} pts/abates!`
-      : "Sem abates registrados";
-  }
+  const sorted = getLeaderboardSorted(), top = sorted[0];
+  const mvpEl = $("mvpWinner"), listEl = $("mvpList");
+  if (mvpEl) mvpEl.textContent = top ? `Destaque da Rodada: ${top.name} — ${top.kills} pts/abates!` : "Sem abates registrados";
   if (listEl) {
     listEl.innerHTML = sorted.slice(0, 5).map((r, i) =>
       `<div style="font-size:12px;color:#e8d9b8;margin:3px 0">#${i + 1} <b>${escapeHtml(r.name)}</b> — ${r.kills} pts • ${r.deaths} mortes</div>`
@@ -442,8 +490,7 @@ function renderVoteModal() {
   if (mGrid) {
     mGrid.innerHTML = "";
     MAPS.forEach(mp => {
-      const btn = document.createElement("button");
-      btn.type = "button";
+      const btn = document.createElement("button"); btn.type = "button";
       btn.className = "voteCard" + (myMapVote === mp.id ? " voted" : "");
       const votes = (mapVotes[mp.id] || 0) + (myMapVote === mp.id ? 1 : 0);
       btn.innerHTML = `<strong>${mp.name}</strong><small>${mp.desc}</small><span class="voteCount">Votos: ${votes}</span>`;
@@ -460,8 +507,7 @@ function renderVoteModal() {
   if (modeGrid) {
     modeGrid.innerHTML = "";
     GAME_MODES.forEach(gm => {
-      const btn = document.createElement("button");
-      btn.type = "button";
+      const btn = document.createElement("button"); btn.type = "button";
       btn.className = "voteCard" + (myModeVote === gm.id ? " voted" : "");
       const votes = (modeVotes[gm.id] || 0) + (myModeVote === gm.id ? 1 : 0);
       btn.innerHTML = `<strong>${gm.name}</strong><small>${gm.desc}</small><span class="voteCount">Votos: ${votes}</span>`;
@@ -478,8 +524,7 @@ function renderVoteModal() {
 }
 
 function openMapVoteModal(manual = false) {
-  voteOpen = true;
-  fire = false;
+  voteOpen = true; fire = false;
   if (!myMapVote) myMapVote = curMapId;
   if (!myModeVote) myModeVote = curGameMode;
   const st = getGlobalCycleState();
@@ -488,9 +533,7 @@ function openMapVoteModal(manual = false) {
   renderVoteModal();
   const m = $("voteModal");
   if (m) m.classList.add("open");
-  if (document.pointerLockElement && document.exitPointerLock) {
-    try { document.exitPointerLock(); } catch (_) {}
-  }
+  if (document.pointerLockElement && document.exitPointerLock) { try { document.exitPointerLock(); } catch (_) {} }
 }
 
 function confirmMyVoteAndClose() {
@@ -502,35 +545,27 @@ function confirmMyVoteAndClose() {
   if (m) m.classList.remove("open");
   if (alive && !isMobile) {
     const inputEl = getInputElement();
-    if (inputEl && inputEl.requestPointerLock) {
-      try { inputEl.requestPointerLock(); } catch (_) {}
-    }
+    if (inputEl && inputEl.requestPointerLock) { try { inputEl.requestPointerLock(); } catch (_) {} }
   }
 }
 
 function pickWinningMap(cycleIdx) {
-  let best = MAPS[0];
-  let bestCount = -1;
+  let best = MAPS[0], bestCount = -1;
   MAPS.forEach(mp => {
     const c = (mapVotes[mp.id] || 0) + (myMapVote === mp.id ? 1 : 0);
     if (c > bestCount) { bestCount = c; best = mp; }
   });
-  if (bestCount <= 0) {
-    best = MAPS[Math.abs(Number(cycleIdx) || 0) % MAPS.length];
-  }
+  if (bestCount <= 0) best = MAPS[Math.abs(Number(cycleIdx) || 0) % MAPS.length];
   return best.id;
 }
 
 function pickWinningMode(cycleIdx) {
-  let best = GAME_MODES[0];
-  let bestCount = -1;
+  let best = GAME_MODES[0], bestCount = -1;
   GAME_MODES.forEach(gm => {
     const c = (modeVotes[gm.id] || 0) + (myModeVote === gm.id ? 1 : 0);
     if (c > bestCount) { bestCount = c; best = gm; }
   });
-  if (bestCount <= 0) {
-    best = GAME_MODES[Math.abs(Number(cycleIdx) || 0) % GAME_MODES.length];
-  }
+  if (bestCount <= 0) best = GAME_MODES[Math.abs(Number(cycleIdx) || 0) % GAME_MODES.length];
   return best.id;
 }
 
@@ -542,26 +577,48 @@ function syncHillZoneVisibility() {
 
 function applyGameModeState(modeId, resetProgress = true) {
   curGameMode = getGameMode(modeId).id;
-  if (resetProgress) {
-    gunGameStage = 0;
-    kothPoints = 0;
-    kothTickAccum = 0;
-  }
+  if (resetProgress) { gunGameStage = 0; kothPoints = 0; kothTickAccum = 0; }
   syncHillZoneVisibility();
   if (curGameMode === "gungame") {
-    const startWepId = GUN_GAME_ORDER[0];
-    const idx = WEAPONS.findIndex(w => w.id === startWepId);
-    if (idx >= 0) {
-      curWepIdx = idx;
-      applyWeaponVisual();
-    }
+    const idx = WEAPONS.findIndex(w => w.id === GUN_GAME_ORDER[0]);
+    if (idx >= 0) { curWepIdx = idx; applyWeaponVisual(); }
   }
-  updateModeStatusUI();
-  ui();
+  updateModeStatusUI(); ui();
 }
 
 let groundMesh = null, arenaFloorMesh = null;
 const obstacleMeshes = [];
+const slideSparks = [];
+
+function spawnSlideSpark(x, z, yawRad) {
+  if (!S || use2DFallback || typeof THREE === "undefined") return;
+  const spark = new THREE.Mesh(
+    new THREE.BoxGeometry(0.14, 0.06, 0.22),
+    new THREE.MeshBasicMaterial({ color: 0xffe08a, transparent: true, opacity: 0.85 })
+  );
+  const backX = Math.sin(yawRad) * 0.35 + (Math.random() - 0.5) * 0.45;
+  const backZ = Math.cos(yawRad) * 0.35 + (Math.random() - 0.5) * 0.45;
+  spark.position.set(x + backX, 0.08 + Math.random() * 0.08, z + backZ);
+  spark.rotation.y = yawRad;
+  S.add(spark);
+  slideSparks.push({ mesh: spark, life: 0.24, maxLife: 0.24 });
+}
+
+function updateSlideSparks(dt) {
+  for (let i = slideSparks.length - 1; i >= 0; i--) {
+    const sp = slideSparks[i];
+    sp.life -= dt;
+    if (sp.life <= 0) {
+      if (sp.mesh && sp.mesh.parent) sp.mesh.parent.remove(sp.mesh);
+      if (sp.mesh && sp.mesh.geometry) sp.mesh.geometry.dispose();
+      if (sp.mesh && sp.mesh.material) sp.mesh.material.dispose();
+      slideSparks.splice(i, 1);
+    } else if (sp.mesh && sp.mesh.material) {
+      sp.mesh.material.opacity = Math.max(0, (sp.life / sp.maxLife) * 0.85);
+      sp.mesh.scale.setScalar(0.6 + (1 - sp.life / sp.maxLife) * 0.8);
+    }
+  }
+}
 
 function applyMapTheme(mapId) {
   const mp = getMap(mapId);
@@ -585,71 +642,26 @@ function applyMapTheme(mapId) {
 function applySynchronizedNextMap(cycleIdx, forcedMapId = null, forcedModeId = null) {
   const nextMapId = forcedMapId || pickWinningMap(cycleIdx);
   const nextModeId = forcedModeId || pickWinningMode(cycleIdx);
-  voteOpen = false;
-  myMapVote = null;
-  myModeVote = null;
+  voteOpen = false; myMapVote = null; myModeVote = null;
   mapVotes = { desert: 0, industrial: 0, outpost: 0 };
   modeVotes = { ffa: 0, gungame: 0, koth: 0 };
   const vm = $("voteModal");
   if (vm) vm.classList.remove("open");
-  kills = 0;
-  deaths = 0;
-  dealt = 0;
-  odealt = 0;
-  matchTimeLeft = MATCH_DURATION_SEC;
-  applyMapTheme(nextMapId);
-  applyGameModeState(nextModeId, true);
-  respawn();
+  kills = 0; deaths = 0; dealt = 0; odealt = 0; matchTimeLeft = MATCH_DURATION_SEC;
+  applyMapTheme(nextMapId); applyGameModeState(nextModeId, true); respawn();
   pushKillFeed("Sincronizado", `${getMap(nextMapId).name} • ${getGameMode(nextModeId).short}`, false);
   if (alive && !isMobile) {
     const inputEl = getInputElement();
-    if (inputEl && inputEl.requestPointerLock) {
-      try { inputEl.requestPointerLock(); } catch (_) {}
-    }
+    if (inputEl && inputEl.requestPointerLock) { try { inputEl.requestPointerLock(); } catch (_) {} }
   }
 }
 
 const WEAPONS = [
-  {
-    id: "rifle", key: "1", name: "Rifle",
-    mag: 30, reserve: 90, fireRate: 0.11, reloadTime: 1.5, speedMult: 1.0,
-    kick: 0.022, recoilPitch: 0.024, spreadMove: 0.013, spreadStill: 0.0035,
-    pellets: 1, bodyDmg: 30, headDmg: 85,
-    minFalloffDist: 6, maxFalloffDist: 28, minDmgFactor: 0.25,
-    maxRange: 95, color: 0x2a2d30, len: 0.66, zooms: [75]
-  },
-  {
-    id: "shotgun", key: "2", name: "Escopeta",
-    mag: 8, reserve: 32, fireRate: 0.68, reloadTime: 2.0, speedMult: 0.96,
-    kick: 0.065, recoilPitch: 0.072, spreadMove: 0.085, spreadStill: 0.065,
-    pellets: 6, bodyDmg: 18, headDmg: 34,
-    minFalloffDist: 4, maxFalloffDist: 22, minDmgFactor: 0.15,
-    maxRange: 34, color: 0x4d331f, len: 0.72, zooms: [75]
-  },
-  {
-    id: "pistol", key: "3", name: "Pistola",
-    mag: 15, reserve: 60, fireRate: 0.19, reloadTime: 1.15, speedMult: 1.08,
-    kick: 0.018, recoilPitch: 0.021, spreadMove: 0.009, spreadStill: 0.0015,
-    pellets: 1, bodyDmg: 34, headDmg: 92,
-    minFalloffDist: 5, maxFalloffDist: 25, minDmgFactor: 0.22,
-    maxRange: 80, color: 0x4b5056, len: 0.36, zooms: [75]
-  },
-  {
-    id: "sniper", key: "4", name: "Sniper",
-    mag: 5, reserve: 25, fireRate: 1.05, reloadTime: 2.2, speedMult: 0.92,
-    kick: 0.085, recoilPitch: 0.095, spreadMove: 0.075, spreadStill: 0.0005,
-    pellets: 1, bodyDmg: 95, headDmg: 160,
-    minFalloffDist: 8, maxFalloffDist: 38, minDmgFactor: 0.38,
-    maxRange: 120, color: 0x232724, len: 0.98, zooms: [75, 34, 16]
-  },
-  {
-    id: "knife", key: "5", name: "Faca",
-    mag: 1, reserve: 999, fireRate: 0.38, reloadTime: 0.3, speedMult: 1.28,
-    kick: 0.025, recoilPitch: 0.012, spreadMove: 0.01, spreadStill: 0.005,
-    pellets: 1, bodyDmg: 100, headDmg: 150,
-    minFalloffDist: 2.5, maxFalloffDist: 3.4, minDmgFactor: 0.5,
-    maxRange: 3.4, color: 0xd0d6dc, len: 0.34, zooms: [75], isMelee: true
-  }
+  { id: "rifle", key: "1", name: "Rifle", mag: 30, reserve: 90, fireRate: 0.11, reloadTime: 1.5, speedMult: 1.0, kick: 0.022, recoilPitch: 0.024, spreadMove: 0.013, spreadStill: 0.0035, pellets: 1, bodyDmg: 30, headDmg: 85, minFalloffDist: 6, maxFalloffDist: 28, minDmgFactor: 0.25, maxRange: 95, color: 0x2a2d30, len: 0.66, zooms: [75] },
+  { id: "shotgun", key: "2", name: "Escopeta", mag: 8, reserve: 32, fireRate: 0.68, reloadTime: 2.0, speedMult: 0.96, kick: 0.065, recoilPitch: 0.072, spreadMove: 0.085, spreadStill: 0.065, pellets: 6, bodyDmg: 18, headDmg: 34, minFalloffDist: 4, maxFalloffDist: 22, minDmgFactor: 0.15, maxRange: 34, color: 0x4d331f, len: 0.72, zooms: [75] },
+  { id: "pistol", key: "3", name: "Pistola", mag: 15, reserve: 60, fireRate: 0.19, reloadTime: 1.15, speedMult: 1.08, kick: 0.018, recoilPitch: 0.021, spreadMove: 0.009, spreadStill: 0.0015, pellets: 1, bodyDmg: 34, headDmg: 92, minFalloffDist: 5, maxFalloffDist: 25, minDmgFactor: 0.22, maxRange: 80, color: 0x4b5056, len: 0.36, zooms: [75] },
+  { id: "sniper", key: "4", name: "Sniper", mag: 5, reserve: 25, fireRate: 1.05, reloadTime: 2.2, speedMult: 0.92, kick: 0.085, recoilPitch: 0.095, spreadMove: 0.075, spreadStill: 0.0005, pellets: 1, bodyDmg: 95, headDmg: 160, minFalloffDist: 8, maxFalloffDist: 38, minDmgFactor: 0.38, maxRange: 120, color: 0x232724, len: 0.98, zooms: [75, 34, 16] },
+  { id: "knife", key: "5", name: "Faca", mag: 1, reserve: 999, fireRate: 0.38, reloadTime: 0.3, speedMult: 1.28, kick: 0.025, recoilPitch: 0.012, spreadMove: 0.01, spreadStill: 0.005, pellets: 1, bodyDmg: 100, headDmg: 150, minFalloffDist: 2.5, maxFalloffDist: 3.4, minDmgFactor: 0.5, maxRange: 3.4, color: 0xd0d6dc, len: 0.34, zooms: [75], isMelee: true }
 ];
 
 const SIGHT_MODS = [
@@ -657,12 +669,10 @@ const SIGHT_MODS = [
   { id: "reddot", name: "Red Dot", fovAdd: -10, spreadMult: 0.78 },
   { id: "scope2x", name: "Mira 2x", fovAdd: -22, spreadMult: 0.62 }
 ];
-
 const SUPPRESSOR_MODS = [
   { id: "none", name: "Sem Silenciador", volMult: 1.0 },
   { id: "suppressed", name: "Silenciador", volMult: 0.22 }
 ];
-
 const MAG_MODS = [
   { id: "standard", name: "Pente Padrão", magMult: 1.0 },
   { id: "extended", name: "Pente Estendido (+35%)", magMult: 1.35 }
@@ -715,88 +725,58 @@ function getActiveFov() {
     return zooms[scopeLevel] || 75;
   }
   const att = attachmentsByWep[w.id] || { sight: "iron" };
-  const sight = getSightMod(att.sight);
-  return Math.max(25, 75 + sight.fovAdd);
+  return Math.max(25, 75 + getSightMod(att.sight).fovAdd);
 }
 
 function renderAttachModal() {
   const w = WEAPONS[attachMenuWepIdx] || WEAPONS[0];
   const curAtt = attachmentsByWep[w.id] || { sight: "iron", supp: "none", mag: "standard" };
-
   const wg = $("attWepGrid");
   if (wg) {
     wg.innerHTML = "";
     WEAPONS.forEach((wp, i) => {
-      const b = document.createElement("button");
-      b.type = "button";
+      const b = document.createElement("button"); b.type = "button";
       b.className = "optBtn" + (i === attachMenuWepIdx ? " sel" : "");
       b.textContent = `[${wp.key}] ${wp.name}`;
       b.onclick = () => { attachMenuWepIdx = i; renderAttachModal(); };
       wg.appendChild(b);
     });
   }
-
   const sg = $("attSightGrid");
   if (sg) {
     sg.innerHTML = "";
     SIGHT_MODS.forEach(s => {
-      const b = document.createElement("button");
-      b.type = "button";
+      const b = document.createElement("button"); b.type = "button";
       b.className = "optBtn" + (curAtt.sight === s.id ? " sel" : "");
       b.textContent = s.name;
-      b.onclick = () => {
-        curAtt.sight = s.id;
-        attachmentsByWep[w.id] = curAtt;
-        saveAttachments();
-        applyScopeUI();
-        renderAttachModal();
-      };
+      b.onclick = () => { curAtt.sight = s.id; attachmentsByWep[w.id] = curAtt; saveAttachments(); applyScopeUI(); renderAttachModal(); };
       sg.appendChild(b);
     });
   }
-
   const supG = $("attSuppGrid");
   if (supG) {
     supG.innerHTML = "";
     SUPPRESSOR_MODS.forEach(sp => {
-      const b = document.createElement("button");
-      b.type = "button";
+      const b = document.createElement("button"); b.type = "button";
       b.className = "optBtn" + (curAtt.supp === sp.id ? " sel" : "");
       b.textContent = sp.name;
-      b.onclick = () => {
-        curAtt.supp = sp.id;
-        attachmentsByWep[w.id] = curAtt;
-        saveAttachments();
-        renderAttachModal();
-      };
+      b.onclick = () => { curAtt.supp = sp.id; attachmentsByWep[w.id] = curAtt; saveAttachments(); renderAttachModal(); };
       supG.appendChild(b);
     });
   }
-
   const mg = $("attMagGrid");
   if (mg) {
     mg.innerHTML = "";
     MAG_MODS.forEach(m => {
-      const b = document.createElement("button");
-      b.type = "button";
+      const b = document.createElement("button"); b.type = "button";
       b.className = "optBtn" + (curAtt.mag === m.id ? " sel" : "");
       b.textContent = m.name;
-      b.onclick = () => {
-        curAtt.mag = m.id;
-        attachmentsByWep[w.id] = curAtt;
-        saveAttachments();
-        applyAttachmentCapacityForAllWeapons();
-        ui();
-        renderAttachModal();
-      };
+      b.onclick = () => { curAtt.mag = m.id; attachmentsByWep[w.id] = curAtt; saveAttachments(); applyAttachmentCapacityForAllWeapons(); ui(); renderAttachModal(); };
       mg.appendChild(b);
     });
   }
-
   const sum = $("attSummary");
-  if (sum) {
-    sum.textContent = `${w.name}: ${getSightMod(curAtt.sight).name} • ${getSuppMod(curAtt.supp).name} • Pente ${getEffectiveMag(w)} tiros`;
-  }
+  if (sum) sum.textContent = `${w.name}: ${getSightMod(curAtt.sight).name} • ${getSuppMod(curAtt.supp).name} • Pente ${getEffectiveMag(w)} tiros`;
 }
 
 function saveAttachments() {
@@ -807,9 +787,7 @@ function closeAttachAndResume() {
   closeSubModal("attachModal");
   if (alive && !isMobile && !voteOpen) {
     const inputEl = getInputElement();
-    if (inputEl && inputEl.requestPointerLock) {
-      try { inputEl.requestPointerLock(); } catch (_) {}
-    }
+    if (inputEl && inputEl.requestPointerLock) { try { inputEl.requestPointerLock(); } catch (_) {} }
   }
 }
 
@@ -821,7 +799,6 @@ const HATS = [
   { id: "helmet_tactical", name: "Capacete Ops", color: 0x374334, kind: "helmet", female: false },
   { id: "none", name: "Sem Gorro", color: null, kind: "none", female: false }
 ];
-
 const SHIRTS = [
   { id: "hunter_suit", name: "Traje Caçadora", color: 0x232528, trim: 0xd6dae0 },
   { id: "street_black", name: "Camiseta Preta", color: 0x1f2024 },
@@ -831,7 +808,6 @@ const SHIRTS = [
   { id: "crimson", name: "Camisa Vermelha", color: 0x8f2727 },
   { id: "white", name: "Camiseta Branca", color: 0xd6d6d6 }
 ];
-
 const PANTS = [
   { id: "hunter_tights", name: "Calça Tática Preta", color: 0x18191c, isShort: false, kneePad: true },
   { id: "short_green", name: "Bermuda Verde", color: 0x12542e, isShort: true },
@@ -840,7 +816,6 @@ const PANTS = [
   { id: "forest", name: "Calça Militar", color: 0x2a3525, isShort: false },
   { id: "dark", name: "Calça Preta", color: 0x151618, isShort: false }
 ];
-
 const GUN_SKINS = [
   { id: "default", name: "Aço Fosco", base: "#2e3236", accent: "#181a1c", pattern: "steel" },
   { id: "carbon", name: "Fibra Carbono", base: "#222427", accent: "#393d42", pattern: "carbon" },
@@ -863,13 +838,10 @@ function computeDistanceDamage(baseDmg, dist, wep) {
   if (dist <= minD) return Math.max(1, Math.round(baseDmg));
   if (dist >= maxD) return Math.max(1, Math.round(baseDmg * minF));
   const t = (dist - minD) / Math.max(0.001, maxD - minD);
-  const factor = 1 - t * (1 - minF);
-  return Math.max(1, Math.round(baseDmg * factor));
+  return Math.max(1, Math.round(baseDmg * (1 - t * (1 - minF))));
 }
 
-let myHat = "katniss_braid";
-let myShirt = "hunter_suit";
-let myPants = "hunter_tights";
+let myHat = "katniss_braid", myShirt = "hunter_suit", myPants = "hunter_tights";
 let skinMenuWepIdx = 0;
 let gunSkinsByWep = { rifle: "default", shotgun: "default", pistol: "default", sniper: "carbon", knife: "chrome" };
 let scopeLevel = 0;
@@ -880,11 +852,8 @@ try {
   myPants = localStorage.getItem("myPants") || "hunter_tights";
   const savedSkins = JSON.parse(localStorage.getItem("gunSkinsByWep") || "{}") || {};
   gunSkinsByWep = {
-    rifle: savedSkins.rifle || "default",
-    shotgun: savedSkins.shotgun || "default",
-    pistol: savedSkins.pistol || "default",
-    sniper: savedSkins.sniper || "carbon",
-    knife: savedSkins.knife || "chrome"
+    rifle: savedSkins.rifle || "default", shotgun: savedSkins.shotgun || "default",
+    pistol: savedSkins.pistol || "default", sniper: savedSkins.sniper || "carbon", knife: savedSkins.knife || "chrome"
   };
 } catch (_) {}
 
@@ -898,11 +867,8 @@ function syncScopeButtonVisibility() {
   const bScope = $("bScope");
   if (!bScope) return;
   const isSniper = curWep().id === "sniper";
-  if (document.body.classList.contains("hud-edit")) {
-    bScope.style.display = "flex";
-  } else {
-    bScope.style.display = (isSniper && alive) ? "flex" : "none";
-  }
+  if (document.body.classList.contains("hud-edit")) bScope.style.display = "flex";
+  else bScope.style.display = (isSniper && alive) ? "flex" : "none";
 }
 
 function applyScopeUI() {
@@ -910,23 +876,16 @@ function applyScopeUI() {
   if (w.id !== "sniper") scopeLevel = 0;
   const zooms = w.zooms || [75];
   if (scopeLevel >= zooms.length) scopeLevel = 0;
-  const ov = $("scopeOverlay");
-  const ln = $("scopeLines");
-  const zb = $("zoomBadge");
+  const ov = $("scopeOverlay"), ln = $("scopeLines"), zb = $("zoomBadge");
   if (ov) ov.className = (w.id === "sniper" && scopeLevel === 1) ? "z1" : (w.id === "sniper" && scopeLevel === 2) ? "z2" : "";
   if (ln) ln.classList.toggle("active", scopeLevel > 0 && w.id === "sniper");
   if (zb) {
-    if (w.id === "sniper") {
-      zb.textContent = scopeLevel === 0 ? "Mira Sniper: 1x (Botão Direito / ZOOM)" : scopeLevel === 1 ? "Mira Sniper: 2.2x (Volume 1)" : "Mira Sniper: 4.7x (Volume 2)";
-    } else {
-      zb.textContent = "";
-    }
+    zb.textContent = w.id === "sniper"
+      ? (scopeLevel === 0 ? `Mira Sniper: 1x (Dir. / [${formatKeyCode(keybinds.zoom)}])` : scopeLevel === 1 ? "Mira Sniper: 2.2x" : "Mira Sniper: 4.7x")
+      : "";
   }
   syncScopeButtonVisibility();
-  if (C && !use2DFallback) {
-    C.fov = getActiveFov();
-    C.updateProjectionMatrix();
-  }
+  if (C && !use2DFallback) { C.fov = getActiveFov(); C.updateProjectionMatrix(); }
   if (gun) gun.visible = !(w.id === "sniper" && scopeLevel > 0);
 }
 
@@ -934,8 +893,7 @@ function cycleScope() {
   const w = curWep();
   if (w.id !== "sniper") { scopeLevel = 0; applyScopeUI(); return; }
   scopeLevel = (scopeLevel + 1) % (w.zooms ? w.zooms.length : 3);
-  playSwitchSound();
-  applyScopeUI();
+  playSwitchSound(); applyScopeUI();
 }
 
 function hexCss(c) { return "#" + c.toString(16).padStart(6, "0"); }
@@ -946,50 +904,34 @@ function showDamageCounter(amount, isHead = false, distMeters = null) {
   const sz = getSize();
   const el = document.createElement("div");
   el.className = "dmgNum" + (isHead ? " crit" : "");
-  const ox = (Math.random() - 0.5) * 90;
-  const oy = (Math.random() - 0.5) * 40 - 24;
-  el.style.left = (sz.w * 0.5 + ox) + "px";
-  el.style.top = (sz.h * 0.5 + oy) + "px";
-  el.style.opacity = "1";
+  const ox = (Math.random() - 0.5) * 90, oy = (Math.random() - 0.5) * 40 - 24;
+  el.style.left = (sz.w * 0.5 + ox) + "px"; el.style.top = (sz.h * 0.5 + oy) + "px"; el.style.opacity = "1";
   const dTxt = typeof distMeters === "number" ? `<span>${Math.max(1, Math.round(distMeters))}m</span>` : "";
   el.innerHTML = `${isHead ? amount + "!" : amount}${dTxt}`;
   host.appendChild(el);
-  requestAnimationFrame(() => {
-    el.style.transform = "translate(-50%, -95%)";
-    el.style.opacity = "0";
-  });
+  requestAnimationFrame(() => { el.style.transform = "translate(-50%, -95%)"; el.style.opacity = "0"; });
   setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 520);
 }
 
-const skinTexCache = {};
-const skinCanvasCache = {};
+const skinTexCache = {}, skinCanvasCache = {};
 function buildSkinCanvas(skinId) {
   if (skinCanvasCache[skinId]) return skinCanvasCache[skinId];
   const sk = getGunSkin(skinId);
-  const c = document.createElement("canvas");
-  c.width = 128; c.height = 128;
-  const ctx = c.getContext("2d");
-  ctx.fillStyle = sk.base;
-  ctx.fillRect(0, 0, 128, 128);
-
+  const c = document.createElement("canvas"); c.width = 128; c.height = 128;
+  const ctx = c.getContext("2d"); ctx.fillStyle = sk.base; ctx.fillRect(0, 0, 128, 128);
   if (sk.pattern === "carbon") {
-    for (let y = 0; y < 128; y += 8)
-      for (let x = 0; x < 128; x += 8) {
-        ctx.fillStyle = ((x + y) / 8) % 2 === 0 ? sk.base : sk.accent;
-        ctx.fillRect(x, y, 8, 8);
-      }
+    for (let y = 0; y < 128; y += 8) for (let x = 0; x < 128; x += 8) {
+      ctx.fillStyle = ((x + y) / 8) % 2 === 0 ? sk.base : sk.accent; ctx.fillRect(x, y, 8, 8);
+    }
   } else if (sk.pattern === "camo") {
     ctx.fillStyle = sk.accent;
     for (let i = 0; i < 14; i++) ctx.fillRect((i * 37) % 112, (i * 53) % 112, 24, 14);
     ctx.fillStyle = "#8a7f5e";
     for (let i = 0; i < 8; i++) ctx.fillRect((i * 47 + 12) % 116, (i * 29 + 18) % 116, 16, 10);
   } else if (sk.pattern === "stripe") {
-    ctx.fillStyle = sk.accent;
-    ctx.fillRect(0, 44, 128, 18);
-    ctx.fillRect(0, 82, 128, 8);
+    ctx.fillStyle = sk.accent; ctx.fillRect(0, 44, 128, 18); ctx.fillRect(0, 82, 128, 8);
   } else {
-    ctx.fillStyle = sk.accent;
-    for (let y = 0; y < 128; y += 6) ctx.fillRect(0, y, 128, 2);
+    ctx.fillStyle = sk.accent; for (let y = 0; y < 128; y += 6) ctx.fillRect(0, y, 128, 2);
   }
   skinCanvasCache[skinId] = c;
   return c;
@@ -998,10 +940,8 @@ function buildSkinCanvas(skinId) {
 function getGunSkinTexture(skinId) {
   if (typeof THREE === "undefined") return null;
   if (skinTexCache[skinId]) return skinTexCache[skinId];
-  const c = buildSkinCanvas(skinId);
-  const tex = new THREE.CanvasTexture(c);
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.RepeatWrapping;
+  const tex = new THREE.CanvasTexture(buildSkinCanvas(skinId));
+  tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.RepeatWrapping;
   skinTexCache[skinId] = tex;
   return tex;
 }
@@ -1009,92 +949,45 @@ function getGunSkinTexture(skinId) {
 function drawCharPreview() {
   const cv = $("charPreviewCanvas");
   if (!cv) return;
-  const ctx = cv.getContext("2d");
-  const w = cv.width, h = cv.height;
+  const ctx = cv.getContext("2d"), w = cv.width, h = cv.height;
   ctx.clearRect(0, 0, w, h);
-
-  const hat = getHat(myHat);
-  const shirt = getShirt(myShirt);
-  const pants = getPants(myPants);
-  const cx = w * 0.5;
-  const skin = hat.female ? "#c99679" : "#7d5338";
-  const isFem = !!hat.female || shirt.id === "hunter_suit";
-
-  ctx.fillStyle = "rgba(0,0,0,0.35)";
-  ctx.beginPath(); ctx.ellipse(cx, 188, 34, 7, 0, 0, Math.PI * 2); ctx.fill();
-
+  const hat = getHat(myHat), shirt = getShirt(myShirt), pants = getPants(myPants);
+  const cx = w * 0.5, skin = hat.female ? "#c99679" : "#7d5338", isFem = !!hat.female || shirt.id === "hunter_suit";
+  ctx.fillStyle = "rgba(0,0,0,0.35)"; ctx.beginPath(); ctx.ellipse(cx, 188, 34, 7, 0, 0, Math.PI * 2); ctx.fill();
   if (hat.kind === "braid") {
-    ctx.fillStyle = hexCss(hat.color);
-    ctx.beginPath(); ctx.arc(cx, 40, 16, Math.PI, 0); ctx.fill();
-    for (let i = 0; i < 6; i++) {
-      ctx.beginPath();
-      ctx.arc(cx - 16 - i * 1.2, 54 + i * 13, 7.5 - i * 0.5, 0, Math.PI * 2);
-      ctx.fill();
-    }
+    ctx.fillStyle = hexCss(hat.color); ctx.beginPath(); ctx.arc(cx, 40, 16, Math.PI, 0); ctx.fill();
+    for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.arc(cx - 16 - i * 1.2, 54 + i * 13, 7.5 - i * 0.5, 0, Math.PI * 2); ctx.fill(); }
   }
-
   const legW = isFem ? 9.5 : 12;
   ctx.fillStyle = pants.isShort ? skin : hexCss(pants.color);
-  ctx.fillRect(cx - 14, 134, legW, 46);
-  ctx.fillRect(cx + 4.5, 134, legW, 46);
-
+  ctx.fillRect(cx - 14, 134, legW, 46); ctx.fillRect(cx + 4.5, 134, legW, 46);
   ctx.fillStyle = hexCss(pants.color);
   const legLen = pants.isShort ? 26 : 46;
-  ctx.fillRect(cx - 15, 114, legW + 2, legLen);
-  ctx.fillRect(cx + 3.5, 114, legW + 2, legLen);
-
-  if (pants.kneePad) {
-    ctx.fillStyle = "#111214";
-    ctx.fillRect(cx - 15, 150, legW + 2, 7);
-    ctx.fillRect(cx + 3.5, 150, legW + 2, 7);
-  }
-
+  ctx.fillRect(cx - 15, 114, legW + 2, legLen); ctx.fillRect(cx + 3.5, 114, legW + 2, legLen);
+  if (pants.kneePad) { ctx.fillStyle = "#111214"; ctx.fillRect(cx - 15, 150, legW + 2, 7); ctx.fillRect(cx + 3.5, 150, legW + 2, 7); }
   ctx.fillStyle = pants.kneePad ? "#242629" : "#d9e048";
-  ctx.fillRect(cx - 18, 178, 15, 8);
-  ctx.fillRect(cx + 3.5, 178, 15, 8);
-
-  ctx.fillStyle = "#1b1c1e";
-  ctx.fillRect(cx - 18, 108, 36, 7);
-
+  ctx.fillRect(cx - 18, 178, 15, 8); ctx.fillRect(cx + 3.5, 178, 15, 8);
+  ctx.fillStyle = "#1b1c1e"; ctx.fillRect(cx - 18, 108, 36, 7);
   ctx.fillStyle = hexCss(shirt.color);
   const torsoW = isFem ? 36 : 46;
-  ctx.beginPath();
-  ctx.roundRect(cx - torsoW / 2, 68, torsoW, 42, 7);
-  ctx.fill();
-
+  ctx.beginPath(); ctx.roundRect(cx - torsoW / 2, 68, torsoW, 42, 7); ctx.fill();
   if (shirt.trim) {
     ctx.fillStyle = hexCss(shirt.trim);
-    ctx.fillRect(cx - torsoW / 2 - 1, 70, 5, 22);
-    ctx.fillRect(cx + torsoW / 2 - 4, 70, 5, 22);
+    ctx.fillRect(cx - torsoW / 2 - 1, 70, 5, 22); ctx.fillRect(cx + torsoW / 2 - 4, 70, 5, 22);
   }
-
   const armX = isFem ? 18 : 23;
-  ctx.fillStyle = hexCss(shirt.color);
-  ctx.fillRect(cx - armX - 8, 72, 8, 22);
-  ctx.fillRect(cx + armX, 72, 8, 22);
-  ctx.fillStyle = skin;
-  ctx.fillRect(cx - armX - 8, 94, 8, 20);
-  ctx.fillRect(cx + armX, 94, 8, 20);
-
-  ctx.fillStyle = skin;
-  ctx.fillRect(cx - 5, 58, 10, 12);
-  ctx.beginPath(); ctx.arc(cx, 44, 15, 0, Math.PI * 2); ctx.fill();
-
-  ctx.fillStyle = "#141414";
-  ctx.fillRect(cx - 6, 42, 3.5, 3);
-  ctx.fillRect(cx + 2.5, 42, 3.5, 3);
-
+  ctx.fillStyle = hexCss(shirt.color); ctx.fillRect(cx - armX - 8, 72, 8, 22); ctx.fillRect(cx + armX, 72, 8, 22);
+  ctx.fillStyle = skin; ctx.fillRect(cx - armX - 8, 94, 8, 20); ctx.fillRect(cx + armX, 94, 8, 20);
+  ctx.fillStyle = skin; ctx.fillRect(cx - 5, 58, 10, 12); ctx.beginPath(); ctx.arc(cx, 44, 15, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#141414"; ctx.fillRect(cx - 6, 42, 3.5, 3); ctx.fillRect(cx + 2.5, 42, 3.5, 3);
   if (hat.kind !== "none" && hat.kind !== "braid" && hat.color !== null) {
-    ctx.fillStyle = hexCss(hat.color);
-    ctx.beginPath(); ctx.arc(cx, 39, 16, Math.PI, 0); ctx.fill();
-    if (hat.kind === "beanie") {
-      ctx.fillRect(cx - 16, 32, 32, 7);
-    } else if (hat.kind === "cap" || hat.kind === "helmet") {
+    ctx.fillStyle = hexCss(hat.color); ctx.beginPath(); ctx.arc(cx, 39, 16, Math.PI, 0); ctx.fill();
+    if (hat.kind === "beanie") ctx.fillRect(cx - 16, 32, 32, 7);
+    else if (hat.kind === "cap" || hat.kind === "helmet") {
       ctx.fillRect(cx - 16, 34, 32, 5);
       if (hat.kind === "cap") ctx.fillRect(cx - 2, 35, 21, 4);
     }
   }
-
   const cap = $("charPreviewCaption");
   if (cap) cap.textContent = `${hat.name} • ${shirt.name} • ${pants.name}`;
 }
@@ -1102,66 +995,37 @@ function drawCharPreview() {
 function drawSkinPreview() {
   const cv = $("skinPreviewCanvas");
   if (!cv) return;
-  const ctx = cv.getContext("2d");
-  const w = cv.width, h = cv.height;
+  const ctx = cv.getContext("2d"), w = cv.width, h = cv.height;
   ctx.clearRect(0, 0, w, h);
-
-  const wep = WEAPONS[skinMenuWepIdx] || WEAPONS[0];
-  const sk = getGunSkin(getSkinIdForWep(wep.id));
-  const patCanvas = buildSkinCanvas(sk.id);
-  const pat = ctx.createPattern(patCanvas, "repeat");
-
-  ctx.save();
-  ctx.translate(w * 0.5, h * 0.48);
-  ctx.rotate(-0.18);
-
+  const wep = WEAPONS[skinMenuWepIdx] || WEAPONS[0], sk = getGunSkin(getSkinIdForWep(wep.id));
+  const pat = ctx.createPattern(buildSkinCanvas(sk.id), "repeat");
+  ctx.save(); ctx.translate(w * 0.5, h * 0.48); ctx.rotate(-0.18);
   const scale = wep.id === "pistol" ? 0.72 : wep.id === "sniper" ? 1.05 : 1;
   ctx.scale(scale, scale);
-
   ctx.fillStyle = wep.id === "shotgun" ? "#5c3b22" : "#1d1f22";
-  if (wep.id === "pistol") {
-    ctx.fillRect(-10, 6, 22, 38);
-  } else {
-    ctx.fillRect(-78, -6, 36, 22);
-    ctx.fillRect(-16, 10, 18, 30);
-  }
-
-  ctx.fillStyle = pat || sk.base;
-  ctx.strokeStyle = "#ffb62e";
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  ctx.roundRect(-46, -12, wep.id === "pistol" ? 64 : wep.id === "sniper" ? 118 : 104, 24, 4);
-  ctx.fill();
-  ctx.stroke();
-
-  if (wep.id === "sniper") {
-    ctx.fillStyle = "#121416";
-    ctx.fillRect(-20, -22, 46, 10);
-  }
-
+  if (wep.id === "pistol") ctx.fillRect(-10, 6, 22, 38);
+  else { ctx.fillRect(-78, -6, 36, 22); ctx.fillRect(-16, 10, 18, 30); }
+  ctx.fillStyle = pat || sk.base; ctx.strokeStyle = "#ffb62e"; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.roundRect(-46, -12, wep.id === "pistol" ? 64 : wep.id === "sniper" ? 118 : 104, 24, 4); ctx.fill(); ctx.stroke();
+  if (wep.id === "sniper") { ctx.fillStyle = "#121416"; ctx.fillRect(-20, -22, 46, 10); }
   ctx.fillStyle = "#181a1d";
   const barrelX = wep.id === "pistol" ? 18 : wep.id === "sniper" ? 72 : 58;
   const barrelW = wep.id === "pistol" ? 16 : wep.id === "sniper" ? 38 : 30;
   ctx.fillRect(barrelX, -7, barrelW, 9);
-
-  if (wep.id !== "pistol") {
-    ctx.fillStyle = "#18191b";
-    ctx.fillRect(8, 12, 16, wep.id === "rifle" ? 26 : 12);
-  }
-
+  if (wep.id !== "pistol") { ctx.fillStyle = "#18191b"; ctx.fillRect(8, 12, 16, wep.id === "rifle" ? 26 : 12); }
   ctx.restore();
-
   const cap = $("skinPreviewCaption");
   if (cap) cap.textContent = `${wep.name} — ${sk.name} (Perto: ${wep.bodyDmg} / Longe: ${Math.round(wep.bodyDmg * wep.minDmgFactor)})`;
 }
 
 function openSubModal(id) {
-  renderCharModal(); renderSkinModal(); renderAttachModal();
+  renderCharModal(); renderSkinModal(); renderAttachModal(); renderKeybindModal();
   const el = $(id);
   if (el) el.classList.add("open");
   drawCharPreview(); drawSkinPreview();
 }
 function closeSubModal(id) {
+  if (id === "keybindModal") listeningAction = null;
   const el = $(id);
   if (el) el.classList.remove("open");
 }
@@ -1171,8 +1035,7 @@ function renderCharModal() {
   if (hg) {
     hg.innerHTML = "";
     HATS.forEach(h => {
-      const b = document.createElement("button");
-      b.type = "button";
+      const b = document.createElement("button"); b.type = "button";
       b.className = "optBtn" + (h.id === myHat ? " sel" : "");
       const sw = h.color !== null ? `<span class="swatch" style="background:${hexCss(h.color)}"></span>` : "";
       b.innerHTML = `${sw}${h.name}`;
@@ -1180,11 +1043,7 @@ function renderCharModal() {
         myHat = h.id;
         if (h.female && myShirt === "street_black") myShirt = "hunter_suit";
         if (h.female && myPants === "short_green") myPants = "hunter_tights";
-        try {
-          localStorage.setItem("myHat", myHat);
-          localStorage.setItem("myShirt", myShirt);
-          localStorage.setItem("myPants", myPants);
-        } catch (_) {}
+        try { localStorage.setItem("myHat", myHat); localStorage.setItem("myShirt", myShirt); localStorage.setItem("myPants", myPants); } catch (_) {}
         renderCharModal(); drawCharPreview();
         if (alive) send({ t: "outfit", hat: myHat, shirt: myShirt, pants: myPants });
       };
@@ -1194,13 +1053,11 @@ function renderCharModal() {
   if (sg) {
     sg.innerHTML = "";
     SHIRTS.forEach(s => {
-      const b = document.createElement("button");
-      b.type = "button";
+      const b = document.createElement("button"); b.type = "button";
       b.className = "optBtn" + (s.id === myShirt ? " sel" : "");
       b.innerHTML = `<span class="swatch" style="background:${hexCss(s.color)}"></span>${s.name}`;
       b.onclick = () => {
-        myShirt = s.id;
-        try { localStorage.setItem("myShirt", myShirt); } catch (_) {}
+        myShirt = s.id; try { localStorage.setItem("myShirt", myShirt); } catch (_) {}
         renderCharModal(); drawCharPreview();
         if (alive) send({ t: "outfit", hat: myHat, shirt: myShirt, pants: myPants });
       };
@@ -1210,13 +1067,11 @@ function renderCharModal() {
   if (pg) {
     pg.innerHTML = "";
     PANTS.forEach(p => {
-      const b = document.createElement("button");
-      b.type = "button";
+      const b = document.createElement("button"); b.type = "button";
       b.className = "optBtn" + (p.id === myPants ? " sel" : "");
       b.innerHTML = `<span class="swatch" style="background:${hexCss(p.color)}"></span>${p.name}`;
       b.onclick = () => {
-        myPants = p.id;
-        try { localStorage.setItem("myPants", myPants); } catch (_) {}
+        myPants = p.id; try { localStorage.setItem("myPants", myPants); } catch (_) {}
         renderCharModal(); drawCharPreview();
         if (alive) send({ t: "outfit", hat: myHat, shirt: myShirt, pants: myPants });
       };
@@ -1227,14 +1082,11 @@ function renderCharModal() {
 
 function renderSkinModal() {
   const wg = $("wepSelectGrid"), gg = $("gunSkinGrid");
-  const targetWep = WEAPONS[skinMenuWepIdx] || WEAPONS[0];
-  const curSkinId = getSkinIdForWep(targetWep.id);
-
+  const targetWep = WEAPONS[skinMenuWepIdx] || WEAPONS[0], curSkinId = getSkinIdForWep(targetWep.id);
   if (wg) {
     wg.innerHTML = "";
     WEAPONS.forEach((w, idx) => {
-      const b = document.createElement("button");
-      b.type = "button";
+      const b = document.createElement("button"); b.type = "button";
       b.className = "optBtn" + (idx === skinMenuWepIdx ? " sel" : "");
       b.textContent = `[${w.key}] ${w.name}`;
       b.onclick = () => { skinMenuWepIdx = idx; renderSkinModal(); drawSkinPreview(); };
@@ -1244,8 +1096,7 @@ function renderSkinModal() {
   if (gg) {
     gg.innerHTML = "";
     GUN_SKINS.forEach(sk => {
-      const b = document.createElement("button");
-      b.type = "button";
+      const b = document.createElement("button"); b.type = "button";
       b.className = "optBtn" + (sk.id === curSkinId ? " sel" : "");
       b.innerHTML = `<span class="swatch" style="background:${sk.base}"></span>${sk.name}`;
       b.onclick = () => {
@@ -1260,7 +1111,7 @@ function renderSkinModal() {
   }
 }
 
-renderCharModal(); renderSkinModal(); renderAttachModal(); drawCharPreview(); drawSkinPreview();
+renderCharModal(); renderSkinModal(); renderAttachModal(); renderKeybindModal(); drawCharPreview(); drawSkinPreview();
 
 function getSize() {
   return {
@@ -1274,16 +1125,11 @@ let S = null, C = null, R = null, gun = null, flash = null;
 const boxes = [];
 
 function applyWeaponVisual() {
-  const w = curWep();
-  const tex = getGunSkinTexture(getSkinIdForWep(w.id));
+  const w = curWep(), tex = getGunSkinTexture(getSkinIdForWep(w.id));
   if (gun && typeof THREE !== "undefined") {
     gun.geometry.dispose();
     gun.geometry = new THREE.BoxGeometry(w.id === "shotgun" ? 0.14 : 0.11, w.id === "pistol" ? 0.12 : 0.14, w.len);
-    if (tex) {
-      gun.material.map = tex;
-      gun.material.color.setHex(0xffffff);
-      gun.material.needsUpdate = true;
-    }
+    if (tex) { gun.material.map = tex; gun.material.color.setHex(0xffffff); gun.material.needsUpdate = true; }
     gun.position.set(0.28, -0.25, -0.45 - w.len * 0.2);
   }
   if (flash && typeof THREE !== "undefined") flash.position.set(0.28, -0.24, -0.45 - w.len * 0.75);
@@ -1292,32 +1138,14 @@ function applyWeaponVisual() {
 
 function createHeldGunMesh(wepId, gunSkinId = "default") {
   if (!THREE || use2DFallback) return null;
-  const w = getWeaponById(wepId);
-  const tex = getGunSkinTexture(gunSkinId);
-  const g = new THREE.Group();
-  const bodyMat = tex
-    ? new THREE.MeshLambertMaterial({ map: tex, color: 0xffffff })
-    : new THREE.MeshLambertMaterial({ color: w.color });
-  const body = new THREE.Mesh(
-    new THREE.BoxGeometry(w.id === "shotgun" ? 0.14 : 0.11, w.id === "pistol" ? 0.12 : 0.13, w.len),
-    bodyMat
-  );
-  body.position.set(0, 0, w.len * 0.35);
-  g.add(body);
-  const barrel = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.024, 0.024, w.len * 0.48, 8),
-    new THREE.MeshLambertMaterial({ color: 0x18191b })
-  );
-  barrel.rotation.x = Math.PI / 2;
-  barrel.position.set(0, 0.02, w.len * 0.78);
-  g.add(barrel);
-  const mag = new THREE.Mesh(
-    new THREE.BoxGeometry(0.06, 0.14, 0.09),
-    new THREE.MeshLambertMaterial({ color: 0x1f2124 })
-  );
-  mag.position.set(0, -0.09, w.len * 0.42);
-  mag.rotation.x = 0.18;
-  g.add(mag);
+  const w = getWeaponById(wepId), tex = getGunSkinTexture(gunSkinId), g = new THREE.Group();
+  const bodyMat = tex ? new THREE.MeshLambertMaterial({ map: tex, color: 0xffffff }) : new THREE.MeshLambertMaterial({ color: w.color });
+  const body = new THREE.Mesh(new THREE.BoxGeometry(w.id === "shotgun" ? 0.14 : 0.11, w.id === "pistol" ? 0.12 : 0.13, w.len), bodyMat);
+  body.position.set(0, 0, w.len * 0.35); g.add(body);
+  const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, w.len * 0.48, 8), new THREE.MeshLambertMaterial({ color: 0x18191b }));
+  barrel.rotation.x = Math.PI / 2; barrel.position.set(0, 0.02, w.len * 0.78); g.add(barrel);
+  const mag = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.14, 0.09), new THREE.MeshLambertMaterial({ color: 0x1f2124 }));
+  mag.position.set(0, -0.09, w.len * 0.42); mag.rotation.x = 0.18; g.add(mag);
   g.position.set(0.34, 1.12, 0.14);
   return g;
 }
@@ -1326,8 +1154,7 @@ function setCharacterWeapon(charObj, wepId, gunSkinId) {
   const validId = getWeaponById(wepId).id;
   const validSkin = getGunSkin(gunSkinId || (charObj.skins && charObj.skins[validId]) || charObj.gunSkin || "default").id;
   if (charObj.wepId === validId && charObj.gunSkin === validSkin && charObj.gunMesh) return;
-  charObj.wepId = validId;
-  charObj.gunSkin = validSkin;
+  charObj.wepId = validId; charObj.gunSkin = validSkin;
   if (charObj.gunMesh && charObj.g && charObj.g.remove) charObj.g.remove(charObj.gunMesh);
   if (charObj.g && charObj.g.add && THREE && !use2DFallback) {
     charObj.gunMesh = createHeldGunMesh(validId, validSkin);
@@ -1349,14 +1176,11 @@ function buildRealisticCharacterGroup(attachTarget, shirtHex, pantsHex, skinTone
     const m = new THREE.Mesh(geo, mat);
     m.position.set(x, y, z);
     if (tagHead) m.userData.head = true;
-    attachTarget(m);
-    g.add(m);
-    return m;
+    attachTarget(m); g.add(m); return m;
   }
 
   const pObj = getPants(Object.values(PANTS).find(p => p.color === pantsHex)?.id || "charcoal");
-  const legMat = pObj.isShort ? skinMat : pantsMat;
-  const legSpread = isFem ? 0.12 : 0.15;
+  const legMat = pObj.isShort ? skinMat : pantsMat, legSpread = isFem ? 0.12 : 0.15;
 
   part(new THREE.CylinderGeometry(isFem ? 0.095 : 0.115, isFem ? 0.085 : 0.10, 0.34, 10), pantsMat, -legSpread, 0.72, 0);
   part(new THREE.CylinderGeometry(isFem ? 0.095 : 0.115, isFem ? 0.085 : 0.10, 0.34, 10), pantsMat, legSpread, 0.72, 0);
@@ -1380,46 +1204,33 @@ function buildRealisticCharacterGroup(attachTarget, shirtHex, pantsHex, skinTone
   part(new THREE.BoxGeometry(0.03, 0.02, 0.02), eyeMat, -0.06, 1.73, 0.17, true);
   part(new THREE.BoxGeometry(0.03, 0.02, 0.02), eyeMat, 0.06, 1.73, 0.17, true);
 
-  const hatGroup = new THREE.Group();
-  hatGroup.position.set(0, 1.81, 0.01);
-  g.add(hatGroup);
+  const hatGroup = new THREE.Group(); hatGroup.position.set(0, 1.81, 0.01); g.add(hatGroup);
 
   function setHatStyle(hCfg) {
     while (hatGroup.children.length) hatGroup.remove(hatGroup.children[0]);
     if (!hCfg || hCfg.kind === "none" || !hCfg.color) return;
     const hMat = new THREE.MeshLambertMaterial({ color: hCfg.color });
     if (hCfg.kind === "braid") {
-      const hairCap = new THREE.Mesh(
-        new THREE.SphereGeometry(0.19, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.72),
-        hMat
-      );
-      hairCap.position.set(0, -0.08, -0.02);
-      hatGroup.add(hairCap);
+      const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.19, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.72), hMat);
+      hairCap.position.set(0, -0.08, -0.02); hatGroup.add(hairCap);
       for (let i = 0; i < 6; i++) {
         const seg = new THREE.Mesh(new THREE.SphereGeometry(0.062 - i * 0.005, 8, 8), hMat);
-        seg.position.set(-0.17 - i * 0.012, -0.22 - i * 0.11, -0.04);
-        hatGroup.add(seg);
+        seg.position.set(-0.17 - i * 0.012, -0.22 - i * 0.11, -0.04); hatGroup.add(seg);
       }
       return;
     }
-    const dome = new THREE.Mesh(
-      new THREE.SphereGeometry(0.20, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.62),
-      hMat
-    );
-    dome.position.y = -0.02;
-    hatGroup.add(dome);
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(0.20, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.62), hMat);
+    dome.position.y = -0.02; hatGroup.add(dome);
     if (hCfg.kind === "beanie") {
       const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.202, 0.205, 0.075, 14), hMat);
-      cuff.position.y = -0.03;
-      hatGroup.add(cuff);
-    } else if (hCfg.kind === "cap") {
-      const brim = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.022, 0.14), hMat);
-      brim.position.set(0, -0.04, 0.21);
-      hatGroup.add(brim);
-    } else if (hCfg.kind === "helmet") {
+      cuff.position.y = -0.03; hatGroup.add(cuff);
+    } else if (hCfg.kind === "cap" || hCfg.kind === "helmet") {
       const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.215, 0.215, 0.06, 14), hMat);
-      rim.position.y = -0.03;
-      hatGroup.add(rim);
+      rim.position.y = -0.03; hatGroup.add(rim);
+      if (hCfg.kind === "cap") {
+        const brim = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.022, 0.14), hMat);
+        brim.position.set(0, -0.04, 0.21); hatGroup.add(brim);
+      }
     }
   }
 
@@ -1428,9 +1239,7 @@ function buildRealisticCharacterGroup(attachTarget, shirtHex, pantsHex, skinTone
 }
 
 function setOpponentOutfit(op, hatId, shirtId, pantsId) {
-  const ha = getHat(hatId || op.hat || "katniss_braid");
-  const sh = getShirt(shirtId || op.shirt || "hunter_suit");
-  const pa = getPants(pantsId || op.pants || "hunter_tights");
+  const ha = getHat(hatId || op.hat || "katniss_braid"), sh = getShirt(shirtId || op.shirt || "hunter_suit"), pa = getPants(pantsId || op.pants || "hunter_tights");
   op.hat = ha.id; op.shirt = sh.id; op.pants = pa.id;
   if (op.torsoMesh && op.torsoMesh.material) op.torsoMesh.material.color.setHex(sh.color);
   if (op.setHatStyle) op.setHatStyle(ha);
@@ -1445,93 +1254,47 @@ function setOpponentOutfit(op, hatId, shirtId, pantsId) {
 }
 
 function initRenderer() {
-  const sz = getSize();
-  const mp = getMap(curMapId);
+  const sz = getSize(), mp = getMap(curMapId);
   if (typeof THREE === "undefined") { use2DFallback = true; }
   else {
     try {
-      S = new THREE.Scene();
-      S.background = new THREE.Color(mp.sky);
-      S.fog = new THREE.Fog(mp.sky, 16, 95);
-      C = new THREE.PerspectiveCamera(75, sz.w / sz.h, 0.1, 220);
-      C.rotation.order = "YXZ";
-      S.add(C);
+      S = new THREE.Scene(); S.background = new THREE.Color(mp.sky); S.fog = new THREE.Fog(mp.sky, 16, 95);
+      C = new THREE.PerspectiveCamera(75, sz.w / sz.h, 0.1, 220); C.rotation.order = "YXZ"; S.add(C);
       R = new THREE.WebGLRenderer({ antialias: false, powerPreference: "default" });
-      R.setClearColor(mp.sky, 1);
-      R.setSize(sz.w, sz.h);
-      R.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
+      R.setClearColor(mp.sky, 1); R.setSize(sz.w, sz.h); R.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
       document.body.prepend(R.domElement);
 
       S.add(new THREE.HemisphereLight(0xfff4dc, 0x9c8458, 1.15));
-      const sun = new THREE.DirectionalLight(0xfff0cc, 0.75);
-      sun.position.set(18, 36, 14);
-      S.add(sun);
+      const sun = new THREE.DirectionalLight(0xfff0cc, 0.75); sun.position.set(18, 36, 14); S.add(sun);
 
-      groundMesh = new THREE.Mesh(
-        new THREE.PlaneGeometry(140, 140),
-        new THREE.MeshLambertMaterial({ color: mp.ground })
-      );
-      groundMesh.rotation.x = -Math.PI / 2;
-      S.add(groundMesh);
+      groundMesh = new THREE.Mesh(new THREE.PlaneGeometry(140, 140), new THREE.MeshLambertMaterial({ color: mp.ground }));
+      groundMesh.rotation.x = -Math.PI / 2; S.add(groundMesh);
 
-      arenaFloorMesh = new THREE.Mesh(
-        new THREE.PlaneGeometry(36, 36),
-        new THREE.MeshLambertMaterial({ color: mp.floor })
-      );
-      arenaFloorMesh.rotation.x = -Math.PI / 2;
-      arenaFloorMesh.position.y = 0.02;
-      S.add(arenaFloorMesh);
+      arenaFloorMesh = new THREE.Mesh(new THREE.PlaneGeometry(36, 36), new THREE.MeshLambertMaterial({ color: mp.floor }));
+      arenaFloorMesh.rotation.x = -Math.PI / 2; arenaFloorMesh.position.y = 0.02; S.add(arenaFloorMesh);
 
-      // Zona central Rei do Pedaço (KOTH)
-      hillZoneMesh = new THREE.Mesh(
-        new THREE.CircleGeometry(HILL_RADIUS, 32),
-        new THREE.MeshBasicMaterial({ color: 0x5cff5c, transparent: true, opacity: 0.16, side: THREE.DoubleSide })
-      );
-      hillZoneMesh.rotation.x = -Math.PI / 2;
-      hillZoneMesh.position.set(0, 0.04, 0);
-      hillZoneMesh.visible = false;
-      S.add(hillZoneMesh);
+      hillZoneMesh = new THREE.Mesh(new THREE.CircleGeometry(HILL_RADIUS, 32), new THREE.MeshBasicMaterial({ color: 0x5cff5c, transparent: true, opacity: 0.16, side: THREE.DoubleSide }));
+      hillZoneMesh.rotation.x = -Math.PI / 2; hillZoneMesh.position.set(0, 0.04, 0); hillZoneMesh.visible = false; S.add(hillZoneMesh);
 
-      hillRingMesh = new THREE.Mesh(
-        new THREE.RingGeometry(HILL_RADIUS - 0.16, HILL_RADIUS + 0.06, 36),
-        new THREE.MeshBasicMaterial({ color: 0xffb62e, side: THREE.DoubleSide })
-      );
-      hillRingMesh.rotation.x = -Math.PI / 2;
-      hillRingMesh.position.set(0, 0.05, 0);
-      hillRingMesh.visible = false;
-      S.add(hillRingMesh);
+      hillRingMesh = new THREE.Mesh(new THREE.RingGeometry(HILL_RADIUS - 0.16, HILL_RADIUS + 0.06, 36), new THREE.MeshBasicMaterial({ color: 0xffb62e, side: THREE.DoubleSide }));
+      hillRingMesh.rotation.x = -Math.PI / 2; hillRingMesh.position.set(0, 0.05, 0); hillRingMesh.visible = false; S.add(hillRingMesh);
 
       const mtMat = new THREE.MeshLambertMaterial({ color: 0x8e8068 });
       [[-45, -55, 22, 16], [-18, -62, 28, 22], [16, -60, 26, 19], [48, -52, 24, 15],
        [-55, 10, 20, 14], [55, 5, 22, 16]].forEach(([mx, mz, mr, mh]) => {
         const cone = new THREE.Mesh(new THREE.ConeGeometry(mr, mh, 6), mtMat);
-        cone.position.set(mx, mh / 2 - 1, mz);
-        S.add(cone);
+        cone.position.set(mx, mh / 2 - 1, mz); S.add(cone);
       });
 
-      const w = curWep();
-      const tex = getGunSkinTexture(getSkinIdForWep(w.id));
-      gun = new THREE.Mesh(
-        new THREE.BoxGeometry(0.11, 0.14, w.len),
-        new THREE.MeshLambertMaterial({ map: tex || null, color: tex ? 0xffffff : w.color })
-      );
-      gun.position.set(0.28, -0.25, -0.58);
-      C.add(gun);
+      const w = curWep(), tex = getGunSkinTexture(getSkinIdForWep(w.id));
+      gun = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.14, w.len), new THREE.MeshLambertMaterial({ map: tex || null, color: tex ? 0xffffff : w.color }));
+      gun.position.set(0.28, -0.25, -0.58); C.add(gun);
 
-      flash = new THREE.Mesh(
-        new THREE.BoxGeometry(0.12, 0.12, 0.12),
-        new THREE.MeshBasicMaterial({ color: 0xffdd55 })
-      );
-      flash.position.set(0.28, -0.24, -0.96);
-      flash.visible = false;
-      C.add(flash);
+      flash = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, 0.12), new THREE.MeshBasicMaterial({ color: 0xffdd55 }));
+      flash.position.set(0.28, -0.24, -0.96); flash.visible = false; C.add(flash);
 
-      R.domElement.addEventListener("webglcontextlost", e => {
-        e.preventDefault(); use2DFallback = true; ensure2DCanvas();
-      }, false);
-      R.domElement.addEventListener("webglcontextrestored", () => {
-        use2DFallback = false; syncViewport(); renderFrame();
-      }, false);
+      R.domElement.addEventListener("webglcontextlost", e => { e.preventDefault(); use2DFallback = true; ensure2DCanvas(); }, false);
+      R.domElement.addEventListener("webglcontextrestored", () => { use2DFallback = false; syncViewport(); renderFrame(); }, false);
     } catch (_) { use2DFallback = true; }
   }
   if (use2DFallback) ensure2DCanvas();
@@ -1540,24 +1303,17 @@ function initRenderer() {
 function ensure2DCanvas() {
   if (canvas2D) return;
   const sz = getSize();
-  canvas2D = document.createElement("canvas");
-  canvas2D.width = sz.w; canvas2D.height = sz.h;
-  canvas2D.style.touchAction = "none";
-  ctx2D = canvas2D.getContext("2d");
-  document.body.prepend(canvas2D);
+  canvas2D = document.createElement("canvas"); canvas2D.width = sz.w; canvas2D.height = sz.h;
+  canvas2D.style.touchAction = "none"; ctx2D = canvas2D.getContext("2d"); document.body.prepend(canvas2D);
 }
 
-function getInputElement() {
-  return (R && R.domElement && !use2DFallback) ? R.domElement : canvas2D;
-}
+function getInputElement() { return (R && R.domElement && !use2DFallback) ? R.domElement : canvas2D; }
 
 initRenderer();
 
 function syncViewport() {
   const sz = getSize();
-  if (C && R && !use2DFallback) {
-    C.aspect = sz.w / sz.h; C.updateProjectionMatrix(); R.setSize(sz.w, sz.h);
-  }
+  if (C && R && !use2DFallback) { C.aspect = sz.w / sz.h; C.updateProjectionMatrix(); R.setSize(sz.w, sz.h); }
   if (canvas2D) { canvas2D.width = sz.w; canvas2D.height = sz.h; }
   applyHudLayout();
   if (!joyActive) resetJoyVisual();
@@ -1565,9 +1321,7 @@ function syncViewport() {
 addEventListener("resize", syncViewport);
 addEventListener("orientationchange", () => setTimeout(syncViewport, 120));
 
-function isFullscreenNow() {
-  return !!(document.fullscreenElement || document.webkitFullscreenElement);
-}
+function isFullscreenNow() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
 function updateFullscreenButtons() {
   const label = isFullscreenNow() ? "Sair Tela Cheia" : "Tela Cheia";
   if ($("bFsMenu")) $("bFsMenu").textContent = label;
@@ -1594,28 +1348,14 @@ const HUD_NAMES = { joy: "Analógico", bFire: "TIRO", bJump: "PULO", bRel: "R", 
 let hudLayout = {}, hudEditMode = false, selectedHudId = "bFire";
 let dragEl = null, dragId = null, dragTouchId = null, dragOffX = 0, dragOffY = 0;
 
-function loadHudLayout() {
-  try { hudLayout = JSON.parse(localStorage.getItem("hudLayout") || "{}") || {}; }
-  catch (_) { hudLayout = {}; }
-}
-function saveHudLayout() {
-  try { localStorage.setItem("hudLayout", JSON.stringify(hudLayout)); } catch (_) {}
-}
+function loadHudLayout() { try { hudLayout = JSON.parse(localStorage.getItem("hudLayout") || "{}") || {}; } catch (_) { hudLayout = {}; } }
+function saveHudLayout() { try { localStorage.setItem("hudLayout", JSON.stringify(hudLayout)); } catch (_) {} }
 function updateHudSelectionUI() {
-  HUD_IDS.forEach(id => {
-    const el = $(id);
-    if (el) el.classList.toggle("hud-sel", hudEditMode && id === selectedHudId);
-  });
+  HUD_IDS.forEach(id => { const el = $(id); if (el) el.classList.toggle("hud-sel", hudEditMode && id === selectedHudId); });
   const cfg = hudLayout[selectedHudId] || {};
-  if ($("hudTargetLabel")) {
-    $("hudTargetLabel").textContent = (HUD_NAMES[selectedHudId] || selectedHudId) + " (" + Math.round((cfg.scale || 1) * 100) + "%)";
-  }
+  if ($("hudTargetLabel")) $("hudTargetLabel").textContent = (HUD_NAMES[selectedHudId] || selectedHudId) + " (" + Math.round((cfg.scale || 1) * 100) + "%)";
 }
-function selectHudItem(id) {
-  if (!HUD_IDS.includes(id)) return;
-  selectedHudId = id;
-  updateHudSelectionUI();
-}
+function selectHudItem(id) { if (HUD_IDS.includes(id)) { selectedHudId = id; updateHudSelectionUI(); } }
 function applyHudLayout() {
   const sz = getSize();
   HUD_IDS.forEach(id => {
@@ -1628,12 +1368,9 @@ function applyHudLayout() {
       el.style.left = Math.max(6, Math.min(sz.w - w - 6, cfg.px * sz.w)) + "px";
       el.style.top = Math.max(6, Math.min(sz.h - h - 6, cfg.py * sz.h)) + "px";
       el.style.right = "auto"; el.style.bottom = "auto";
-    } else {
-      el.style.left = ""; el.style.top = ""; el.style.right = ""; el.style.bottom = "";
-    }
+    } else { el.style.left = ""; el.style.top = ""; el.style.right = ""; el.style.bottom = ""; }
   });
-  syncScopeButtonVisibility();
-  updateHudSelectionUI();
+  syncScopeButtonVisibility(); updateHudSelectionUI();
 }
 function resizeSelectedHud(delta) {
   const cur = hudLayout[selectedHudId] || {};
@@ -1641,53 +1378,42 @@ function resizeSelectedHud(delta) {
   hudLayout[selectedHudId] = { ...cur, scale: +nextScale.toFixed(2) };
   saveHudLayout(); applyHudLayout();
 }
-function resetHudLayout() {
-  hudLayout = {}; selectedHudId = "bFire"; saveHudLayout(); applyHudLayout(); resetJoyVisual();
-}
+function resetHudLayout() { hudLayout = {}; selectedHudId = "bFire"; saveHudLayout(); applyHudLayout(); resetJoyVisual(); }
 function setHudEditMode(on) {
   hudEditMode = !!on;
   document.body.classList.toggle("hud-edit", hudEditMode);
   if (hudEditMode) {
-    closeSubModal("charModal"); closeSubModal("skinModal"); closeSubModal("attachModal");
+    closeSubModal("charModal"); closeSubModal("skinModal"); closeSubModal("attachModal"); closeSubModal("keybindModal");
     fire = false; resetJoyVisual();
     $("menu").classList.add("hide"); $("menu").style.display = "none";
     $("closeX").style.display = "none"; $("touch").style.display = "block";
     applyHudLayout();
-  } else {
-    saveHudLayout(); setMobileUI(alive);
-    if (!alive) showMenu();
-  }
+  } else { saveHudLayout(); setMobileUI(alive); if (!alive) showMenu(); }
 }
 
 HUD_IDS.forEach(id => {
   const el = $(id);
   if (!el) return;
   el.addEventListener("touchstart", e => {
-    if (!hudEditMode) return;
-    e.preventDefault(); e.stopPropagation(); selectHudItem(id);
+    if (!hudEditMode) return; e.preventDefault(); e.stopPropagation(); selectHudItem(id);
     if (dragTouchId !== null) return;
     const t = e.changedTouches[0], r = el.getBoundingClientRect();
-    dragEl = el; dragId = id; dragTouchId = t.identifier;
-    dragOffX = t.clientX - r.left; dragOffY = t.clientY - r.top;
+    dragEl = el; dragId = id; dragTouchId = t.identifier; dragOffX = t.clientX - r.left; dragOffY = t.clientY - r.top;
   }, { passive: false });
   el.addEventListener("mousedown", e => {
-    if (!hudEditMode || e.button !== 0) return;
-    e.preventDefault(); e.stopPropagation(); selectHudItem(id);
+    if (!hudEditMode || e.button !== 0) return; e.preventDefault(); e.stopPropagation(); selectHudItem(id);
     const r = el.getBoundingClientRect();
-    dragEl = el; dragId = id; dragTouchId = "mouse";
-    dragOffX = e.clientX - r.left; dragOffY = e.clientY - r.top;
+    dragEl = el; dragId = id; dragTouchId = "mouse"; dragOffX = e.clientX - r.left; dragOffY = e.clientY - r.top;
   });
 });
 
 function moveDraggedHud(clientX, clientY) {
   if (!hudEditMode || !dragEl || !dragId) return;
-  const sz = getSize(), cfg = hudLayout[dragId] || {};
-  const scale = typeof cfg.scale === "number" ? cfg.scale : 1;
+  const sz = getSize(), cfg = hudLayout[dragId] || {}, scale = typeof cfg.scale === "number" ? cfg.scale : 1;
   const w = (dragEl.offsetWidth || 64) * scale, h = (dragEl.offsetHeight || 64) * scale;
   const left = Math.max(6, Math.min(sz.w - w - 6, clientX - dragOffX));
   const top = Math.max(6, Math.min(sz.h - h - 6, clientY - dragOffY));
-  dragEl.style.left = left + "px"; dragEl.style.top = top + "px";
-  dragEl.style.right = "auto"; dragEl.style.bottom = "auto";
+  dragEl.style.left = left + "px"; dragEl.style.top = top + "px"; dragEl.style.right = "auto"; dragEl.style.bottom = "auto";
   hudLayout[dragId] = { ...cfg, px: left / sz.w, py: top / sz.h };
 }
 addEventListener("touchmove", e => {
@@ -1696,7 +1422,19 @@ addEventListener("touchmove", e => {
 }, { passive: false });
 addEventListener("touchend", e => {
   if (!hudEditMode || dragTouchId === null) return;
-  for (const t of e.changedTouches) if (t.identifier === dragTouchId) { dragEl = null; dragId = null; dragTouchId = null; saveHudLayout(); }
+  for (const t of e.changedTouches) {
+    if (t.identifier === dragTouchId) {
+      dragEl = null; dragId = null; dragTouchId = null; saveHudLayout();
+    }
+  }
+});
+addEventListener("touchcancel", e => {
+  if (!hudEditMode || dragTouchId === null) return;
+  for (const t of e.changedTouches) {
+    if (t.identifier === dragTouchId) {
+      dragEl = null; dragId = null; dragTouchId = null; saveHudLayout();
+    }
+  }
 });
 addEventListener("mousemove", e => { if (hudEditMode && dragTouchId === "mouse") moveDraggedHud(e.clientX, e.clientY); });
 addEventListener("mouseup", () => { if (hudEditMode && dragTouchId === "mouse") { dragEl = null; dragId = null; dragTouchId = null; saveHudLayout(); } });
@@ -1726,8 +1464,7 @@ addObstacle(0, 18, 37, 1.2, 4.4, WALL_C, TRIM_C, "wall");
 addObstacle(-18, 0, 1.2, 36, 4.4, WALL_C, TRIM_C, "wall");
 addObstacle(18, 0, 1.2, 36, 4.4, WALL_C, TRIM_C, "wall");
 if (S && !use2DFallback) {
-  const towerMat = new THREE.MeshLambertMaterial({ color: 0xa88b58 });
-  const archMat = new THREE.MeshLambertMaterial({ color: 0x5c492e });
+  const towerMat = new THREE.MeshLambertMaterial({ color: 0xa88b58 }), archMat = new THREE.MeshLambertMaterial({ color: 0x5c492e });
   const tLeft = new THREE.Mesh(new THREE.BoxGeometry(4.2, 6.2, 4.2), towerMat); tLeft.position.set(-16.5, 3.1, -16.5); S.add(tLeft);
   const tRight = new THREE.Mesh(new THREE.BoxGeometry(4.6, 5.6, 3.2), towerMat); tRight.position.set(6.5, 2.8, -17.2); S.add(tRight);
   const arch = new THREE.Mesh(new THREE.BoxGeometry(2.4, 2.6, 1.4), archMat); arch.position.set(6.5, 1.3, -17.1); S.add(arch);
@@ -1778,7 +1515,7 @@ $("joySens").oninput = e => {
 
 const P = { x: 0, z: 14 };
 let yaw = 0, pitch = 0, kick = 0, py = 0, vy = 0;
-let slideTimer = 0, slideCooldown = 0, bhopBoostTimer = 0;
+let slideTimer = 0, slideCooldown = 0, bhopBoostTimer = 0, slideAnim = 0;
 let hp = 100, kills = 0, deaths = 0, dealt = 0, odealt = 0;
 let alive = false, reload = 0, cool = 0, fire = false, starting = false;
 const keys = {};
@@ -1789,16 +1526,13 @@ function onlineCount() { return Object.keys(opponents).length + (alive ? 1 : 0);
 const bots = [];
 function randomSpawn() {
   let x = 0, z = 0, t = 0;
-  do {
-    x = (Math.random() - 0.5) * 30;
-    z = (Math.random() - 0.5) * 30;
-    t++;
-  } while ((hit(x, z, 1) || Math.hypot(x - P.x, z - P.z) < 9) && t < 60);
+  do { x = (Math.random() - 0.5) * 30; z = (Math.random() - 0.5) * 30; t++; }
+  while ((hit(x, z, 1) || Math.hypot(x - P.x, z - P.z) < 9) && t < 60);
   return { x, z };
 }
 
 function createBotGroup(o) {
-  if (!S || use2DFallback) return { position: { x: 0, y: 0, z: 0 }, rotation: { y: 0 }, visible: true, children: [] };
+  if (!S || use2DFallback) return { position: { x: 0, y: 0, z: 0 }, rotation: { y: 0, x: 0 }, visible: true, children: [] };
   const built = buildRealisticCharacterGroup(m => { m.userData.bot = o; }, 0x7c2828, 0x2a2c2e, 0x7d5338, HATS[2]);
   S.add(built.group);
   return built.group;
@@ -1807,7 +1541,7 @@ function createBotGroup(o) {
 function spawnBot(o) {
   const pos = randomSpawn();
   o.x = pos.x; o.z = pos.z; o.g.position.set(pos.x, 0, pos.z);
-  o.hp = 100; o.f = 1 + Math.random() * 2;
+  o.hp = 100; o.f = 1 + Math.random() * 2; o.sliding = false;
   setCharacterWeapon(o, o.wepId || "rifle", o.gunSkin || "default");
   o.g.visible = onlineCount() < 2;
 }
@@ -1817,7 +1551,7 @@ for (let i = 0; i < 2; i++) {
     name: i === 1 ? "Bot Escopeta" : "Bot Rifle",
     x: 0, z: 0, hp: 100, rt: 0, f: 1,
     s: Math.random() < 0.5 ? 0.6 : -0.6, st: 2,
-    g: null, wepId: i === 1 ? "shotgun" : "rifle", gunSkin: "default", gunMesh: null
+    g: null, wepId: i === 1 ? "shotgun" : "rifle", gunSkin: "default", gunMesh: null, sliding: false
   };
   o.g = createBotGroup(o);
   setCharacterWeapon(o, o.wepId, o.gunSkin);
@@ -1832,22 +1566,16 @@ function syncBotsVisibility() {
 
 function makeNameSprite(text) {
   if (!THREE || use2DFallback) return null;
-  const canvas = document.createElement("canvas");
-  canvas.width = 256; canvas.height = 64;
-  const ctx = canvas.getContext("2d");
-  ctx.clearRect(0, 0, 256, 64);
-  ctx.fillStyle = "rgba(20,16,10,0.75)";
-  ctx.fillRect(14, 10, 228, 44);
-  ctx.strokeStyle = "#ffb62e"; ctx.lineWidth = 3;
-  ctx.strokeRect(14, 10, 228, 44);
+  const canvas = document.createElement("canvas"); canvas.width = 256; canvas.height = 64;
+  const ctx = canvas.getContext("2d"); ctx.clearRect(0, 0, 256, 64);
+  ctx.fillStyle = "rgba(20,16,10,0.75)"; ctx.fillRect(14, 10, 228, 44);
+  ctx.strokeStyle = "#ffb62e"; ctx.lineWidth = 3; ctx.strokeRect(14, 10, 228, 44);
   ctx.fillStyle = "#ffffff"; ctx.font = "bold 24px Verdana,sans-serif";
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
   ctx.fillText(String(text || "Jogador").slice(0, 14), 128, 33);
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.minFilter = THREE.LinearFilter;
+  const tex = new THREE.CanvasTexture(canvas); tex.minFilter = THREE.LinearFilter;
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
-  sp.position.set(0, 2.24, 0);
-  sp.scale.set(1.6, 0.4, 1);
+  sp.position.set(0, 2.24, 0); sp.scale.set(1.6, 0.4, 1);
   return sp;
 }
 
@@ -1874,25 +1602,21 @@ function createOpponent(id, name, opts = {}) {
     if (name) setOpponentName(existing, name);
     if (opts.hat || opts.shirt || opts.pants) setOpponentOutfit(existing, opts.hat, opts.shirt, opts.pants);
     if (opts.skins) existing.skins = { ...(existing.skins || {}), ...opts.skins };
-    if (opts.wep || opts.gunSkin) {
-      setCharacterWeapon(existing, opts.wep || existing.wepId, opts.gunSkin || getSkinIdForWep(opts.wep || existing.wepId));
-    }
+    if (opts.wep || opts.gunSkin) setCharacterWeapon(existing, opts.wep || existing.wepId, opts.gunSkin || getSkinIdForWep(opts.wep || existing.wepId));
     if (typeof opts.yaw === "number") existing.yaw = opts.yaw;
+    if (typeof opts.sliding === "boolean") existing.sliding = opts.sliding;
     return existing;
   }
 
   const pos = randomSpawn();
-  const ha = getHat(opts.hat || "katniss_braid");
-  const sh = getShirt(opts.shirt || "hunter_suit");
-  const pa = getPants(opts.pants || "hunter_tights");
-  let g = { position: { x: pos.x, y: 0, z: pos.z }, rotation: { y: 0 }, visible: true, children: [] };
+  const ha = getHat(opts.hat || "katniss_braid"), sh = getShirt(opts.shirt || "hunter_suit"), pa = getPants(opts.pants || "hunter_tights");
+  let g = { position: { x: pos.x, y: 0, z: pos.z }, rotation: { y: 0, x: 0 }, visible: true, children: [] };
   let torsoMesh = null, headMesh = null, setHatStyle = null;
 
   if (S && !use2DFallback) {
     const built = buildRealisticCharacterGroup(m => { m.userData.oppId = id; }, sh.color, pa.color, ha.female ? 0xc99679 : 0x7d5338, ha);
     g = built.group; torsoMesh = built.torsoMesh; headMesh = built.headMesh; setHatStyle = built.setHatStyle;
-    g.position.set(pos.x, 0, pos.z);
-    S.add(g);
+    g.position.set(pos.x, 0, pos.z); S.add(g);
   }
 
   const startWep = opts.wep || "rifle";
@@ -1900,7 +1624,7 @@ function createOpponent(id, name, opts = {}) {
   if (opts.gunSkin) mergedSkins[startWep] = opts.gunSkin;
 
   const op = {
-    id, g, x: pos.x, z: pos.z, y: 0, yaw: typeof opts.yaw === "number" ? opts.yaw : 0, walkPhase: 0,
+    id, g, x: pos.x, z: pos.z, y: 0, yaw: typeof opts.yaw === "number" ? opts.yaw : 0, walkPhase: 0, sliding: !!opts.sliding,
     kills: 0, deaths: 0, pts: 0, name: "Jogador #" + id, label: null,
     hat: ha.id, shirt: sh.id, pants: pa.id, torsoMesh, headMesh, setHatStyle,
     wepId: "rifle", gunSkin: "default", gunMesh: null, skins: mergedSkins
@@ -1941,7 +1665,7 @@ function resetAllAmmo() {
 }
 function respawn() {
   const pos = randomSpawn();
-  hp = 100; resetAllAmmo(); vy = 0; py = 0; slideTimer = 0; bhopBoostTimer = 0;
+  hp = 100; resetAllAmmo(); vy = 0; py = 0; slideTimer = 0; bhopBoostTimer = 0; slideAnim = 0;
   P.x = pos.x; P.z = pos.z; yaw = 0; pitch = 0; scopeLevel = 0; lastAttackerId = null;
   if (curGameMode === "gungame") {
     const stageId = GUN_GAME_ORDER[Math.min(gunGameStage, GUN_GAME_ORDER.length - 1)];
@@ -1959,9 +1683,7 @@ function conn() {
   ws = new WebSocket(proto + location.host);
   ws.onopen = () => {
     playerName = (($("nick").value || playerName) || "Jogador").trim().slice(0, 16) || "Jogador";
-    if (alive || locked) {
-      send({ t: "join", name: playerName, wep: curWep().id, hat: myHat, shirt: myShirt, pants: myPants, skins: gunSkinsByWep });
-    }
+    if (alive || locked) send({ t: "join", name: playerName, wep: curWep().id, hat: myHat, shirt: myShirt, pants: myPants, skins: gunSkinsByWep });
   };
   ws.onclose = () => { clearAllOpponents(); updateModeLabel(); setTimeout(conn, 2500); };
   ws.onmessage = e => {
@@ -2000,28 +1722,20 @@ function conn() {
     } else if (m.t === "s") {
       if (m.fromId && m.fromId !== myId) {
         const op = opponents[m.fromId] || createOpponent(m.fromId, null, m);
-        op.x = m.x; op.z = m.z; op.y = m.y;
+        op.x = m.x; op.z = m.z; op.y = m.y; op.sliding = !!m.sliding;
         if (typeof m.yaw === "number") op.yaw = m.yaw;
         if (typeof m.pts === "number") op.pts = m.pts;
         if (m.hat || m.shirt || m.pants) setOpponentOutfit(op, m.hat, m.shirt, m.pants);
         if (m.skins) op.skins = { ...(op.skins || {}), ...m.skins };
-        if (m.wep) {
-          const sk = (op.skins && op.skins[m.wep]) || m.gunSkin || "default";
-          setCharacterWeapon(op, m.wep, sk);
-        }
+        if (m.wep) setCharacterWeapon(op, m.wep, (op.skins && op.skins[m.wep]) || m.gunSkin || "default");
       }
     } else if (m.t === "h") {
       if (alive && rs <= 0) { if (m.fromId) lastAttackerId = m.fromId; hurt(m.d); }
     } else if (m.t === "k") {
-      const killerName = m.killerId === myId
-        ? `${playerName} (Você)`
-        : (opponents[m.killerId]?.name || opponents[m.targetId]?.name || `Jogador #${m.killerId || m.targetId || "?"}`);
-      const victimName = m.victimId === myId
-        ? `${playerName} (Você)`
-        : (opponents[m.victimId]?.name || `Jogador #${m.victimId || "?"}`);
-      if (m.killerId === myId || m.targetId === myId) {
-        onPlayerKillConfirmed(!!m.head);
-      } else if (m.victimId && opponents[m.victimId]) {
+      const killerName = m.killerId === myId ? `${playerName} (Você)` : (opponents[m.killerId]?.name || opponents[m.targetId]?.name || `Jogador #${m.killerId || m.targetId || "?"}`);
+      const victimName = m.victimId === myId ? `${playerName} (Você)` : (opponents[m.victimId]?.name || `Jogador #${m.victimId || "?"}`);
+      if (m.killerId === myId || m.targetId === myId) onPlayerKillConfirmed(!!m.head);
+      else if (m.victimId && opponents[m.victimId]) {
         opponents[m.victimId].deaths = (opponents[m.victimId].deaths || 0) + 1;
         if (opponents[m.killerId]) opponents[m.killerId].kills = (opponents[m.killerId].kills || 0) + 1;
       }
@@ -2059,30 +1773,23 @@ function getAudioCtx() {
 }
 function playGunSound(wepId, volumeScale = 1, suppressed = false) {
   try {
-    const ctx = getAudioCtx(), t = ctx.currentTime;
-    const vScale = volumeScale * (suppressed ? 0.22 : 1);
+    const ctx = getAudioCtx(), t = ctx.currentTime, vScale = volumeScale * (suppressed ? 0.22 : 1);
     if (wepId === "knife") {
       const osc = ctx.createOscillator(); osc.type = "triangle";
       osc.frequency.setValueAtTime(680, t); osc.frequency.exponentialRampToValueAtTime(190, t + 0.07);
       const g = ctx.createGain(); g.gain.setValueAtTime(0.14 * vScale, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.075);
-      osc.connect(g); g.connect(ctx.destination); osc.start(t); osc.stop(t + 0.075);
-      return;
+      osc.connect(g); g.connect(ctx.destination); osc.start(t); osc.stop(t + 0.075); return;
     }
-    if (wepId === "sniper") {
-      const bufSize = Math.floor(ctx.sampleRate * 0.32), buf = ctx.createBuffer(1, bufSize, ctx.sampleRate), data = buf.getChannelData(0);
-      for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufSize * 0.25));
+    if (wepId === "sniper" || wepId === "shotgun") {
+      const dur = wepId === "sniper" ? 0.32 : 0.24, bufSize = Math.floor(ctx.sampleRate * dur);
+      const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate), data = buf.getChannelData(0);
+      for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufSize * 0.28));
       const noise = ctx.createBufferSource(); noise.buffer = buf;
       const filter = ctx.createBiquadFilter(); filter.type = suppressed ? "lowpass" : "bandpass";
-      filter.frequency.setValueAtTime(suppressed ? 550 : 1400, t); filter.frequency.exponentialRampToValueAtTime(120, t + 0.3);
-      const nGain = ctx.createGain(); nGain.gain.setValueAtTime(0.36 * vScale, t); nGain.gain.exponentialRampToValueAtTime(0.001, t + 0.32);
-      noise.connect(filter); filter.connect(nGain); nGain.connect(ctx.destination); noise.start(t);
-    } else if (wepId === "shotgun") {
-      const bufSize = Math.floor(ctx.sampleRate * 0.24), buf = ctx.createBuffer(1, bufSize, ctx.sampleRate), data = buf.getChannelData(0);
-      for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufSize * 0.35));
-      const noise = ctx.createBufferSource(); noise.buffer = buf;
-      const filter = ctx.createBiquadFilter(); filter.type = "lowpass";
-      filter.frequency.setValueAtTime(suppressed ? 480 : 950, t); filter.frequency.exponentialRampToValueAtTime(110, t + 0.23);
-      const nGain = ctx.createGain(); nGain.gain.setValueAtTime(0.32 * vScale, t); nGain.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+      filter.frequency.setValueAtTime(suppressed ? 500 : (wepId === "sniper" ? 1400 : 950), t);
+      filter.frequency.exponentialRampToValueAtTime(115, t + dur * 0.92);
+      const nGain = ctx.createGain(); nGain.gain.setValueAtTime((wepId === "sniper" ? 0.36 : 0.32) * vScale, t);
+      nGain.gain.exponentialRampToValueAtTime(0.001, t + dur);
       noise.connect(filter); filter.connect(nGain); nGain.connect(ctx.destination); noise.start(t);
     } else if (wepId === "pistol") {
       const osc = ctx.createOscillator(); osc.type = suppressed ? "sine" : "square";
@@ -2116,7 +1823,7 @@ function snd(f, d, v, type) {
 }
 
 function selectWeapon(idx) {
-  if (curGameMode === "gungame") return; // No Gun Game a arma avança automaticamente a cada abate
+  if (curGameMode === "gungame") return;
   const next = ((idx % WEAPONS.length) + WEAPONS.length) % WEAPONS.length;
   if (next === curWepIdx) return;
   curWepIdx = next; reload = 0; cool = 0.08; scopeLevel = 0;
@@ -2126,33 +1833,22 @@ function selectWeapon(idx) {
 
 function onPlayerKillConfirmed(isHead = false) {
   kills++;
-  const st = curAmmoState();
-  st.res += 12;
+  const st = curAmmoState(); st.res += 12;
   if (curGameMode === "gungame") {
     const wUsed = curWep();
     if (wUsed.id === "knife") {
-      $("banner").textContent = "Vitória no Gun Game com a Faca!";
-      $("banner").style.display = "block";
+      $("banner").textContent = "Vitória no Gun Game com a Faca!"; $("banner").style.display = "block";
       gunGameStage = 0;
       const firstIdx = WEAPONS.findIndex(w => w.id === GUN_GAME_ORDER[0]);
       if (firstIdx >= 0) { curWepIdx = firstIdx; resetAllAmmo(); applyWeaponVisual(); }
     } else {
       gunGameStage = Math.min(GUN_GAME_ORDER.length - 1, gunGameStage + 1);
-      const nextId = GUN_GAME_ORDER[gunGameStage];
-      const nextIdx = WEAPONS.findIndex(w => w.id === nextId);
-      if (nextIdx >= 0) {
-        curWepIdx = nextIdx;
-        reload = 0;
-        cool = 0.05;
-        applyWeaponVisual();
-        playSwitchSound();
-      }
-      $("banner").textContent = `Gun Game: próxima arma -> ${getWeaponById(nextId).name}!`;
-      $("banner").style.display = "block";
+      const nextId = GUN_GAME_ORDER[gunGameStage], nextIdx = WEAPONS.findIndex(w => w.id === nextId);
+      if (nextIdx >= 0) { curWepIdx = nextIdx; reload = 0; cool = 0.05; applyWeaponVisual(); playSwitchSound(); }
+      $("banner").textContent = `Gun Game: próxima arma -> ${getWeaponById(nextId).name}!`; $("banner").style.display = "block";
     }
   } else {
-    $("banner").textContent = "Abate confirmado!";
-    $("banner").style.display = "block";
+    $("banner").textContent = "Abate confirmado!"; $("banner").style.display = "block";
   }
   setTimeout(() => { if (rs <= 0) $("banner").style.display = "none"; }, 1250);
   ui();
@@ -2160,24 +1856,18 @@ function onPlayerKillConfirmed(isHead = false) {
 
 function triggerSlide() {
   if (!alive || voteOpen || rs > 0 || slideCooldown > 0 || slideTimer > 0 || py > 0.05) return;
-  slideTimer = 0.42;
+  slideTimer = 0.44;
   slideCooldown = 0.85;
-  snd(220, 0.11, 0.06, "triangle");
+  snd(230, 0.12, 0.06, "triangle");
 }
 
 const ui = () => {
   const st = curAmmoState(), w = curWep();
-  $("hp").textContent = curGameMode === "koth"
-    ? `${Math.max(0, Math.ceil(hp))} (${kothPoints}p)`
-    : Math.max(0, Math.ceil(hp));
-  $("kills").textContent = curGameMode === "gungame"
-    ? `${gunGameStage + 1}/${GUN_GAME_ORDER.length} (${kills})`
-    : kills;
+  $("hp").textContent = curGameMode === "koth" ? `${Math.max(0, Math.ceil(hp))} (${kothPoints}p)` : Math.max(0, Math.ceil(hp));
+  $("kills").textContent = curGameMode === "gungame" ? `${gunGameStage + 1}/${GUN_GAME_ORDER.length} (${kills})` : kills;
   $("ammo").textContent = w.isMelee ? "∞" : (st.ammo + " / " + st.res);
   $("wepBadge").textContent = "[" + w.key + "] " + w.name + (w.speedMult > 1 ? ` (+${Math.round((w.speedMult - 1) * 100)}% Vel)` : "");
-  applyScopeUI();
-  updateModeLabel();
-  updateMatchClockUI();
+  applyScopeUI(); updateModeLabel(); updateMatchClockUI();
 };
 
 function drawTab() {
@@ -2189,8 +1879,7 @@ function drawTab() {
 }
 
 function hurt(n) {
-  const ap = Math.min(n, hp);
-  hp -= n;
+  const ap = Math.min(n, hp); hp -= n;
   if (lastAttackerId && opponents[lastAttackerId]) { odealt += ap; send({ t: "a", d: ap, targetId: lastAttackerId }); }
   $("dmg").style.opacity = 0.7;
   if (hp <= 0) {
@@ -2199,20 +1888,18 @@ function hurt(n) {
       opponents[lastAttackerId].kills = (opponents[lastAttackerId].kills || 0) + 1;
       send({ t: "k", victimId: myId, killerId: lastAttackerId, targetId: lastAttackerId });
       pushKillFeed(opponents[lastAttackerId].name || "Adversário", `${playerName} (Você)`, false);
-    } else {
-      pushKillFeed("Bot", `${playerName} (Você)`, false);
-    }
+    } else pushKillFeed("Bot", `${playerName} (Você)`, false);
     rs = 2.5; $("banner").textContent = "Você caiu! Renascendo..."; $("banner").style.display = "block";
   }
   ui();
 }
 
 function showMenu() {
-  starting = false; scopeLevel = 0; applyScopeUI(); updateFullscreenButtons();
+  starting = false; scopeLevel = 0; applyScopeUI(); updateFullscreenButtons(); updateControlsSummaryText();
   $("title").textContent = (kills || deaths) ? "Jogo pausado" : "Tiro Rápido";
   $("msg").textContent = "Relógio global sincronizado (2m30s partida + 60s votação de Mapa e Modo): todos votam e mudam juntos.";
   $("menu").classList.remove("hide"); $("menu").style.display = "flex"; $("closeX").style.display = "flex";
-  drawCharPreview(); drawSkinPreview(); renderAttachModal();
+  drawCharPreview(); drawSkinPreview(); renderAttachModal(); renderKeybindModal();
 }
 
 function leaveSession(closeSocket = false) {
@@ -2238,8 +1925,8 @@ function setMobileUI(on) {
   $("bFsGame").style.display = on ? "block" : "none";
   $("bHudGame").style.display = on ? "block" : "none";
   $("bAttachGame").style.display = on ? "block" : "none";
-  syncScopeButtonVisibility();
-  updateFullscreenButtons(); applyHudLayout();
+  $("bKeybindGame").style.display = on ? "block" : "none";
+  syncScopeButtonVisibility(); updateFullscreenButtons(); applyHudLayout();
   if (!on) resetJoyVisual();
 }
 
@@ -2249,21 +1936,15 @@ function resetJoyVisual() {
   applyHudLayout(); knob.style.left = "35px"; knob.style.top = "35px";
 }
 function placeDynamicJoy(clientX, clientY) {
-  const sz = getSize();
-  const scale = (hudLayout.joy && typeof hudLayout.joy.scale === "number") ? hudLayout.joy.scale : 1;
-  const half = 60 * scale;
-  const cx = Math.max(half + 10, Math.min(sz.w * 0.5, clientX));
-  const cy = Math.max(half + 10, Math.min(sz.h - half - 10, clientY));
+  const sz = getSize(), scale = (hudLayout.joy && typeof hudLayout.joy.scale === "number") ? hudLayout.joy.scale : 1, half = 60 * scale;
+  const cx = Math.max(half + 10, Math.min(sz.w * 0.5, clientX)), cy = Math.max(half + 10, Math.min(sz.h - half - 10, clientY));
   joyOriginX = cx; joyOriginY = cy;
-  joy.style.bottom = "auto"; joy.style.right = "auto";
-  joy.style.left = (cx - 60) + "px"; joy.style.top = (cy - 60) + "px";
+  joy.style.bottom = "auto"; joy.style.right = "auto"; joy.style.left = (cx - 60) + "px"; joy.style.top = (cy - 60) + "px";
   knob.style.left = "35px"; knob.style.top = "35px";
 }
 function updateDynamicJoy(clientX, clientY) {
-  const scale = (hudLayout.joy && typeof hudLayout.joy.scale === "number") ? hudLayout.joy.scale : 1;
-  const maxR = JOY_MAX_R * scale;
-  let dx = clientX - joyOriginX, dy = clientY - joyOriginY;
-  const dist = Math.hypot(dx, dy);
+  const scale = (hudLayout.joy && typeof hudLayout.joy.scale === "number") ? hudLayout.joy.scale : 1, maxR = JOY_MAX_R * scale;
+  let dx = clientX - joyOriginX, dy = clientY - joyOriginY; const dist = Math.hypot(dx, dy);
   if (dist > maxR) { dx = (dx / dist) * maxR; dy = (dy / dist) * maxR; }
   const sensScale = joySens / 10;
   joyX = Math.max(-1.6, Math.min(1.6, (dx / maxR) * sensScale));
@@ -2272,25 +1953,19 @@ function updateDynamicJoy(clientX, clientY) {
 }
 
 joyZone.addEventListener("touchstart", e => {
-  if (!alive || hudEditMode || voteOpen) return;
-  e.preventDefault();
+  if (!alive || hudEditMode || voteOpen) return; e.preventDefault();
   if (joyId !== null) return;
   const t = e.changedTouches[0]; joyId = t.identifier; joyActive = true;
   placeDynamicJoy(t.clientX, t.clientY); updateDynamicJoy(t.clientX, t.clientY);
 }, { passive: false });
 joyZone.addEventListener("touchmove", e => {
-  if (!alive || !joyActive || hudEditMode || voteOpen) return;
-  e.preventDefault();
+  if (!alive || !joyActive || hudEditMode || voteOpen) return; e.preventDefault();
   for (const t of e.changedTouches) if (t.identifier === joyId) updateDynamicJoy(t.clientX, t.clientY);
 }, { passive: false });
 const endJoy = e => { for (const t of e.changedTouches) if (t.identifier === joyId) resetJoyVisual(); };
 joyZone.addEventListener("touchend", endJoy); joyZone.addEventListener("touchcancel", endJoy);
 
-function getAimSensFactor() {
-  if (scopeLevel === 1) return 0.55;
-  if (scopeLevel === 2) return 0.28;
-  return 1;
-}
+function getAimSensFactor() { return scopeLevel === 1 ? 0.55 : (scopeLevel === 2 ? 0.28 : 1); }
 
 function attachLookEvents(el) {
   if (!el) return;
@@ -2302,13 +1977,11 @@ function attachLookEvents(el) {
     }
   }, { passive: false });
   el.addEventListener("touchmove", e => {
-    if (!alive || hudEditMode || voteOpen) return;
-    e.preventDefault();
+    if (!alive || hudEditMode || voteOpen) return; e.preventDefault();
     for (const t of e.changedTouches) {
       if (t.identifier === lookId) {
         const dx = t.clientX - lastLX, dy = t.clientY - lastLY;
-        lastLX = t.clientX; lastLY = t.clientY;
-        const sf = getAimSensFactor();
+        lastLX = t.clientX; lastLY = t.clientY; const sf = getAimSensFactor();
         yaw -= dx * sens * 0.00055 * sf;
         pitch = Math.max(-1.5, Math.min(1.5, pitch - dy * sens * 0.00055 * sf));
       }
@@ -2322,8 +1995,8 @@ attachLookEvents(getInputElement());
 $("bFire").addEventListener("touchstart", e => { if (hudEditMode) return; e.preventDefault(); if (alive && !voteOpen) fire = true; }, { passive: false });
 $("bFire").addEventListener("touchend", () => { if (!hudEditMode) fire = false; });
 $("bFire").addEventListener("touchcancel", () => { if (!hudEditMode) fire = false; });
-$("bJump").addEventListener("touchstart", e => { if (hudEditMode) return; e.preventDefault(); keys.Space = 1; }, { passive: false });
-$("bJump").addEventListener("touchend", () => { if (!hudEditMode) keys.Space = 0; });
+$("bJump").addEventListener("touchstart", e => { if (hudEditMode) return; e.preventDefault(); keys[keybinds.jump] = 1; }, { passive: false });
+$("bJump").addEventListener("touchend", () => { if (!hudEditMode) keys[keybinds.jump] = 0; });
 $("bRel").addEventListener("touchstart", e => { if (hudEditMode) return; e.preventDefault(); doReload(); }, { passive: false });
 $("bWep").addEventListener("touchstart", e => { if (hudEditMode) return; e.preventDefault(); selectWeapon(curWepIdx + 1); }, { passive: false });
 $("bScope").addEventListener("touchstart", e => { if (hudEditMode) return; e.preventDefault(); if (alive && !voteOpen && curWep().id === "sniper") cycleScope(); }, { passive: false });
@@ -2338,8 +2011,7 @@ $("bPause").onclick = () => { if (hudEditMode) setHudEditMode(false); leaveSessi
 function render2DFallback() {
   ensure2DCanvas();
   if (!ctx2D || !canvas2D) return;
-  const mp = getMap(curMapId);
-  const w = canvas2D.width, h = canvas2D.height;
+  const mp = getMap(curMapId), w = canvas2D.width, h = canvas2D.height;
   ctx2D.fillStyle = hexCss(mp.sky); ctx2D.fillRect(0, 0, w, h);
   const scale = Math.min(w, h) / 42;
   ctx2D.save(); ctx2D.translate(w / 2, h / 2); ctx2D.scale(scale, scale); ctx2D.translate(-P.x, -P.z);
@@ -2352,19 +2024,19 @@ function render2DFallback() {
   if (onlineCount() < 2) {
     bots.forEach(o => {
       if (!o.g.visible || o.hp <= 0) return;
-      ctx2D.fillStyle = "#d93838"; ctx2D.beginPath(); ctx2D.arc(o.x, o.z, 0.7, 0, Math.PI * 2); ctx2D.fill();
+      ctx2D.fillStyle = "#d93838"; ctx2D.beginPath(); ctx2D.arc(o.x, o.z, o.sliding ? 0.85 : 0.7, 0, Math.PI * 2); ctx2D.fill();
     });
   }
   Object.values(opponents).forEach(op => {
     ctx2D.fillStyle = hexCss(getShirt(op.shirt).color);
-    ctx2D.beginPath(); ctx2D.arc(op.x, op.z, 0.75, 0, Math.PI * 2); ctx2D.fill();
+    ctx2D.beginPath(); ctx2D.arc(op.x, op.z, op.sliding ? 0.85 : 0.75, 0, Math.PI * 2); ctx2D.fill();
     ctx2D.strokeStyle = "#ffffff"; ctx2D.lineWidth = 0.2;
     ctx2D.beginPath(); ctx2D.moveTo(op.x, op.z); ctx2D.lineTo(op.x - Math.sin(op.yaw || 0) * 1.6, op.z - Math.cos(op.yaw || 0) * 1.6); ctx2D.stroke();
     ctx2D.fillStyle = "#14100a"; ctx2D.font = "bold 1.4px Verdana,sans-serif"; ctx2D.textAlign = "center";
     ctx2D.fillText(op.name, op.x, op.z - 1.1);
   });
   ctx2D.fillStyle = hexCss(getShirt(myShirt).color);
-  ctx2D.beginPath(); ctx2D.arc(P.x, P.z, 0.7, 0, Math.PI * 2); ctx2D.fill();
+  ctx2D.beginPath(); ctx2D.arc(P.x, P.z, slideTimer > 0 ? 0.85 : 0.7, 0, Math.PI * 2); ctx2D.fill();
   ctx2D.strokeStyle = "#ffffff"; ctx2D.lineWidth = 0.25;
   ctx2D.beginPath(); ctx2D.moveTo(P.x, P.z); ctx2D.lineTo(P.x - Math.sin(yaw) * 2.2, P.z - Math.cos(yaw) * 2.2); ctx2D.stroke();
   ctx2D.restore();
@@ -2374,17 +2046,19 @@ function renderFrame() {
   if (use2DFallback) { render2DFallback(); return; }
   if (!R || !S || !C) return;
   if (gun) {
-    gun.position.z = -0.45 - curWep().len * 0.2 + (cool > 0 ? 0.045 : 0) + (reload > 0 ? 0.11 : 0);
-    gun.rotation.x = reload > 0 ? -0.55 : kick * 1.4;
+    gun.position.z = -0.45 - curWep().len * 0.2 + (cool > 0 ? 0.045 : 0) + (reload > 0 ? 0.11 : 0) - slideAnim * 0.12;
+    gun.position.y = -0.25 - slideAnim * 0.08;
+    gun.rotation.x = (reload > 0 ? -0.55 : kick * 1.4) - slideAnim * 0.24;
+    gun.rotation.z = slideAnim * 0.22;
   }
-  const slideOffsetY = slideTimer > 0 ? -0.45 : 0;
+  const slideOffsetY = -slideAnim * 0.52;
   C.position.set(P.x, 1.6 + py + slideOffsetY, P.z);
-  C.rotation.set(pitch + kick, yaw, slideTimer > 0 ? 0.14 : 0);
+  C.rotation.set(pitch + kick, yaw, slideAnim * 0.16);
   try { R.render(S, C); } catch (_) { use2DFallback = true; render2DFallback(); }
 }
 
 function fecharMenu() {
-  closeSubModal("charModal"); closeSubModal("skinModal"); closeSubModal("attachModal");
+  closeSubModal("charModal"); closeSubModal("skinModal"); closeSubModal("attachModal"); closeSubModal("keybindModal");
   if (hudEditMode) setHudEditMode(false);
   const m = $("menu"), x = $("closeX");
   if (m) { m.classList.add("hide"); m.style.display = "none"; }
@@ -2403,10 +2077,7 @@ function fecharMenu() {
   send({ t: "join", name: playerName, wep: curWep().id, hat: myHat, shirt: myShirt, pants: myPants, skins: gunSkinsByWep });
 
   const gCycle = getGlobalCycleState(Date.now());
-  if (gCycle.phase === "vote") {
-    openMapVoteModal(false);
-    return;
-  }
+  if (gCycle.phase === "vote") { openMapVoteModal(false); return; }
 
   const inputEl = getInputElement();
   if (!isMobile && !voteOpen && inputEl && inputEl.requestPointerLock) { try { inputEl.requestPointerLock(); } catch (_) {} }
@@ -2428,23 +2099,42 @@ addEventListener("contextmenu", e => {
 });
 
 addEventListener("keydown", e => {
+  if (listeningAction) {
+    e.preventDefault();
+    keybinds[listeningAction] = e.code;
+    listeningAction = null;
+    try { localStorage.setItem("pcKeybinds", JSON.stringify(keybinds)); } catch (_) {}
+    renderKeybindModal();
+    applyScopeUI();
+    return;
+  }
   if (document.activeElement === $("nick")) return;
   keys[e.code] = 1;
   if (e.code === "Digit1") selectWeapon(0);
   else if (e.code === "Digit2") selectWeapon(1);
   else if (e.code === "Digit3") selectWeapon(2);
   else if (e.code === "Digit4") selectWeapon(3);
-  else if (e.code === "Digit5") selectWeapon(4);
-  else if (e.code === "KeyC" || e.code === "ControlLeft") triggerSlide();
-  else if (e.code === "KeyM") {
+  else if (e.code === keybinds.knife || e.code === "Digit5") selectWeapon(4);
+  else if (isSlideKey(e.code)) {
+    e.preventDefault();
+    triggerSlide();
+  } else if (isJumpKey(e.code)) {
+    e.preventDefault();
+  } else if (e.code === keybinds.attach) {
     const am = $("attachModal");
     if (am && am.classList.contains("open")) closeAttachAndResume();
     else openSubModal("attachModal");
+  } else if (e.code === keybinds.reload) {
+    doReload();
+  } else if (e.code === "KeyF") {
+    toggleFullscreen();
+  } else if ((e.code === keybinds.zoom || e.code === "KeyZ" || e.code === "KeyV") && curWep().id === "sniper") {
+    cycleScope();
+  } else if (e.code === "Tab") {
+    e.preventDefault();
+    $("tab").style.display = "block";
+    drawTab();
   }
-  else if (e.code === "KeyR") doReload();
-  else if (e.code === "KeyF") toggleFullscreen();
-  else if ((e.code === "KeyZ" || e.code === "KeyV") && curWep().id === "sniper") cycleScope();
-  else if (e.code === "Tab") { e.preventDefault(); $("tab").style.display = "block"; drawTab(); }
 });
 addEventListener("keyup", e => {
   if (document.activeElement === $("nick")) return;
@@ -2477,8 +2167,7 @@ function shoot() {
   const isSuppressed = !w.isMelee && att.supp === "suppressed";
   if (!w.isMelee) st.ammo = Math.max(0, st.ammo - 1);
   cool = w.fireRate; kick += w.kick;
-  const climb = (w.recoilPitch || 0.022) * (0.85 + Math.random() * 0.3);
-  pitch = Math.min(1.42, pitch + climb);
+  pitch = Math.min(1.42, pitch + (w.recoilPitch || 0.022) * (0.85 + Math.random() * 0.3));
   ui();
   playGunSound(w.id, 1, isSuppressed);
   send({ t: "f", wep: w.id, gunSkin: getSkinIdForWep(w.id), suppressed: isSuppressed });
@@ -2487,34 +2176,25 @@ function shoot() {
   let anyHit = false;
   const mark = (dmgShown, isHead = false, distMeters = null) => {
     showDamageCounter(dmgShown, isHead, distMeters);
-    if (anyHit) return;
-    anyHit = true;
-    $("cross").className = "h";
-    setTimeout(() => { $("cross").className = ""; }, 90);
+    if (anyHit) return; anyHit = true;
+    $("cross").className = "h"; setTimeout(() => { $("cross").className = ""; }, 90);
     snd(isHead ? 1250 : 900, 0.05, 0.08, "sine");
   };
 
-  const moving = !!(keys.KeyW || keys.KeyA || keys.KeyS || keys.KeyD || joyX || joyY);
-  const sightMult = getSightMod(att.sight).spreadMult;
-  const sp = (moving ? w.spreadMove : w.spreadStill) * sightMult;
+  const moving = !!(keys[keybinds.forward] || keys[keybinds.left] || keys[keybinds.backward] || keys[keybinds.right] || joyX || joyY);
+  const sp = (moving ? w.spreadMove : w.spreadStill) * getSightMod(att.sight).spreadMult;
 
   if (use2DFallback || typeof THREE === "undefined" || !C) {
     for (let p = 0; p < w.pellets; p++) {
-      const ang = yaw + (Math.random() - 0.5) * sp * 2.2;
-      const fx = -Math.sin(ang), fz = -Math.cos(ang);
+      const ang = yaw + (Math.random() - 0.5) * sp * 2.2, fx = -Math.sin(ang), fz = -Math.cos(ang);
       if (onlineCount() < 2) {
         for (const o of bots) {
           if (!o.g.visible || o.hp <= 0) continue;
           const dx = o.x - P.x, dz = o.z - P.z, dist = Math.hypot(dx, dz);
           if (dist > 0 && dist < w.maxRange && (dx * fx + dz * fz) / dist > 0.96) {
-            const dm = computeDistanceDamage(w.bodyDmg, dist, w);
-            const actual = Math.min(dm, o.hp);
+            const dm = computeDistanceDamage(w.bodyDmg, dist, w), actual = Math.min(dm, o.hp);
             dealt += actual; o.hp -= dm; mark(actual, false, dist);
-            if (o.hp <= 0) {
-              o.g.visible = false; o.rt = 3;
-              pushKillFeed(`${playerName} (Você)`, o.name || "Bot", false);
-              onPlayerKillConfirmed(false);
-            }
+            if (o.hp <= 0) { o.g.visible = false; o.rt = 3; pushKillFeed(`${playerName} (Você)`, o.name || "Bot", false); onPlayerKillConfirmed(false); }
             break;
           }
         }
@@ -2530,8 +2210,7 @@ function shoot() {
     return;
   }
 
-  const rc = new THREE.Raycaster();
-  rc.far = w.maxRange;
+  const rc = new THREE.Raycaster(); rc.far = w.maxRange;
   const list = [];
   if (onlineCount() < 2) bots.forEach(o => { if (o.hp > 0) list.push(...o.g.children); });
   boxes.forEach(b => { if (b.m) list.push(b.m); });
@@ -2541,20 +2220,13 @@ function shoot() {
     rc.setFromCamera(new THREE.Vector2((Math.random() - 0.5) * sp, (Math.random() - 0.5) * sp), C);
     const h = rc.intersectObjects(list)[0];
     if (!h) continue;
-    const isHead = !!h.object.userData.head;
-    const base = isHead ? w.headDmg : w.bodyDmg;
-    const dist = h.distance || 0;
-    const dm = computeDistanceDamage(base, dist, w);
+    const isHead = !!h.object.userData.head, dm = computeDistanceDamage(isHead ? w.headDmg : w.bodyDmg, h.distance || 0, w);
     if (h.object.userData.oppId) {
-      dealt += dm; send({ t: "h", d: dm, targetId: h.object.userData.oppId, head: isHead }); mark(dm, isHead, dist);
+      dealt += dm; send({ t: "h", d: dm, targetId: h.object.userData.oppId, head: isHead }); mark(dm, isHead, h.distance || 0);
     } else if (h.object.userData.bot && onlineCount() < 2) {
       const o = h.object.userData.bot, actual = Math.min(dm, o.hp);
-      dealt += actual; o.hp -= dm; mark(actual, isHead, dist);
-      if (o.hp <= 0) {
-        o.g.visible = false; o.rt = 3;
-        pushKillFeed(`${playerName} (Você)`, o.name || "Bot", isHead);
-        onPlayerKillConfirmed(isHead);
-      }
+      dealt += actual; o.hp -= dm; mark(actual, isHead, h.distance || 0);
+      if (o.hp <= 0) { o.g.visible = false; o.rt = 3; pushKillFeed(`${playerName} (Você)`, o.name || "Bot", isHead); onPlayerKillConfirmed(isHead); }
     }
   }
 }
@@ -2564,30 +2236,20 @@ function loop(now) {
   requestAnimationFrame(loop);
   const dt = Math.min((now - last) / 1000, 0.05);
   last = now;
+  updateSlideSparks(dt);
 
-  // Relógio global sincronizado para todos (2m30s partida + 60s votação de Mapa e Modo)
   const gCycle = getGlobalCycleState(Date.now());
-  if (lastCycleIndex !== -1 && gCycle.cycleIndex !== lastCycleIndex) {
-    applySynchronizedNextMap(lastCycleIndex);
-  }
+  if (lastCycleIndex !== -1 && gCycle.cycleIndex !== lastCycleIndex) applySynchronizedNextMap(lastCycleIndex);
   lastCycleIndex = gCycle.cycleIndex;
 
   if (gCycle.phase === "vote") {
-    matchTimeLeft = 0;
-    voteCountdown = gCycle.voteLeft;
-    if (!voteOpen && alive && !hudEditMode) {
-      openMapVoteModal(false);
-    }
-    if (voteOpen) {
-      if ($("voteTimer")) $("voteTimer").textContent = `${Math.max(0, Math.ceil(voteCountdown))}s`;
-    }
+    matchTimeLeft = 0; voteCountdown = gCycle.voteLeft;
+    if (!voteOpen && alive && !hudEditMode) openMapVoteModal(false);
+    if (voteOpen && $("voteTimer")) $("voteTimer").textContent = `${Math.max(0, Math.ceil(voteCountdown))}s`;
     updateMatchClockUI();
   } else {
-    matchTimeLeft = gCycle.matchLeft;
-    voteCountdown = VOTE_DURATION_SEC;
-    if (voteOpen) {
-      applySynchronizedNextMap(gCycle.cycleIndex - 1);
-    }
+    matchTimeLeft = gCycle.matchLeft; voteCountdown = VOTE_DURATION_SEC;
+    if (voteOpen) applySynchronizedNextMap(gCycle.cycleIndex - 1);
     updateMatchClockUI();
 
     if (alive && !hudEditMode) {
@@ -2595,15 +2257,18 @@ function loop(now) {
       if (slideCooldown > 0) slideCooldown = Math.max(0, slideCooldown - dt);
       if (bhopBoostTimer > 0) bhopBoostTimer = Math.max(0, bhopBoostTimer - dt);
 
+      const targetSlideAnim = slideTimer > 0 ? 1 : 0;
+      slideAnim += (targetSlideAnim - slideAnim) * Math.min(1, dt * 18);
+      if ($("slideBadge")) $("slideBadge").style.display = slideTimer > 0 ? "block" : "none";
+
       const wepSpeed = curWep().speedMult || 1.0;
       const slideMult = slideTimer > 0 ? 1.55 : 1.0;
       const bhopMult = bhopBoostTimer > 0 ? 1.32 : 1.0;
       const walkMult = (keys.ShiftLeft && slideTimer <= 0) ? 0.55 : 1.0;
-      const baseSpeed = rs > 0 ? 0 : 6.5 * wepSpeed * slideMult * bhopMult * walkMult;
-      const sp = baseSpeed * dt;
+      const sp = (rs > 0 ? 0 : 6.5 * wepSpeed * slideMult * bhopMult * walkMult) * dt;
 
-      const f = (keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0) + joyY;
-      const s = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0) + joyX;
+      const f = (keys[keybinds.forward] ? 1 : 0) - (keys[keybinds.backward] ? 1 : 0) + joyY;
+      const s = (keys[keybinds.right] ? 1 : 0) - (keys[keybinds.left] ? 1 : 0) + joyX;
       const l = Math.hypot(f, s) || 1;
       const mx = (-Math.sin(yaw) * f + Math.cos(yaw) * s) / l * sp;
       const mz = (-Math.cos(yaw) * f - Math.sin(yaw) * s) / l * sp;
@@ -2611,35 +2276,25 @@ function loop(now) {
       if (!hit(P.x + mx, P.z, 0.4)) P.x += mx;
       if (!hit(P.x, P.z + mz, 0.4)) P.z += mz;
 
-      // Pular durante o slide dá embalo extra (bunny-hop boost)
-      if (keys.Space && py === 0 && rs <= 0) {
+      if (slideTimer > 0 && Math.random() < 0.75) spawnSlideSpark(P.x, P.z, yaw);
+
+      if ((keys[keybinds.jump] || keys.Space) && py === 0 && rs <= 0) {
         vy = 6.2;
-        if (slideTimer > 0) {
-          bhopBoostTimer = 0.75;
-          slideTimer = 0;
-        }
+        if (slideTimer > 0) { bhopBoostTimer = 0.75; slideTimer = 0; }
       }
       vy -= 18 * dt; py += vy * dt;
       if (py <= 0) { py = 0; vy = 0; }
 
-      // Rei do Pedaço (KOTH): pontos contínuos dentro da zona central
       if (curGameMode === "koth" && rs <= 0 && Math.hypot(P.x, P.z) <= HILL_RADIUS) {
         kothTickAccum += dt;
-        if (kothTickAccum >= 1.0) {
-          kothTickAccum -= 1.0;
-          kothPoints += 1;
-          ui();
-        }
-      } else {
-        kothTickAccum = 0;
-      }
+        if (kothTickAccum >= 1.0) { kothTickAccum -= 1.0; kothPoints += 1; ui(); }
+      } else kothTickAccum = 0;
 
       cool -= dt;
       if (reload > 0) {
         reload -= dt;
         if (reload <= 0) {
-          const w = curWep(), st = curAmmoState(), maxMag = getEffectiveMag(w);
-          const n = Math.min(maxMag - st.ammo, st.res);
+          const w = curWep(), st = curAmmoState(), n = Math.min(getEffectiveMag(w) - st.ammo, st.res);
           st.ammo += n; st.res -= n; ui();
         }
       }
@@ -2655,44 +2310,34 @@ function loop(now) {
           o.g.visible = true;
           const dx = P.x - o.x, dz = P.z - o.z, d = Math.hypot(dx, dz) || 1;
           if (o.g.rotation) o.g.rotation.y = Math.atan2(dx, dz);
-          if ((o.st -= dt) <= 0) { o.s = -o.s; o.st = 1.5 + Math.random() * 2; }
+          if ((o.st -= dt) <= 0) { o.s = -o.s; o.st = 1.5 + Math.random() * 2; o.sliding = d > 6 && d < 15 && Math.random() < 0.35; }
           let vx = 0, vz = 0;
           if (d > 8) { vx = dx / d; vz = dz / d; } else if (d < 4.5) { vx = -dx / d; vz = -dz / d; }
           vx += -dz / d * o.s; vz += dx / d * o.s;
-          const k = 2.4 * dt;
+          const k = (o.sliding ? 3.5 : 2.4) * dt;
           if (!hit(o.x + vx * k, o.z, 0.5)) o.x += vx * k;
           if (!hit(o.x, o.z + vz * k, 0.5)) o.z += vz * k;
-          o.g.position.set(o.x, 0, o.z);
+          if (o.sliding && Math.random() < 0.45) spawnSlideSpark(o.x, o.z, Math.atan2(dx, dz));
+          o.g.position.set(o.x, o.sliding ? -0.32 : 0, o.z);
+          if (o.g.rotation) o.g.rotation.x += ((o.sliding ? -0.45 : 0) - o.g.rotation.x) * Math.min(1, dt * 14);
           if ((o.f -= dt) <= 0 && d < 28 && los(o)) {
             o.f = 0.9 + Math.random() * 0.8; snd(140, 0.15, 0.05);
             if (Math.random() < 0.35) hurt(7 + Math.floor(Math.random() * 6));
           }
         });
-      } else {
-        bots.forEach(o => { o.g.visible = false; });
-      }
+      } else bots.forEach(o => { o.g.visible = false; });
 
       if (rs > 0) {
         rs -= dt; $("dmg").style.opacity = hp <= 0 ? 0.85 : 0;
         if (rs <= 0) { respawn(); $("dmg").style.opacity = 0; }
-      } else {
-        $("dmg").style.opacity = Math.max(0, $("dmg").style.opacity - dt * 1.5);
-      }
+      } else $("dmg").style.opacity = Math.max(0, $("dmg").style.opacity - dt * 1.5);
 
       if ((sendT -= dt) <= 0) {
         sendT = 0.05;
         send({
-          t: "s",
-          x: +P.x.toFixed(2),
-          z: +P.z.toFixed(2),
-          y: +py.toFixed(2),
-          yaw: +yaw.toFixed(3),
-          pts: kothPoints,
-          wep: curWep().id,
-          hat: myHat,
-          shirt: myShirt,
-          pants: myPants,
-          skins: gunSkinsByWep
+          t: "s", x: +P.x.toFixed(2), z: +P.z.toFixed(2), y: +py.toFixed(2),
+          yaw: +yaw.toFixed(3), sliding: slideTimer > 0, pts: kothPoints,
+          wep: curWep().id, hat: myHat, shirt: myShirt, pants: myPants, skins: gunSkinsByWep
         });
       }
     }
@@ -2700,26 +2345,23 @@ function loop(now) {
 
   Object.values(opponents).forEach(op => {
     op.g.visible = true;
-    const dx = op.x - op.g.position.x;
-    const dz = op.z - op.g.position.z;
-    const moveDist = Math.hypot(dx, dz);
-
-    op.g.position.x += dx * 0.35;
-    op.g.position.z += dz * 0.35;
-    op.g.position.y = op.y;
+    const dx = op.x - op.g.position.x, dz = op.z - op.g.position.z, moveDist = Math.hypot(dx, dz);
+    const slideDrop = op.sliding ? -0.32 : 0;
+    op.g.position.x += dx * 0.35; op.g.position.z += dz * 0.35; op.g.position.y = op.y + slideDrop;
+    if (op.sliding && Math.random() < 0.4) spawnSlideSpark(op.g.position.x, op.g.position.z, op.yaw || 0);
 
     let targetYaw = null;
-    if (typeof op.yaw === "number" && !Number.isNaN(op.yaw)) {
-      targetYaw = op.yaw + Math.PI;
-    } else if (moveDist > 0.015) {
-      targetYaw = Math.atan2(dx, dz);
-    }
+    if (typeof op.yaw === "number" && !Number.isNaN(op.yaw)) targetYaw = op.yaw + Math.PI;
+    else if (moveDist > 0.015) targetYaw = Math.atan2(dx, dz);
 
-    if (op.g.rotation && typeof targetYaw === "number") {
-      let diff = targetYaw - op.g.rotation.y;
-      while (diff > Math.PI) diff -= Math.PI * 2;
-      while (diff < -Math.PI) diff += Math.PI * 2;
-      op.g.rotation.y += diff * 0.45;
+    if (op.g.rotation) {
+      if (typeof targetYaw === "number") {
+        let diff = targetYaw - op.g.rotation.y;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        op.g.rotation.y += diff * 0.45;
+      }
+      op.g.rotation.x += ((op.sliding ? -0.45 : 0) - op.g.rotation.x) * Math.min(1, dt * 14);
     }
 
     op.walkPhase = (op.walkPhase || 0) + (moveDist > 0.01 ? dt * 13 : 0);
