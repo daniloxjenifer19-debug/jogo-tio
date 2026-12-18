@@ -1499,6 +1499,90 @@ addEventListener("mouseup", () => { if (hudEditMode && dragTouchId === "mouse") 
 loadHudLayout(); applyHudLayout();
 
 function addObstacle(x, z, w, d, h, c, trimColor, kind = "cover") {
+const boostPads = [];
+let boostCooldown = 0;
+
+function addRamp(x, z, w, d, h, dirX = 0, dirZ = -1) {
+  const len = Math.hypot(dirX, dirZ) || 1;
+  const nx = dirX / len, nz = dirZ / len;
+  const r = { x, z, w, d, h, nx, nz, mesh: null, padMesh: null };
+  if (S && !use2DFallback && typeof THREE !== "undefined") {
+    const slopeAngle = Math.atan2(h, Math.max(1, d));
+    const g = new THREE.Group();
+    g.position.set(x, 0, z);
+    g.rotation.y = Math.atan2(nx, nz);
+
+    const deck = new THREE.Mesh(
+      new THREE.BoxGeometry(w, 0.24, d),
+      new THREE.MeshLambertMaterial({ color: 0xd98a2b })
+    );
+    deck.position.set(0, h * 0.5, 0);
+    deck.rotation.x = slopeAngle;
+    g.add(deck);
+
+    const stripe = new THREE.Mesh(
+      new THREE.BoxGeometry(w * 0.85, 0.05, 0.45),
+      new THREE.MeshBasicMaterial({ color: 0xffe08a })
+    );
+    stripe.position.set(0, h * 0.88, -d * 0.35);
+    stripe.rotation.x = slopeAngle;
+    g.add(stripe);
+
+    S.add(g);
+    r.mesh = g;
+  }
+  ramps.push(r);
+  return r;
+}
+
+function addBoostPad(x, z, radius = 1.65, launchVy = 11.5, boostTime = 0.9) {
+  const pad = { x, z, r: radius, launchVy, boostTime, mesh: null, ring: null };
+  if (S && !use2DFallback && typeof THREE !== "undefined") {
+    const disc = new THREE.Mesh(
+      new THREE.CylinderGeometry(radius * 0.85, radius, 0.12, 20),
+      new THREE.MeshBasicMaterial({ color: 0x5cff5c, transparent: true, opacity: 0.55 })
+    );
+    disc.position.set(x, 0.06, z);
+    S.add(disc);
+    pad.mesh = disc;
+
+    const ring = new THREE.Mesh(
+      new THREE.RingGeometry(radius * 0.88, radius, 24),
+      new THREE.MeshBasicMaterial({ color: 0xffb62e, side: THREE.DoubleSide })
+    );
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.set(x, 0.13, z);
+    S.add(ring);
+    pad.ring = ring;
+  }
+  boostPads.push(pad);
+  return pad;
+}
+
+function getRampHeightAt(x, z) {
+  let maxH = 0;
+  for (const r of ramps) {
+    const halfW = r.w * 0.5 + 0.35;
+    const halfD = r.d * 0.5 + 0.35;
+    const dx = x - r.x, dz = z - r.z;
+    // Projeta no eixo da rampa (-nz, nx) para alinhar com rotation.y = atan2(nx, nz)
+    const side = Math.abs(-r.nz * dx + r.nx * dz);
+    const forward = r.nx * dx + r.nz * dz;
+    if (side <= halfW && Math.abs(forward) <= halfD) {
+      const t = Math.max(0, Math.min(1, (forward + r.d * 0.5) / r.d));
+      const hAt = t * r.h;
+      if (hAt > maxH) maxH = hAt;
+    }
+  }
+  return maxH;
+}
+
+// Rampas e pontos de impulso iniciais na arena
+addRamp(-6.5, 4.5, 3.2, 5.2, 2.1, 0, -1);
+addRamp(6.5, -4.5, 3.2, 5.2, 2.1, 0, 1);
+addBoostPad(0, 8.5, 1.65, 11.5, 0.9);
+addBoostPad(0, -8.5, 1.65, 11.5, 0.9);
+(x, z, w, d, h, c, trimColor, kind = "cover")  
   const mp = getMap(curMapId);
   const col = kind === "wall" ? mp.wall : kind === "cover" ? mp.cover : c;
   const entry = { x1: x - w / 2, x2: x + w / 2, z1: z - d / 2, z2: z + d / 2, x, z, w, d, c: col, m: null };
