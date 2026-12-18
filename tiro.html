@@ -1182,6 +1182,7 @@ function applyWeaponVisual() {
     gun.geometry = new THREE.BoxGeometry(0.001, 0.001, 0.001);
     gunRig = buildDetailedWeaponModel(w.id, skinId, true);
     gun.add(gunRig.root);
+    gunRig.root.rotation.y = Math.PI;
     if (tex) { gun.material.map = null; gun.material.needsUpdate = true; }
     gun.position.set(0.28, -0.25, -0.45 - w.len * 0.2);
   }
