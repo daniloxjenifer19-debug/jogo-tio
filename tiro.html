@@ -2722,7 +2722,9 @@ function loop(now) {
 if (typeof ui === "function") {
     ui();
   } else if (typeof renderUI === "function") {
-    renderUI();
+   if (typeof loop === "function") {
+  requestAnimationFrame(loop);
+}
   } else if (typeof updateUI === "function") {
     updateUI();
   }
