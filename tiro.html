@@ -91,8 +91,9 @@ canvas{display:block;touch-action:none}
 #bJump{right:112px;bottom:92px;width:58px;height:58px}
 #bRel{right:28px;bottom:198px;width:58px;height:58px}
 #bWep{right:112px;bottom:164px;width:64px;height:64px;background:rgba(255,182,46,.32)}
-#bScope{right:184px;bottom:136px;width:58px;height:58px;background:rgba(92,255,92,.25);border-color:#5cff5c}
+#bScope{right:184px;bottom:136px;width:58px;height:58px;background:rgba(92,255,92,.25);border-color:#5cff5c;display:none}
 body.hud-edit #touch{display:block!important;z-index:25}
+body.hud-edit #bScope{display:flex!important}
 body.hud-edit #joyZone{display:none}
 body.hud-edit #joy,body.hud-edit .tbtn{pointer-events:auto;outline:2px dashed #5cff5c;outline-offset:3px}
 #joy.hud-sel,.tbtn.hud-sel{outline:3px solid #ffb62e!important;box-shadow:0 0 12px rgba(255,182,46,.75)}
@@ -144,19 +145,14 @@ body.hud-edit #hudBar{display:flex}
 
 <div id="menu"><div id="box">
   <h1 id="title">Tiro Rápido</h1>
-  <p id="msg">Cada partida dura 2m30s e depois abre a votação de mapa com o Top Killer da rodada.</p>
+  <p id="msg">Relógio global sincronizado (2m30s): todos entram na votação e mudam para o mesmo mapa juntos.</p>
   <p><label>Seu nome <input id="nick" type="text" maxlength="16" placeholder="Digite seu nome"></label></p>
   <div class="rowBtns">
     <button class="mbtn" type="button" onclick="openSubModal('charModal')">Menu Boneco (Roupas)</button>
     <button class="mbtn" type="button" onclick="openSubModal('skinModal')">Menu Skin Armas</button>
-    <button class="mbtn" type="button" onclick="openMapVoteModal(true)">Votar Mapa Agora</button>
+    <button class="mbtn" type="button" onclick="openMapVoteModal(true)">Ver Votação de Mapa</button>
   </div>
   <p>W A S D andar &nbsp; Mouse mirar &nbsp; Clique atirar &nbsp; Botão Direito: Zoom Sniper<br>1 2 3 4 ou Scroll trocar arma &nbsp; R recarregar<br>Espaço pular &nbsp; Shift andar &nbsp; F tela cheia &nbsp; Tab placar</p>
-  <p><label>Duração da Partida <select id="matchDurSel" class="mbtn" onchange="setMatchDuration(+this.value)">
-    <option value="120">2 minutos (02:00)</option>
-    <option value="150" selected>2 minutos e meio (02:30)</option>
-    <option value="180">3 minutos (03:00)</option>
-  </select></label></p>
   <p><label>Sensibilidade Mira <input id="sens" class="slider" type="range" min="1" max="20" step="1" value="8"> <b id="sv">8</b></label></p>
   <p><label>Sens. Analógico <input id="joySens" class="slider" type="range" min="1" max="20" step="1" value="10"> <b id="jsv">10</b></label></p>
   <div class="rowBtns">
@@ -212,18 +208,18 @@ body.hud-edit #hudBar{display:flex}
   </div>
 </div></div>
 
-<!-- MENU 3: FIM DE RODADA, QUEM FEZ MAIS KILL E VOTAÇÃO DE MAPA -->
+<!-- MENU 3: FIM DE RODADA, QUEM FEZ MAIS KILL E VOTAÇÃO DE MAPA SINCRONIZADA -->
 <div id="voteModal" class="subModal"><div class="subBox voteBox">
   <h2 id="voteTitle">Fim da Rodada — Votação de Mapa</h2>
-  <p id="voteSubtitle">O próximo mapa inicia em <b id="voteTimer">10s</b>.</p>
+  <p id="voteSubtitle">Troca sincronizada para todos em <b id="voteTimer">12s</b>.</p>
   <div class="mvpCard">
     <div id="mvpWinner" class="mvpBanner">Top Killer: —</div>
     <div id="mvpList"></div>
   </div>
-  <p><b>Vote no próximo mapa:</b></p>
+  <p><b>Vote no próximo mapa (vale para todos na sala):</b></p>
   <div id="voteMapGrid" class="voteGrid"></div>
   <div class="rowBtns">
-    <button class="mbtn active" type="button" onclick="applyVotedMapAndStart()">Iniciar Próximo Mapa Agora</button>
+    <button class="mbtn active" type="button" onclick="confirmMyVoteAndClose()">Confirmar Meu Voto</button>
   </div>
 </div></div>
 
@@ -236,52 +232,58 @@ const MAPS = [
     id: "desert",
     name: "Arena Deserto",
     desc: "Areia dourada, muralhas de pedra e caixas de suprimento.",
-    sky: 0xc9b48a,
-    ground: 0xb89a64,
-    floor: 0xc5a56d,
-    wall: 0xb59863,
-    trim: 0x8e7446,
-    cover: 0x9f8252
+    sky: 0xc9b48a, ground: 0xb89a64, floor: 0xc5a56d,
+    wall: 0xb59863, trim: 0x8e7446, cover: 0x9f8252
   },
   {
     id: "industrial",
     name: "Base Industrial",
     desc: "Concreto escuro, estruturas metálicas e cobertura média.",
-    sky: 0x6f7a85,
-    ground: 0x495057,
-    floor: 0x5c646d,
-    wall: 0x7a828c,
-    trim: 0x3b4046,
-    cover: 0x676f78
+    sky: 0x6f7a85, ground: 0x495057, floor: 0x5c646d,
+    wall: 0x7a828c, trim: 0x3b4046, cover: 0x676f78
   },
   {
     id: "outpost",
     name: "Pátio Tático",
     desc: "Piso de grama seca, barricadas militares e rotas rápidas.",
-    sky: 0x8ea88c,
-    ground: 0x5c6e46,
-    floor: 0x6d7f52,
-    wall: 0x8a846e,
-    trim: 0x4f4b3c,
-    cover: 0x7c7458
+    sky: 0x8ea88c, ground: 0x5c6e46, floor: 0x6d7f52,
+    wall: 0x8a846e, trim: 0x4f4b3c, cover: 0x7c7458
   }
 ];
 
+// Padrão global de tempo sincronizado por relógio UNIX (todos os jogadores têm o mesmo ciclo)
+const MATCH_DURATION_SEC = 150; // 2m30s de partida
+const VOTE_DURATION_SEC = 12;   // 12s de votação de mapa
+const CYCLE_DURATION_SEC = MATCH_DURATION_SEC + VOTE_DURATION_SEC;
+
 let curMapId = "desert";
-let matchDurationSec = 150; // 2m30s padrão (entre 2 e 3 minutos)
-let matchTimeLeft = matchDurationSec;
-let voteCountdown = 10;
+let matchTimeLeft = MATCH_DURATION_SEC;
+let voteCountdown = VOTE_DURATION_SEC;
 let voteOpen = false;
+let lastCycleIndex = -1;
 let myMapVote = null;
 let mapVotes = { desert: 0, industrial: 0, outpost: 0 };
 
 const getMap = id => MAPS.find(m => m.id === id) || MAPS[0];
 
-function setMatchDuration(sec) {
-  matchDurationSec = Math.max(120, Math.min(180, +sec || 150));
-  matchTimeLeft = matchDurationSec;
-  if ($("matchDurSel")) $("matchDurSel").value = String(matchDurationSec);
-  updateMatchClockUI();
+function getGlobalCycleState(nowMs = Date.now()) {
+  const nowSec = nowMs / 1000;
+  const cycleIndex = Math.floor(nowSec / CYCLE_DURATION_SEC);
+  const posInCycle = nowSec - cycleIndex * CYCLE_DURATION_SEC;
+  if (posInCycle < MATCH_DURATION_SEC) {
+    return {
+      phase: "match",
+      cycleIndex,
+      matchLeft: MATCH_DURATION_SEC - posInCycle,
+      voteLeft: VOTE_DURATION_SEC
+    };
+  }
+  return {
+    phase: "vote",
+    cycleIndex,
+    matchLeft: 0,
+    voteLeft: CYCLE_DURATION_SEC - posInCycle
+  };
 }
 
 function formatClock(sec) {
@@ -295,8 +297,13 @@ function updateMatchClockUI() {
   const el = $("matchClock");
   if (!el) return;
   const mp = getMap(curMapId);
-  el.textContent = `Tempo: ${formatClock(matchTimeLeft)} • ${mp.name}`;
-  el.style.color = matchTimeLeft <= 15 ? "#ff5c5c" : "#ffd070";
+  if (voteOpen) {
+    el.textContent = `Votação: ${formatClock(voteCountdown)} • ${mp.name}`;
+    el.style.color = "#5cff5c";
+  } else {
+    el.textContent = `Tempo: ${formatClock(matchTimeLeft)} • ${mp.name}`;
+    el.style.color = matchTimeLeft <= 15 ? "#ff5c5c" : "#ffd070";
+  }
 }
 
 function pushKillFeed(killerName, victimName, isHead = false) {
@@ -360,21 +367,23 @@ function renderVoteModal() {
       btn.innerHTML = `<strong>${mp.name}</strong><small>${mp.desc}</small><span class="voteCount">Votos: ${votes}</span>`;
       btn.onclick = () => {
         myMapVote = mp.id;
-        send({ t: "mapVote", map: mp.id });
+        send({ t: "mapVote", map: mp.id, cycle: lastCycleIndex });
         renderVoteModal();
       };
       grid.appendChild(btn);
     });
   }
-  if ($("voteTimer")) $("voteTimer").textContent = `${Math.max(1, Math.ceil(voteCountdown))}s`;
+  if ($("voteTimer")) $("voteTimer").textContent = `${Math.max(0, Math.ceil(voteCountdown))}s`;
 }
 
 function openMapVoteModal(manual = false) {
   voteOpen = true;
   fire = false;
-  voteCountdown = manual ? 12 : 10;
-  mapVotes = { desert: 0, industrial: 0, outpost: 0 };
-  if ($("voteTitle")) $("voteTitle").textContent = manual ? "Votação de Mapa" : "Tempo Encerrado — Votação de Mapa";
+  if (manual) {
+    const st = getGlobalCycleState();
+    voteCountdown = st.phase === "vote" ? st.voteLeft : VOTE_DURATION_SEC;
+  }
+  if ($("voteTitle")) $("voteTitle").textContent = manual ? "Votação de Mapa (Tempo Global)" : "Tempo Encerrado — Votação de Mapa";
   renderVoteModal();
   const m = $("voteModal");
   if (m) m.classList.add("open");
@@ -383,7 +392,21 @@ function openMapVoteModal(manual = false) {
   }
 }
 
-function pickWinningMap() {
+function confirmMyVoteAndClose() {
+  if (!myMapVote) myMapVote = curMapId;
+  send({ t: "mapVote", map: myMapVote, cycle: lastCycleIndex });
+  renderVoteModal();
+  const m = $("voteModal");
+  if (m) m.classList.remove("open");
+  if (alive && !isMobile) {
+    const inputEl = getInputElement();
+    if (inputEl && inputEl.requestPointerLock) {
+      try { inputEl.requestPointerLock(); } catch (_) {}
+    }
+  }
+}
+
+function pickWinningMap(cycleIdx) {
   let best = MAPS[0];
   let bestCount = -1;
   MAPS.forEach(mp => {
@@ -393,9 +416,9 @@ function pickWinningMap() {
       best = mp;
     }
   });
-  if (bestCount === 0 && !myMapVote) {
-    const idx = MAPS.findIndex(m => m.id === curMapId);
-    best = MAPS[(idx + 1) % MAPS.length];
+  if (bestCount <= 0) {
+    const idx = Math.abs(Number(cycleIdx) || 0) % MAPS.length;
+    best = MAPS[idx];
   }
   return best.id;
 }
@@ -422,21 +445,27 @@ function applyMapTheme(mapId) {
   updateMatchClockUI();
 }
 
-function applyVotedMapAndStart() {
-  const nextId = pickWinningMap();
+function applySynchronizedNextMap(cycleIdx, forcedMapId = null) {
+  const nextId = forcedMapId || pickWinningMap(cycleIdx);
   voteOpen = false;
   myMapVote = null;
+  mapVotes = { desert: 0, industrial: 0, outpost: 0 };
   const vm = $("voteModal");
   if (vm) vm.classList.remove("open");
   kills = 0;
   deaths = 0;
   dealt = 0;
   odealt = 0;
-  matchTimeLeft = matchDurationSec;
+  matchTimeLeft = MATCH_DURATION_SEC;
   applyMapTheme(nextId);
   respawn();
-  pushKillFeed("Arena", `Novo mapa: ${getMap(nextId).name}`, false);
-  fecharMenu();
+  pushKillFeed("Sincronizado", `Mapa: ${getMap(nextId).name}`, false);
+  if (alive && !isMobile) {
+    const inputEl = getInputElement();
+    if (inputEl && inputEl.requestPointerLock) {
+      try { inputEl.requestPointerLock(); } catch (_) {}
+    }
+  }
 }
 
 const WEAPONS = [
@@ -554,14 +583,26 @@ const curWep = () => WEAPONS[curWepIdx];
 const curAmmoState = () => wepState[curWepIdx];
 const getSkinIdForWep = wepId => gunSkinsByWep[wepId] || "default";
 
+function syncScopeButtonVisibility() {
+  const bScope = $("bScope");
+  if (!bScope) return;
+  const isSniper = curWep().id === "sniper";
+  if (document.body.classList.contains("hud-edit")) {
+    bScope.style.display = "flex";
+  } else {
+    bScope.style.display = (isSniper && alive) ? "flex" : "none";
+  }
+}
+
 function applyScopeUI() {
   const w = curWep();
+  if (w.id !== "sniper") scopeLevel = 0;
   const zooms = w.zooms || [75];
   if (scopeLevel >= zooms.length) scopeLevel = 0;
   const ov = $("scopeOverlay");
   const ln = $("scopeLines");
   const zb = $("zoomBadge");
-  if (ov) ov.className = scopeLevel === 1 ? "z1" : scopeLevel === 2 ? "z2" : "";
+  if (ov) ov.className = (w.id === "sniper" && scopeLevel === 1) ? "z1" : (w.id === "sniper" && scopeLevel === 2) ? "z2" : "";
   if (ln) ln.classList.toggle("active", scopeLevel > 0 && w.id === "sniper");
   if (zb) {
     if (w.id === "sniper") {
@@ -570,6 +611,7 @@ function applyScopeUI() {
       zb.textContent = "";
     }
   }
+  syncScopeButtonVisibility();
   if (C && !use2DFallback) {
     C.fov = zooms[scopeLevel] || 75;
     C.updateProjectionMatrix();
@@ -1260,6 +1302,7 @@ function applyHudLayout() {
       el.style.left = ""; el.style.top = ""; el.style.right = ""; el.style.bottom = "";
     }
   });
+  syncScopeButtonVisibility();
   updateHudSelectionUI();
 }
 function resizeSelectedHud(delta) {
@@ -1779,7 +1822,7 @@ function hurt(n) {
 function showMenu() {
   starting = false; scopeLevel = 0; applyScopeUI(); updateFullscreenButtons();
   $("title").textContent = (kills || deaths) ? "Jogo pausado" : "Tiro Rápido";
-  $("msg").textContent = "Cada partida dura 2m30s e depois abre a votação de mapa com o Top Killer da rodada.";
+  $("msg").textContent = "Relógio global sincronizado (2m30s): todos entram na votação e mudam para o mesmo mapa juntos.";
   $("menu").classList.remove("hide"); $("menu").style.display = "flex"; $("closeX").style.display = "flex";
   drawCharPreview(); drawSkinPreview();
 }
@@ -1806,6 +1849,7 @@ function setMobileUI(on) {
   $("bPause").style.display = on ? "block" : "none";
   $("bFsGame").style.display = on ? "block" : "none";
   $("bHudGame").style.display = on ? "block" : "none";
+  syncScopeButtonVisibility();
   updateFullscreenButtons(); applyHudLayout();
   if (!on) resetJoyVisual();
 }
@@ -1893,7 +1937,7 @@ $("bJump").addEventListener("touchstart", e => { if (hudEditMode) return; e.prev
 $("bJump").addEventListener("touchend", () => { if (!hudEditMode) keys.Space = 0; });
 $("bRel").addEventListener("touchstart", e => { if (hudEditMode) return; e.preventDefault(); doReload(); }, { passive: false });
 $("bWep").addEventListener("touchstart", e => { if (hudEditMode) return; e.preventDefault(); selectWeapon(curWepIdx + 1); }, { passive: false });
-$("bScope").addEventListener("touchstart", e => { if (hudEditMode) return; e.preventDefault(); if (alive && !voteOpen) cycleScope(); }, { passive: false });
+$("bScope").addEventListener("touchstart", e => { if (hudEditMode) return; e.preventDefault(); if (alive && !voteOpen && curWep().id === "sniper") cycleScope(); }, { passive: false });
 $("bPause").onclick = () => { if (hudEditMode) setHudEditMode(false); leaveSession(false); showMenu(); };
 
 function render2DFallback() {
@@ -1974,7 +2018,7 @@ document.addEventListener("pointerlockchange", () => {
 });
 
 addEventListener("contextmenu", e => {
-  if (alive && !hudEditMode && !voteOpen) { e.preventDefault(); cycleScope(); }
+  if (alive && !hudEditMode && !voteOpen && curWep().id === "sniper") { e.preventDefault(); cycleScope(); }
 });
 
 addEventListener("keydown", e => {
@@ -1986,7 +2030,7 @@ addEventListener("keydown", e => {
   else if (e.code === "Digit4") selectWeapon(3);
   else if (e.code === "KeyR") doReload();
   else if (e.code === "KeyF") toggleFullscreen();
-  else if (e.code === "KeyZ" || e.code === "KeyV") cycleScope();
+  else if ((e.code === "KeyZ" || e.code === "KeyV") && curWep().id === "sniper") cycleScope();
   else if (e.code === "Tab") { e.preventDefault(); $("tab").style.display = "block"; drawTab(); }
 });
 addEventListener("keyup", e => {
@@ -1998,7 +2042,7 @@ addEventListener("wheel", e => { if (alive && !voteOpen) selectWeapon(curWepIdx 
 addEventListener("mousedown", e => {
   if (!alive || hudEditMode || voteOpen) return;
   if (e.button === 0) fire = true;
-  else if (e.button === 2) { e.preventDefault(); cycleScope(); }
+  else if (e.button === 2 && curWep().id === "sniper") { e.preventDefault(); cycleScope(); }
 });
 addEventListener("mouseup", e => { if (e.button === 0) fire = false; });
 addEventListener("mousemove", e => {
@@ -2104,92 +2148,105 @@ function loop(now) {
   const dt = Math.min((now - last) / 1000, 0.05);
   last = now;
 
-  if (voteOpen) {
-    voteCountdown -= dt;
-    if ($("voteTimer")) $("voteTimer").textContent = `${Math.max(0, Math.ceil(voteCountdown))}s`;
-    if (voteCountdown <= 0) {
-      applyVotedMapAndStart();
-    }
-  } else if (alive && !hudEditMode) {
-    matchTimeLeft -= dt;
-    updateMatchClockUI();
-    if (matchTimeLeft <= 0) {
-      matchTimeLeft = 0;
-      updateMatchClockUI();
+  // Relógio global sincronizado para todos
+  const gCycle = getGlobalCycleState(Date.now());
+  if (lastCycleIndex !== -1 && gCycle.cycleIndex !== lastCycleIndex) {
+    applySynchronizedNextMap(lastCycleIndex);
+  }
+  lastCycleIndex = gCycle.cycleIndex;
+
+  if (gCycle.phase === "vote") {
+    matchTimeLeft = 0;
+    voteCountdown = gCycle.voteLeft;
+    if (!voteOpen && alive && !hudEditMode) {
       openMapVoteModal(false);
     }
-
-    const sp = (rs > 0 ? 0 : keys.ShiftLeft ? 3 : 6.5) * dt;
-    const f = (keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0) + joyY;
-    const s = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0) + joyX;
-    const l = Math.hypot(f, s) || 1;
-    const mx = (-Math.sin(yaw) * f + Math.cos(yaw) * s) / l * sp;
-    const mz = (-Math.cos(yaw) * f - Math.sin(yaw) * s) / l * sp;
-
-    if (!hit(P.x + mx, P.z, 0.4)) P.x += mx;
-    if (!hit(P.x, P.z + mz, 0.4)) P.z += mz;
-    if (keys.Space && py === 0 && rs <= 0) vy = 6;
-    vy -= 18 * dt; py += vy * dt;
-    if (py <= 0) { py = 0; vy = 0; }
-
-    cool -= dt;
-    if (reload > 0) {
-      reload -= dt;
-      if (reload <= 0) {
-        const w = curWep(), st = curAmmoState(), n = Math.min(w.mag - st.ammo, st.res);
-        st.ammo += n; st.res -= n; ui();
-      }
+    if (voteOpen) {
+      if ($("voteTimer")) $("voteTimer").textContent = `${Math.max(0, Math.ceil(voteCountdown))}s`;
     }
-    if (fire && rs <= 0 && cool <= 0 && reload <= 0) {
-      if (curAmmoState().ammo > 0) shoot();
-      else doReload();
+    updateMatchClockUI();
+  } else {
+    matchTimeLeft = gCycle.matchLeft;
+    voteCountdown = VOTE_DURATION_SEC;
+    if (voteOpen) {
+      // Caso o ciclo de votação tenha encerrado e voltado para partida
+      applySynchronizedNextMap(gCycle.cycleIndex - 1);
     }
-    kick *= Math.pow(0.001, dt);
+    updateMatchClockUI();
 
-    if (onlineCount() < 2) {
-      bots.forEach(o => {
-        if (o.hp <= 0) { o.g.visible = false; if ((o.rt -= dt) <= 0) spawnBot(o); return; }
-        o.g.visible = true;
-        const dx = P.x - o.x, dz = P.z - o.z, d = Math.hypot(dx, dz) || 1;
-        if (o.g.rotation) o.g.rotation.y = Math.atan2(dx, dz);
-        if ((o.st -= dt) <= 0) { o.s = -o.s; o.st = 1.5 + Math.random() * 2; }
-        let vx = 0, vz = 0;
-        if (d > 8) { vx = dx / d; vz = dz / d; } else if (d < 4.5) { vx = -dx / d; vz = -dz / d; }
-        vx += -dz / d * o.s; vz += dx / d * o.s;
-        const k = 2.4 * dt;
-        if (!hit(o.x + vx * k, o.z, 0.5)) o.x += vx * k;
-        if (!hit(o.x, o.z + vz * k, 0.5)) o.z += vz * k;
-        o.g.position.set(o.x, 0, o.z);
-        if ((o.f -= dt) <= 0 && d < 28 && los(o)) {
-          o.f = 0.9 + Math.random() * 0.8; snd(140, 0.15, 0.05);
-          if (Math.random() < 0.35) hurt(7 + Math.floor(Math.random() * 6));
+    if (alive && !hudEditMode) {
+      const sp = (rs > 0 ? 0 : keys.ShiftLeft ? 3 : 6.5) * dt;
+      const f = (keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0) + joyY;
+      const s = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0) + joyX;
+      const l = Math.hypot(f, s) || 1;
+      const mx = (-Math.sin(yaw) * f + Math.cos(yaw) * s) / l * sp;
+      const mz = (-Math.cos(yaw) * f - Math.sin(yaw) * s) / l * sp;
+
+      if (!hit(P.x + mx, P.z, 0.4)) P.x += mx;
+      if (!hit(P.x, P.z + mz, 0.4)) P.z += mz;
+      if (keys.Space && py === 0 && rs <= 0) vy = 6;
+      vy -= 18 * dt; py += vy * dt;
+      if (py <= 0) { py = 0; vy = 0; }
+
+      cool -= dt;
+      if (reload > 0) {
+        reload -= dt;
+        if (reload <= 0) {
+          const w = curWep(), st = curAmmoState(), n = Math.min(w.mag - st.ammo, st.res);
+          st.ammo += n; st.res -= n; ui();
         }
-      });
-    } else {
-      bots.forEach(o => { o.g.visible = false; });
-    }
+      }
+      if (fire && rs <= 0 && cool <= 0 && reload <= 0) {
+        if (curAmmoState().ammo > 0) shoot();
+        else doReload();
+      }
+      kick *= Math.pow(0.001, dt);
 
-    if (rs > 0) {
-      rs -= dt; $("dmg").style.opacity = hp <= 0 ? 0.85 : 0;
-      if (rs <= 0) { respawn(); $("dmg").style.opacity = 0; }
-    } else {
-      $("dmg").style.opacity = Math.max(0, $("dmg").style.opacity - dt * 1.5);
-    }
+      if (onlineCount() < 2) {
+        bots.forEach(o => {
+          if (o.hp <= 0) { o.g.visible = false; if ((o.rt -= dt) <= 0) spawnBot(o); return; }
+          o.g.visible = true;
+          const dx = P.x - o.x, dz = P.z - o.z, d = Math.hypot(dx, dz) || 1;
+          if (o.g.rotation) o.g.rotation.y = Math.atan2(dx, dz);
+          if ((o.st -= dt) <= 0) { o.s = -o.s; o.st = 1.5 + Math.random() * 2; }
+          let vx = 0, vz = 0;
+          if (d > 8) { vx = dx / d; vz = dz / d; } else if (d < 4.5) { vx = -dx / d; vz = -dz / d; }
+          vx += -dz / d * o.s; vz += dx / d * o.s;
+          const k = 2.4 * dt;
+          if (!hit(o.x + vx * k, o.z, 0.5)) o.x += vx * k;
+          if (!hit(o.x, o.z + vz * k, 0.5)) o.z += vz * k;
+          o.g.position.set(o.x, 0, o.z);
+          if ((o.f -= dt) <= 0 && d < 28 && los(o)) {
+            o.f = 0.9 + Math.random() * 0.8; snd(140, 0.15, 0.05);
+            if (Math.random() < 0.35) hurt(7 + Math.floor(Math.random() * 6));
+          }
+        });
+      } else {
+        bots.forEach(o => { o.g.visible = false; });
+      }
 
-    if ((sendT -= dt) <= 0) {
-      sendT = 0.05;
-      send({
-        t: "s",
-        x: +P.x.toFixed(2),
-        z: +P.z.toFixed(2),
-        y: +py.toFixed(2),
-        yaw: +yaw.toFixed(3),
-        wep: curWep().id,
-        hat: myHat,
-        shirt: myShirt,
-        pants: myPants,
-        skins: gunSkinsByWep
-      });
+      if (rs > 0) {
+        rs -= dt; $("dmg").style.opacity = hp <= 0 ? 0.85 : 0;
+        if (rs <= 0) { respawn(); $("dmg").style.opacity = 0; }
+      } else {
+        $("dmg").style.opacity = Math.max(0, $("dmg").style.opacity - dt * 1.5);
+      }
+
+      if ((sendT -= dt) <= 0) {
+        sendT = 0.05;
+        send({
+          t: "s",
+          x: +P.x.toFixed(2),
+          z: +P.z.toFixed(2),
+          y: +py.toFixed(2),
+          yaw: +yaw.toFixed(3),
+          wep: curWep().id,
+          hat: myHat,
+          shirt: myShirt,
+          pants: myPants,
+          skins: gunSkinsByWep
+        });
+      }
     }
   }
 
