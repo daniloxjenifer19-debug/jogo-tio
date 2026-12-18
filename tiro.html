@@ -265,8 +265,14 @@ body.hud-edit #hudBar{display:flex}
   </div>
 </div></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
 const $ = id => document.getElementById(id);
+
+// ---- Estado do joystick (declarado cedo para evitar "joyActive is not defined") ----
+let joyX = 0, joyY = 0, joyId = null, joyActive = false, joyOriginX = 0, joyOriginY = 0;
+let lookId = null, lastLX = 0, lastLY = 0;
+const JOY_MAX_R = 40;
 
 const DEFAULT_KEYBINDS = {
   forward: "KeyW",
@@ -1228,7 +1234,7 @@ function buildRealisticCharacterGroup(attachTarget, shirtHex, pantsHex, skinTone
     attachTarget(m); g.add(m); return m;
   }
 
-  const pObj = getPants(Object.values(PANTS).find(p => p.color === pantsHex)?.id || "charcoal");
+  const pObj = getPants(PANTS.find(p => p.color === pantsHex)?.id || "charcoal");
   const legMat = pObj.isShort ? skinMat : pantsMat, legSpread = isFem ? 0.12 : 0.15;
 
   part(new THREE.CylinderGeometry(isFem ? 0.095 : 0.115, isFem ? 0.085 : 0.10, 0.34, 10), pantsMat, -legSpread, 0.72, 0);
@@ -1498,17 +1504,15 @@ addEventListener("mouseup", () => { if (hudEditMode && dragTouchId === "mouse") 
 
 loadHudLayout(); applyHudLayout();
 
-function addObstacle(x, z, w, d, h, c, trimColor, kind = "cover") {
-  
-}
-
+// ---- Rampas e boost pads ----
 const ramps = [];
 const boostPads = [];
 let boostCooldown = 0;
 
 function addRamp(x, z, w, d, h, dirX = 0, dirZ = -1) {
+  const len = Math.hypot(dirX, dirZ) || 1;
   const nx = dirX / len, nz = dirZ / len;
-  const r = { x, z, w, d, h, nx, nz, mesh: null, padMesh: null };
+  const r = { x, z, w, d, h, nx, nz, mesh: null };
   if (S && !use2DFallback && typeof THREE !== "undefined") {
     const slopeAngle = Math.atan2(h, Math.max(1, d));
     const g = new THREE.Group();
@@ -1516,26 +1520,26 @@ function addRamp(x, z, w, d, h, dirX = 0, dirZ = -1) {
     g.rotation.y = Math.atan2(nx, nz);
 
     const deck = new THREE.Mesh(
-      new THREE.BoxGeometry(w, 0.24, d),
+      new THREE.BoxGeometry(w, 0.24, Math.hypot(d, h)),
       new THREE.MeshLambertMaterial({ color: 0xd98a2b })
     );
     deck.position.set(0, h * 0.5, 0);
-    deck.rotation.x = slopeAngle;
+    deck.rotation.x = -slopeAngle;
     g.add(deck);
 
     const stripe = new THREE.Mesh(
       new THREE.BoxGeometry(w * 0.85, 0.05, 0.45),
       new THREE.MeshLambertMaterial({ color: 0x5cff5c })
     );
-    stripe.position.set(0, h * 0.5, 0);
+    stripe.position.set(0, h * 0.5 + 0.14, 0);
     g.add(stripe);
-    ramps.push(r);
+
+    S.add(g);
+    r.mesh = g;
+  }
+  ramps.push(r);
   return r;
 }
-
-const ramps = [];
-const boostPads = [];
-let boostCooldown = 0;
 
 function addBoostPad(x, z, radius = 1.65, launchVy = 11.5, boostTime = 0.9) {
   const pad = { x, z, r: radius, launchVy, boostTime, mesh: null, ring: null };
@@ -1674,7 +1678,7 @@ function randomSpawn() {
 }
 
 function createBotGroup(o) {
-  if (!S || use2DFallback) return { position: { x: 0, y: 0, z: 0 }, rotation: { y: 0, x: 0 }, visible: true, children: [] };
+  if (!S || use2DFallback) return { position: { x: 0, y: 0, z: 0, set(a, b, c) { this.x = a; this.y = b; this.z = c; } }, rotation: { y: 0, x: 0 }, visible: true, children: [] };
   const built = buildRealisticCharacterGroup(m => { m.userData.bot = o; }, 0x7c2828, 0x2a2c2e, 0x7d5338, HATS[2]);
   S.add(built.group);
   return built.group;
@@ -1961,7 +1965,7 @@ function snd(f, d, v, type) {
     const ctx = getAudioCtx(), t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
     o.type = type || "square"; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(40, t + d);
     g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + d);
-    o.connect(g); g.connect(ctx.destination); o.start(t); osc.stop(t + d);
+    o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + d);
   } catch (_) {}
 }
 
@@ -2014,7 +2018,7 @@ const ui = () => {
 };
 
 function drawTab() {
-  const row = (n, k, m, d) => "<tr><td>" + n + "</td><td>" + k + "</td><td>" + m + "</td><td>" + d + "</td></tr>";
+  const row = (n, k, m, d) => "<tr><td>" + escapeHtml(n) + "</td><td>" + k + "</td><td>" + m + "</td><td>" + d + "</td></tr>";
   const myPts = kills + (curGameMode === "koth" ? kothPoints : 0);
   let html = "<table><tr><th>Jogador</th><th>Pts/Abates</th><th>Mortes</th><th>Dano</th></tr>" + row(playerName + " (Você)", myPts, deaths, dealt);
   Object.values(opponents).forEach(op => { html += row(op.name, (op.kills || 0) + (op.pts || 0), op.deaths || 0, "-"); });
@@ -2057,9 +2061,6 @@ addEventListener("pagehide", () => leaveSession(true));
 addEventListener("beforeunload", () => leaveSession(true));
 
 const isMobile = ("ontouchstart" in window) || navigator.maxTouchPoints > 0;
-let joyX = 0, joyY = 0, joyId = null, joyActive = false, joyOriginX = 0, joyOriginY = 0;
-let lookId = null, lastLX = 0, lastLY = 0;
-const JOY_MAX_R = 40;
 
 function setMobileUI(on) {
   if (!isMobile) return;
@@ -2590,12 +2591,25 @@ function loop(now) {
 
       if (slideTimer > 0 && Math.random() < 0.75) spawnSlideSpark(P.x, P.z, yaw);
 
-      if ((keys[keybinds.jump] || keys.Space) && py === 0 && rs <= 0) {
+      const rampH = getRampHeightAt(P.x, P.z);
+      if ((keys[keybinds.jump] || keys.Space) && py <= rampH + 0.02 && rs <= 0) {
         vy = 6.2;
         if (slideTimer > 0) { bhopBoostTimer = 0.75; slideTimer = 0; }
       }
       vy -= 18 * dt; py += vy * dt;
-      if (py <= 0) { py = 0; vy = 0; }
+      const groundY = getRampHeightAt(P.x, P.z);
+      if (py <= groundY) { py = groundY; vy = 0; }
+
+      if (boostCooldown > 0) boostCooldown -= dt;
+      if (boostCooldown <= 0 && py <= groundY + 0.05) {
+        for (const pad of boostPads) {
+          if (Math.hypot(P.x - pad.x, P.z - pad.z) <= pad.r) {
+            vy = pad.launchVy; bhopBoostTimer = pad.boostTime; boostCooldown = 0.6;
+            snd(420, 0.15, 0.06, "triangle");
+            break;
+          }
+        }
+      }
 
       if (curGameMode === "koth" && rs <= 0 && Math.hypot(P.x, P.z) <= HILL_RADIUS) {
         kothTickAccum += dt;
@@ -2718,25 +2732,9 @@ function loop(now) {
   if ($("tab").style.display === "block") drawTab();
   renderFrame();
 }
-}
-if (typeof ui === "function") {
-  ui();
-} else if (typeof renderUI === "function") {
-  renderUI();
-} else if (typeof updateUI === "function") {
-  updateUI();
-}
 
-const mainLoop =
-  typeof window !== "undefined" && typeof window.loop === "function"
-    ? window.loop
-    : null;
-
-if (mainLoop) {
-  requestAnimationFrame(mainLoop);
-}
+ui();
+requestAnimationFrame(loop);
 </script>
 </body>
 </html>
-
-
