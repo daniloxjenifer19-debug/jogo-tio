@@ -145,7 +145,7 @@ body.hud-edit #hudBar{display:flex}
 
 <div id="menu"><div id="box">
   <h1 id="title">Tiro Rápido</h1>
-  <p id="msg">Relógio global sincronizado (2m30s): todos entram na votação e mudam para o mesmo mapa juntos.</p>
+  <p id="msg">Relógio global sincronizado (2m30s partida + 33s votação): todos entram e trocam de mapa juntos.</p>
   <p><label>Seu nome <input id="nick" type="text" maxlength="16" placeholder="Digite seu nome"></label></p>
   <div class="rowBtns">
     <button class="mbtn" type="button" onclick="openSubModal('charModal')">Menu Boneco (Roupas)</button>
@@ -208,10 +208,10 @@ body.hud-edit #hudBar{display:flex}
   </div>
 </div></div>
 
-<!-- MENU 3: FIM DE RODADA, QUEM FEZ MAIS KILL E VOTAÇÃO DE MAPA SINCRONIZADA -->
+<!-- MENU 3: FIM DE RODADA, QUEM FEZ MAIS KILL E VOTAÇÃO DE MAPA (33s) -->
 <div id="voteModal" class="subModal"><div class="subBox voteBox">
-  <h2 id="voteTitle">Fim da Rodada — Votação de Mapa</h2>
-  <p id="voteSubtitle">Troca sincronizada para todos em <b id="voteTimer">12s</b>.</p>
+  <h2 id="voteTitle">Votação de Mapa (33s)</h2>
+  <p id="voteSubtitle">Troca sincronizada para todos em <b id="voteTimer">33s</b>.</p>
   <div class="mvpCard">
     <div id="mvpWinner" class="mvpBanner">Top Killer: —</div>
     <div id="mvpList"></div>
@@ -251,9 +251,9 @@ const MAPS = [
   }
 ];
 
-// Padrão global de tempo sincronizado por relógio UNIX (todos os jogadores têm o mesmo ciclo)
-const MATCH_DURATION_SEC = 150; // 2m30s de partida
-const VOTE_DURATION_SEC = 12;   // 12s de votação de mapa
+// Relógio global sincronizado: 2m30s de partida + 33s fixos de votação para todos
+const MATCH_DURATION_SEC = 150;
+const VOTE_DURATION_SEC = 33;
 const CYCLE_DURATION_SEC = MATCH_DURATION_SEC + VOTE_DURATION_SEC;
 
 let curMapId = "desert";
@@ -379,11 +379,9 @@ function renderVoteModal() {
 function openMapVoteModal(manual = false) {
   voteOpen = true;
   fire = false;
-  if (manual) {
-    const st = getGlobalCycleState();
-    voteCountdown = st.phase === "vote" ? st.voteLeft : VOTE_DURATION_SEC;
-  }
-  if ($("voteTitle")) $("voteTitle").textContent = manual ? "Votação de Mapa (Tempo Global)" : "Tempo Encerrado — Votação de Mapa";
+  const st = getGlobalCycleState();
+  voteCountdown = st.phase === "vote" ? st.voteLeft : VOTE_DURATION_SEC;
+  if ($("voteTitle")) $("voteTitle").textContent = manual ? "Votação de Mapa (33s Sincronizados)" : "Votação de Mapa (33s)";
   renderVoteModal();
   const m = $("voteModal");
   if (m) m.classList.add("open");
@@ -1822,7 +1820,7 @@ function hurt(n) {
 function showMenu() {
   starting = false; scopeLevel = 0; applyScopeUI(); updateFullscreenButtons();
   $("title").textContent = (kills || deaths) ? "Jogo pausado" : "Tiro Rápido";
-  $("msg").textContent = "Relógio global sincronizado (2m30s): todos entram na votação e mudam para o mesmo mapa juntos.";
+  $("msg").textContent = "Relógio global sincronizado (2m30s partida + 33s votação): todos entram e trocam de mapa juntos.";
   $("menu").classList.remove("hide"); $("menu").style.display = "flex"; $("closeX").style.display = "flex";
   drawCharPreview(); drawSkinPreview();
 }
@@ -2002,6 +2000,12 @@ function fecharMenu() {
   syncViewport(); setMobileUI(true); applyWeaponVisual(); updateModeLabel(); updateMatchClockUI(); renderFrame();
   send({ t: "join", name: playerName, wep: curWep().id, hat: myHat, shirt: myShirt, pants: myPants, skins: gunSkinsByWep });
 
+  const gCycle = getGlobalCycleState(Date.now());
+  if (gCycle.phase === "vote") {
+    openMapVoteModal(false);
+    return;
+  }
+
   const inputEl = getInputElement();
   if (!isMobile && !voteOpen && inputEl && inputEl.requestPointerLock) { try { inputEl.requestPointerLock(); } catch (_) {} }
 }
@@ -2148,7 +2152,7 @@ function loop(now) {
   const dt = Math.min((now - last) / 1000, 0.05);
   last = now;
 
-  // Relógio global sincronizado para todos
+  // Relógio global sincronizado para todos (mesmo com bots ou entrando no meio)
   const gCycle = getGlobalCycleState(Date.now());
   if (lastCycleIndex !== -1 && gCycle.cycleIndex !== lastCycleIndex) {
     applySynchronizedNextMap(lastCycleIndex);
@@ -2169,7 +2173,6 @@ function loop(now) {
     matchTimeLeft = gCycle.matchLeft;
     voteCountdown = VOTE_DURATION_SEC;
     if (voteOpen) {
-      // Caso o ciclo de votação tenha encerrado e voltado para partida
       applySynchronizedNextMap(gCycle.cycleIndex - 1);
     }
     updateMatchClockUI();
@@ -2260,11 +2263,13 @@ function loop(now) {
     op.g.position.z += dz * 0.35;
     op.g.position.y = op.y;
 
+    // A câmera olha para (-sin(yaw), -cos(yaw)), enquanto a frente do modelo (+Z) aponta para (+sin(rotY), +cos(rotY)).
+    // Somando Math.PI garante que quem olha na direção do jogador fique virado de frente para ele, sem ficar ao contrário.
     let targetYaw = null;
     if (typeof op.yaw === "number" && !Number.isNaN(op.yaw)) {
-      targetYaw = op.yaw;
+      targetYaw = op.yaw + Math.PI;
     } else if (moveDist > 0.015) {
-      targetYaw = Math.atan2(-dx, -dz);
+      targetYaw = Math.atan2(dx, dz);
     }
 
     if (op.g.rotation && typeof targetYaw === "number") {
