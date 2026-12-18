@@ -14,7 +14,7 @@ canvas{display:block;touch-action:none}
 #scopeLines.active{display:block}
 #scopeLines::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(92,255,92,.45)}
 #scopeLines::after{content:"";position:absolute;top:0;bottom:0;left:50%;width:1px;background:rgba(92,255,92,.45)}
-#zoomBadge{position:fixed;top:64px;left:16px;font-size:12px;color:#5cff5c;text-shadow:0 0 4px #000;pointer-events:none;z-index:6}
+#zoomBadge{position:fixed;top:74px;left:16px;font-size:12px;color:#5cff5c;text-shadow:0 0 4px #000;pointer-events:none;z-index:6}
 #hud{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:flex-end;padding:14px 26px;font-size:34px;font-weight:bold;pointer-events:none;text-shadow:0 0 6px #000;z-index:6}
 #hud small{display:block;font-size:12px;font-weight:normal;opacity:.8}
 #hud div:nth-child(2){text-align:center}
@@ -34,15 +34,16 @@ canvas{display:block;touch-action:none}
 #dmg{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(transparent 40%,#c00 130%);z-index:4}
 #mode{position:fixed;top:12px;left:16px;font-size:13px;text-shadow:0 0 4px #000;pointer-events:none;z-index:6}
 #matchClock{position:fixed;top:32px;left:16px;font-size:14px;font-weight:bold;color:#ffd070;text-shadow:0 0 5px #000;pointer-events:none;z-index:6}
+#modeStatus{position:fixed;top:52px;left:16px;font-size:12px;font-weight:bold;color:#5cff5c;text-shadow:0 0 4px #000;pointer-events:none;z-index:6}
 #killFeed{position:fixed;top:12px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:5px;align-items:center;pointer-events:none;z-index:11;max-width:92vw}
 .kfItem{background:rgba(20,16,10,.86);border:1px solid rgba(255,182,46,.75);color:#fff2d6;padding:4px 11px;border-radius:6px;font-size:12px;font-weight:bold;text-shadow:0 1px 2px #000;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.45)}
 .kfItem .killer{color:#5cff5c}
 .kfItem .victim{color:#ff5c5c}
 .kfItem .tag{color:#ff4747;margin-left:4px;font-size:11px}
-#top{position:fixed;top:54px;left:50%;transform:translateX(-50%);display:none;text-align:center;font-weight:bold;font-size:17px;text-shadow:0 0 6px #000;pointer-events:none;z-index:6}
+#top{position:fixed;top:74px;left:50%;transform:translateX(-50%);display:none;text-align:center;font-weight:bold;font-size:17px;text-shadow:0 0 6px #000;pointer-events:none;z-index:6}
 #top small{display:block;font-size:11px;font-weight:normal;opacity:.85}
 #banner{position:fixed;top:30%;left:0;right:0;text-align:center;font-size:28px;font-weight:bold;text-shadow:0 0 8px #000;pointer-events:none;display:none;z-index:9}
-#tab{position:fixed;top:18%;left:50%;transform:translateX(-50%);display:none;min-width:440px;max-width:92vw;padding:14px 18px;background:rgba(20,16,10,.88);border:1px solid #ffb62e;font-size:15px;z-index:9}
+#tab{position:fixed;top:18%;left:50%;transform:translateX(-50%);display:none;min-width:460px;max-width:92vw;padding:14px 18px;background:rgba(20,16,10,.88);border:1px solid #ffb62e;font-size:15px;z-index:9}
 #tab table{width:100%;border-collapse:collapse}
 #tab th,#tab td{padding:6px 10px;text-align:right}
 #tab th:first-child,#tab td:first-child{text-align:left}
@@ -53,16 +54,16 @@ canvas{display:block;touch-action:none}
 .subModal{display:none;z-index:26}
 .subModal.open{display:flex}
 #menu.hide{display:none!important}
-#box{position:relative;max-width:470px;width:92vw;margin:16px;padding:22px 26px;background:#2a2318;border:2px solid #ffb62e;max-height:88vh;overflow-y:auto;box-sizing:border-box}
-.subBox{position:relative;max-width:750px;width:94vw;margin:16px;padding:22px 24px;background:#2a2318;border:2px solid #ffb62e;max-height:88vh;overflow-y:auto;box-sizing:border-box}
-.voteBox{max-width:560px}
+#box{position:relative;max-width:480px;width:92vw;margin:16px;padding:22px 26px;background:#2a2318;border:2px solid #ffb62e;max-height:88vh;overflow-y:auto;box-sizing:border-box}
+.subBox{position:relative;max-width:760px;width:94vw;margin:16px;padding:22px 24px;background:#2a2318;border:2px solid #ffb62e;max-height:88vh;overflow-y:auto;box-sizing:border-box}
+.voteBox{max-width:620px}
 .mvpCard{background:#1a1712;border:1px solid #ffb62e;border-radius:8px;padding:12px 14px;margin:10px 0 14px}
 .mvpBanner{font-size:16px;font-weight:bold;color:#5cff5c;margin-bottom:8px}
-.voteGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
-.voteCard{background:#1a1712;border:1px solid #8c6d32;border-radius:8px;padding:12px;color:#e8d9b8;text-align:left;cursor:pointer;touch-action:manipulation;font-family:Verdana,sans-serif}
+.voteGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px;margin:10px 0 14px}
+.voteCard{background:#1a1712;border:1px solid #8c6d32;border-radius:8px;padding:11px;color:#e8d9b8;text-align:left;cursor:pointer;touch-action:manipulation;font-family:Verdana,sans-serif}
 .voteCard:hover{border-color:#ffb62e}
 .voteCard.voted{border-color:#5cff5c;background:#222c1d;color:#fff}
-.voteCard strong{display:block;font-size:14px;color:#ffb62e;margin-bottom:4px}
+.voteCard strong{display:block;font-size:13px;color:#ffb62e;margin-bottom:4px}
 .voteCard small{display:block;font-size:11px;color:#d8c7a3;margin-bottom:6px}
 .voteCount{display:inline-block;font-size:12px;font-weight:bold;color:#5cff5c}
 .modalSplit{display:flex;gap:18px;align-items:stretch;flex-wrap:wrap}
@@ -86,12 +87,14 @@ canvas{display:block;touch-action:none}
 #joyZone{position:fixed;left:0;top:0;width:55%;height:100%;pointer-events:auto;touch-action:none}
 #joy{position:fixed;left:22px;bottom:86px;width:120px;height:120px;border-radius:50%;background:rgba(255,182,46,.15);border:2px solid rgba(255,182,46,.55);pointer-events:none;touch-action:none;transition:opacity .12s;transform-origin:center center}
 #knob{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(255,182,46,.7)}
-.tbtn{position:fixed;border-radius:50%;background:rgba(255,182,46,.25);border:2px solid #ffb62e;color:#fff;font:bold 13px Verdana,sans-serif;pointer-events:auto;touch-action:none;display:flex;align-items:center;justify-content:center;transform-origin:center center}
+.tbtn{position:fixed;border-radius:50%;background:rgba(255,182,46,.25);border:2px solid #ffb62e;color:#fff;font:bold 12px Verdana,sans-serif;pointer-events:auto;touch-action:none;display:flex;align-items:center;justify-content:center;transform-origin:center center}
 #bFire{right:24px;bottom:110px;width:78px;height:78px;background:rgba(255,64,64,.45);border-color:#ff4040}
 #bJump{right:112px;bottom:92px;width:58px;height:58px}
 #bRel{right:28px;bottom:198px;width:58px;height:58px}
 #bWep{right:112px;bottom:164px;width:64px;height:64px;background:rgba(255,182,46,.32)}
 #bScope{right:184px;bottom:136px;width:58px;height:58px;background:rgba(92,255,92,.25);border-color:#5cff5c;display:none}
+#bSlide{right:184px;bottom:74px;width:56px;height:56px;background:rgba(255,182,46,.28);border-color:#ffd070}
+#bKnife{right:184px;bottom:198px;width:56px;height:56px;background:rgba(255,92,92,.32);border-color:#ff5c5c}
 body.hud-edit #touch{display:block!important;z-index:25}
 body.hud-edit #bScope{display:flex!important}
 body.hud-edit #joyZone{display:none}
@@ -113,12 +116,13 @@ body.hud-edit #hudBar{display:flex}
 <div id="dmg"></div>
 <div id="mode">Contra bots</div>
 <div id="matchClock">Tempo: 02:30 • Arena Deserto</div>
+<div id="modeStatus">Modo: Todos contra Todos (FFA)</div>
 <div id="zoomBadge"></div>
 <div id="killFeed"></div>
 <div id="top"></div><div id="banner"></div><div id="tab"></div>
 <div id="hud">
-  <div><small>Vida</small><span id="hp">100</span></div>
-  <div><small>Abates</small><span id="kills">0</span></div>
+  <div><small>Vida / Pts</small><span id="hp">100</span></div>
+  <div><small id="midStatLabel">Abates</small><span id="kills">0</span></div>
   <div><small>Munição</small><span id="ammo">30 / 90</span><span id="wepBadge">[1] Rifle</span></div>
 </div>
 <div id="touch">
@@ -129,6 +133,8 @@ body.hud-edit #hudBar{display:flex}
   <div id="bRel" class="tbtn">R</div>
   <div id="bWep" class="tbtn">ARMA</div>
   <div id="bScope" class="tbtn">ZOOM</div>
+  <div id="bSlide" class="tbtn">SLIDE</div>
+  <div id="bKnife" class="tbtn">FACA</div>
 </div>
 <div id="hudBar">
   <span id="hudTargetLabel" style="font-size:12px;color:#fff;white-space:nowrap">Botão: TIRO</span>
@@ -138,6 +144,7 @@ body.hud-edit #hudBar{display:flex}
   <button class="mbtn active" type="button" onclick="setHudEditMode(false)">Salvar HUD</button>
 </div>
 <div id="topBtns">
+  <button id="bAttachGame" class="topbtn" type="button" onclick="openSubModal('attachModal')">Acessórios</button>
   <button id="bHudGame" class="topbtn" type="button" onclick="setHudEditMode(true)">HUD</button>
   <button id="bFsGame" class="topbtn" type="button" onclick="toggleFullscreen()">Tela Cheia</button>
   <button id="bPause" class="topbtn" type="button">Pausar</button>
@@ -145,14 +152,15 @@ body.hud-edit #hudBar{display:flex}
 
 <div id="menu"><div id="box">
   <h1 id="title">Tiro Rápido</h1>
-  <p id="msg">Relógio global sincronizado (2m30s partida + 33s votação): todos entram e trocam de mapa juntos.</p>
+  <p id="msg">Relógio global sincronizado (2m30s partida + 60s votação de Mapa e Modo): todos votam e mudam juntos.</p>
   <p><label>Seu nome <input id="nick" type="text" maxlength="16" placeholder="Digite seu nome"></label></p>
   <div class="rowBtns">
-    <button class="mbtn" type="button" onclick="openSubModal('charModal')">Menu Boneco (Roupas)</button>
-    <button class="mbtn" type="button" onclick="openSubModal('skinModal')">Menu Skin Armas</button>
-    <button class="mbtn" type="button" onclick="openMapVoteModal(true)">Ver Votação de Mapa</button>
+    <button class="mbtn" type="button" onclick="openSubModal('charModal')">Boneco (Roupas)</button>
+    <button class="mbtn" type="button" onclick="openSubModal('skinModal')">Skin Armas</button>
+    <button class="mbtn" type="button" onclick="openSubModal('attachModal')">Miras / Silenciador / Pente</button>
+    <button class="mbtn" type="button" onclick="openMapVoteModal(true)">Votação (Mapa + Modo 60s)</button>
   </div>
-  <p>W A S D andar &nbsp; Mouse mirar &nbsp; Clique atirar &nbsp; Botão Direito: Zoom Sniper<br>1 2 3 4 ou Scroll trocar arma &nbsp; R recarregar<br>Espaço pular &nbsp; Shift andar &nbsp; F tela cheia &nbsp; Tab placar</p>
+  <p>W A S D andar &nbsp; Mouse mirar &nbsp; Clique atirar &nbsp; Botão Direito: Zoom Sniper<br>1-4 Armas &nbsp; 5 Faca (+Velocidade) &nbsp; C / Ctrl Deslizar + Espaço Pular com embalo<br>M Acessórios na hora &nbsp; R recarregar &nbsp; F tela cheia &nbsp; Tab placar</p>
   <p><label>Sensibilidade Mira <input id="sens" class="slider" type="range" min="1" max="20" step="1" value="8"> <b id="sv">8</b></label></p>
   <p><label>Sens. Analógico <input id="joySens" class="slider" type="range" min="1" max="20" step="1" value="10"> <b id="jsv">10</b></label></p>
   <div class="rowBtns">
@@ -208,16 +216,36 @@ body.hud-edit #hudBar{display:flex}
   </div>
 </div></div>
 
-<!-- MENU 3: FIM DE RODADA, QUEM FEZ MAIS KILL E VOTAÇÃO DE MAPA (33s) -->
+<!-- MENU 3: ACESSÓRIOS RÁPIDOS (MIRAS, SILENCIADOR, PENTE ESTENDIDO) -->
+<div id="attachModal" class="subModal"><div class="subBox">
+  <h2>Personalização Simples — Acessórios</h2>
+  <p>Troque antes ou durante o jogo (atalho <b>M</b>). Aplica na hora sem sair da partida.</p>
+  <p><b>Arma</b></p>
+  <div id="attWepGrid" class="optGrid"></div>
+  <p><b>Mira</b></p>
+  <div id="attSightGrid" class="optGrid"></div>
+  <p><b>Silenciador</b></p>
+  <div id="attSuppGrid" class="optGrid"></div>
+  <p><b>Pente</b></p>
+  <div id="attMagGrid" class="optGrid"></div>
+  <div id="attSummary" style="font-size:12px;color:#5cff5c;margin:8px 0 12px"></div>
+  <div class="rowBtns">
+    <button class="mbtn active" type="button" onclick="closeAttachAndResume()">Aplicar e Continuar</button>
+  </div>
+</div></div>
+
+<!-- MENU 4: VOTAÇÃO DE MAPA E MODO DE JOGO (60s SINCRONIZADOS) -->
 <div id="voteModal" class="subModal"><div class="subBox voteBox">
-  <h2 id="voteTitle">Votação de Mapa (33s)</h2>
-  <p id="voteSubtitle">Troca sincronizada para todos em <b id="voteTimer">33s</b>.</p>
+  <h2 id="voteTitle">Votação de Mapa e Modo (60s)</h2>
+  <p id="voteSubtitle">Troca sincronizada para todos em <b id="voteTimer">60s</b>.</p>
   <div class="mvpCard">
     <div id="mvpWinner" class="mvpBanner">Top Killer: —</div>
     <div id="mvpList"></div>
   </div>
-  <p><b>Vote no próximo mapa (vale para todos na sala):</b></p>
+  <p><b>1. Vote no próximo mapa:</b></p>
   <div id="voteMapGrid" class="voteGrid"></div>
+  <p><b>2. Vote no próximo modo de jogo:</b></p>
+  <div id="voteModeGrid" class="voteGrid"></div>
   <div class="rowBtns">
     <button class="mbtn active" type="button" onclick="confirmMyVoteAndClose()">Confirmar Meu Voto</button>
   </div>
@@ -251,20 +279,53 @@ const MAPS = [
   }
 ];
 
-// Relógio global sincronizado: 2m30s de partida + 33s fixos de votação para todos
+const GAME_MODES = [
+  {
+    id: "ffa",
+    name: "Todos contra Todos (FFA)",
+    short: "FFA",
+    desc: "Sem times: quem entrar já sai atirando e somando abates."
+  },
+  {
+    id: "gungame",
+    name: "Jogo de Armas (Gun Game)",
+    short: "Gun Game",
+    desc: "Todos começam iguais; cada abate avança de arma até a Faca!"
+  },
+  {
+    id: "koth",
+    name: "Rei do Pedaço (KOTH)",
+    short: "Rei do Pedaço",
+    desc: "Zona no centro do mapa dá pontos contínuos para quem ficar nela."
+  }
+];
+
+const GUN_GAME_ORDER = ["rifle", "shotgun", "pistol", "sniper", "knife"];
+
+// Relógio global sincronizado: 2m30s de partida + 60s fixos de votação para todos
 const MATCH_DURATION_SEC = 150;
-const VOTE_DURATION_SEC = 33;
+const VOTE_DURATION_SEC = 60;
 const CYCLE_DURATION_SEC = MATCH_DURATION_SEC + VOTE_DURATION_SEC;
 
 let curMapId = "desert";
+let curGameMode = "ffa";
 let matchTimeLeft = MATCH_DURATION_SEC;
 let voteCountdown = VOTE_DURATION_SEC;
 let voteOpen = false;
 let lastCycleIndex = -1;
 let myMapVote = null;
+let myModeVote = null;
 let mapVotes = { desert: 0, industrial: 0, outpost: 0 };
+let modeVotes = { ffa: 0, gungame: 0, koth: 0 };
+
+let gunGameStage = 0;
+let kothPoints = 0;
+let kothTickAccum = 0;
+let hillZoneMesh = null, hillRingMesh = null;
+const HILL_RADIUS = 5.5;
 
 const getMap = id => MAPS.find(m => m.id === id) || MAPS[0];
+const getGameMode = id => GAME_MODES.find(m => m.id === id) || GAME_MODES[0];
 
 function getGlobalCycleState(nowMs = Date.now()) {
   const nowSec = nowMs / 1000;
@@ -293,6 +354,26 @@ function formatClock(sec) {
   return `${mm}:${ss}`;
 }
 
+function updateModeStatusUI() {
+  const el = $("modeStatus");
+  const midLbl = $("midStatLabel");
+  if (!el) return;
+  const gm = getGameMode(curGameMode);
+  if (curGameMode === "gungame") {
+    const stageId = GUN_GAME_ORDER[Math.min(gunGameStage, GUN_GAME_ORDER.length - 1)];
+    const stageW = getWeaponById(stageId);
+    el.textContent = `Modo: ${gm.short} • Nível ${gunGameStage + 1}/${GUN_GAME_ORDER.length} (${stageW.name})`;
+    if (midLbl) midLbl.textContent = "Nível / Abates";
+  } else if (curGameMode === "koth") {
+    const onHill = Math.hypot(P.x, P.z) <= HILL_RADIUS;
+    el.textContent = `Modo: ${gm.short} • Pontos Zona: ${kothPoints} ${onHill ? "(DENTRO!)" : "(Vá ao centro)"}`;
+    if (midLbl) midLbl.textContent = "Abates";
+  } else {
+    el.textContent = `Modo: ${gm.short}`;
+    if (midLbl) midLbl.textContent = "Abates";
+  }
+}
+
 function updateMatchClockUI() {
   const el = $("matchClock");
   if (!el) return;
@@ -304,6 +385,7 @@ function updateMatchClockUI() {
     el.textContent = `Tempo: ${formatClock(matchTimeLeft)} • ${mp.name}`;
     el.style.color = matchTimeLeft <= 15 ? "#ff5c5c" : "#ffd070";
   }
+  updateModeStatusUI();
 }
 
 function pushKillFeed(killerName, victimName, isHead = false) {
@@ -326,12 +408,12 @@ function escapeHtml(str) {
 
 function getLeaderboardSorted() {
   const rows = [
-    { name: `${playerName} (Você)`, kills, deaths, dealt, isMe: true }
+    { name: `${playerName} (Você)`, kills: kills + (curGameMode === "koth" ? kothPoints : 0), deaths, dealt, isMe: true }
   ];
   Object.values(opponents).forEach(op => {
     rows.push({
       name: op.name || `Jogador #${op.id}`,
-      kills: op.kills || 0,
+      kills: (op.kills || 0) + (op.pts || 0),
       deaths: op.deaths || 0,
       dealt: null,
       isMe: false
@@ -347,18 +429,18 @@ function renderVoteModal() {
   const listEl = $("mvpList");
   if (mvpEl) {
     mvpEl.textContent = top
-      ? `Quem mais fez kill: ${top.name} — ${top.kills} ${top.kills === 1 ? "abate" : "abates"}!`
+      ? `Destaque da Rodada: ${top.name} — ${top.kills} pts/abates!`
       : "Sem abates registrados";
   }
   if (listEl) {
     listEl.innerHTML = sorted.slice(0, 5).map((r, i) =>
-      `<div style="font-size:12px;color:#e8d9b8;margin:3px 0">#${i + 1} <b>${escapeHtml(r.name)}</b> — ${r.kills} kills • ${r.deaths} mortes</div>`
+      `<div style="font-size:12px;color:#e8d9b8;margin:3px 0">#${i + 1} <b>${escapeHtml(r.name)}</b> — ${r.kills} pts • ${r.deaths} mortes</div>`
     ).join("");
   }
 
-  const grid = $("voteMapGrid");
-  if (grid) {
-    grid.innerHTML = "";
+  const mGrid = $("voteMapGrid");
+  if (mGrid) {
+    mGrid.innerHTML = "";
     MAPS.forEach(mp => {
       const btn = document.createElement("button");
       btn.type = "button";
@@ -367,21 +449,42 @@ function renderVoteModal() {
       btn.innerHTML = `<strong>${mp.name}</strong><small>${mp.desc}</small><span class="voteCount">Votos: ${votes}</span>`;
       btn.onclick = () => {
         myMapVote = mp.id;
-        send({ t: "mapVote", map: mp.id, cycle: lastCycleIndex });
+        send({ t: "mapVote", map: mp.id, mode: myModeVote || curGameMode, cycle: lastCycleIndex });
         renderVoteModal();
       };
-      grid.appendChild(btn);
+      mGrid.appendChild(btn);
     });
   }
+
+  const modeGrid = $("voteModeGrid");
+  if (modeGrid) {
+    modeGrid.innerHTML = "";
+    GAME_MODES.forEach(gm => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "voteCard" + (myModeVote === gm.id ? " voted" : "");
+      const votes = (modeVotes[gm.id] || 0) + (myModeVote === gm.id ? 1 : 0);
+      btn.innerHTML = `<strong>${gm.name}</strong><small>${gm.desc}</small><span class="voteCount">Votos: ${votes}</span>`;
+      btn.onclick = () => {
+        myModeVote = gm.id;
+        send({ t: "mapVote", map: myMapVote || curMapId, mode: gm.id, cycle: lastCycleIndex });
+        renderVoteModal();
+      };
+      modeGrid.appendChild(btn);
+    });
+  }
+
   if ($("voteTimer")) $("voteTimer").textContent = `${Math.max(0, Math.ceil(voteCountdown))}s`;
 }
 
 function openMapVoteModal(manual = false) {
   voteOpen = true;
   fire = false;
+  if (!myMapVote) myMapVote = curMapId;
+  if (!myModeVote) myModeVote = curGameMode;
   const st = getGlobalCycleState();
   voteCountdown = st.phase === "vote" ? st.voteLeft : VOTE_DURATION_SEC;
-  if ($("voteTitle")) $("voteTitle").textContent = manual ? "Votação de Mapa (33s Sincronizados)" : "Votação de Mapa (33s)";
+  if ($("voteTitle")) $("voteTitle").textContent = manual ? "Votação de Mapa e Modo (60s Sincronizados)" : "Votação de Mapa e Modo (60s)";
   renderVoteModal();
   const m = $("voteModal");
   if (m) m.classList.add("open");
@@ -392,7 +495,8 @@ function openMapVoteModal(manual = false) {
 
 function confirmMyVoteAndClose() {
   if (!myMapVote) myMapVote = curMapId;
-  send({ t: "mapVote", map: myMapVote, cycle: lastCycleIndex });
+  if (!myModeVote) myModeVote = curGameMode;
+  send({ t: "mapVote", map: myMapVote, mode: myModeVote, cycle: lastCycleIndex });
   renderVoteModal();
   const m = $("voteModal");
   if (m) m.classList.remove("open");
@@ -409,16 +513,51 @@ function pickWinningMap(cycleIdx) {
   let bestCount = -1;
   MAPS.forEach(mp => {
     const c = (mapVotes[mp.id] || 0) + (myMapVote === mp.id ? 1 : 0);
-    if (c > bestCount) {
-      bestCount = c;
-      best = mp;
-    }
+    if (c > bestCount) { bestCount = c; best = mp; }
   });
   if (bestCount <= 0) {
-    const idx = Math.abs(Number(cycleIdx) || 0) % MAPS.length;
-    best = MAPS[idx];
+    best = MAPS[Math.abs(Number(cycleIdx) || 0) % MAPS.length];
   }
   return best.id;
+}
+
+function pickWinningMode(cycleIdx) {
+  let best = GAME_MODES[0];
+  let bestCount = -1;
+  GAME_MODES.forEach(gm => {
+    const c = (modeVotes[gm.id] || 0) + (myModeVote === gm.id ? 1 : 0);
+    if (c > bestCount) { bestCount = c; best = gm; }
+  });
+  if (bestCount <= 0) {
+    best = GAME_MODES[Math.abs(Number(cycleIdx) || 0) % GAME_MODES.length];
+  }
+  return best.id;
+}
+
+function syncHillZoneVisibility() {
+  const show = curGameMode === "koth";
+  if (hillZoneMesh) hillZoneMesh.visible = show;
+  if (hillRingMesh) hillRingMesh.visible = show;
+}
+
+function applyGameModeState(modeId, resetProgress = true) {
+  curGameMode = getGameMode(modeId).id;
+  if (resetProgress) {
+    gunGameStage = 0;
+    kothPoints = 0;
+    kothTickAccum = 0;
+  }
+  syncHillZoneVisibility();
+  if (curGameMode === "gungame") {
+    const startWepId = GUN_GAME_ORDER[0];
+    const idx = WEAPONS.findIndex(w => w.id === startWepId);
+    if (idx >= 0) {
+      curWepIdx = idx;
+      applyWeaponVisual();
+    }
+  }
+  updateModeStatusUI();
+  ui();
 }
 
 let groundMesh = null, arenaFloorMesh = null;
@@ -443,11 +582,14 @@ function applyMapTheme(mapId) {
   updateMatchClockUI();
 }
 
-function applySynchronizedNextMap(cycleIdx, forcedMapId = null) {
-  const nextId = forcedMapId || pickWinningMap(cycleIdx);
+function applySynchronizedNextMap(cycleIdx, forcedMapId = null, forcedModeId = null) {
+  const nextMapId = forcedMapId || pickWinningMap(cycleIdx);
+  const nextModeId = forcedModeId || pickWinningMode(cycleIdx);
   voteOpen = false;
   myMapVote = null;
+  myModeVote = null;
   mapVotes = { desert: 0, industrial: 0, outpost: 0 };
+  modeVotes = { ffa: 0, gungame: 0, koth: 0 };
   const vm = $("voteModal");
   if (vm) vm.classList.remove("open");
   kills = 0;
@@ -455,9 +597,10 @@ function applySynchronizedNextMap(cycleIdx, forcedMapId = null) {
   dealt = 0;
   odealt = 0;
   matchTimeLeft = MATCH_DURATION_SEC;
-  applyMapTheme(nextId);
+  applyMapTheme(nextMapId);
+  applyGameModeState(nextModeId, true);
   respawn();
-  pushKillFeed("Sincronizado", `Mapa: ${getMap(nextId).name}`, false);
+  pushKillFeed("Sincronizado", `${getMap(nextMapId).name} • ${getGameMode(nextModeId).short}`, false);
   if (alive && !isMobile) {
     const inputEl = getInputElement();
     if (inputEl && inputEl.requestPointerLock) {
@@ -469,7 +612,7 @@ function applySynchronizedNextMap(cycleIdx, forcedMapId = null) {
 const WEAPONS = [
   {
     id: "rifle", key: "1", name: "Rifle",
-    mag: 30, reserve: 90, fireRate: 0.11, reloadTime: 1.5,
+    mag: 30, reserve: 90, fireRate: 0.11, reloadTime: 1.5, speedMult: 1.0,
     kick: 0.022, recoilPitch: 0.024, spreadMove: 0.013, spreadStill: 0.0035,
     pellets: 1, bodyDmg: 30, headDmg: 85,
     minFalloffDist: 6, maxFalloffDist: 28, minDmgFactor: 0.25,
@@ -477,7 +620,7 @@ const WEAPONS = [
   },
   {
     id: "shotgun", key: "2", name: "Escopeta",
-    mag: 8, reserve: 32, fireRate: 0.68, reloadTime: 2.0,
+    mag: 8, reserve: 32, fireRate: 0.68, reloadTime: 2.0, speedMult: 0.96,
     kick: 0.065, recoilPitch: 0.072, spreadMove: 0.085, spreadStill: 0.065,
     pellets: 6, bodyDmg: 18, headDmg: 34,
     minFalloffDist: 4, maxFalloffDist: 22, minDmgFactor: 0.15,
@@ -485,7 +628,7 @@ const WEAPONS = [
   },
   {
     id: "pistol", key: "3", name: "Pistola",
-    mag: 15, reserve: 60, fireRate: 0.19, reloadTime: 1.15,
+    mag: 15, reserve: 60, fireRate: 0.19, reloadTime: 1.15, speedMult: 1.08,
     kick: 0.018, recoilPitch: 0.021, spreadMove: 0.009, spreadStill: 0.0015,
     pellets: 1, bodyDmg: 34, headDmg: 92,
     minFalloffDist: 5, maxFalloffDist: 25, minDmgFactor: 0.22,
@@ -493,13 +636,182 @@ const WEAPONS = [
   },
   {
     id: "sniper", key: "4", name: "Sniper",
-    mag: 5, reserve: 25, fireRate: 1.05, reloadTime: 2.2,
+    mag: 5, reserve: 25, fireRate: 1.05, reloadTime: 2.2, speedMult: 0.92,
     kick: 0.085, recoilPitch: 0.095, spreadMove: 0.075, spreadStill: 0.0005,
     pellets: 1, bodyDmg: 95, headDmg: 160,
     minFalloffDist: 8, maxFalloffDist: 38, minDmgFactor: 0.38,
     maxRange: 120, color: 0x232724, len: 0.98, zooms: [75, 34, 16]
+  },
+  {
+    id: "knife", key: "5", name: "Faca",
+    mag: 1, reserve: 999, fireRate: 0.38, reloadTime: 0.3, speedMult: 1.28,
+    kick: 0.025, recoilPitch: 0.012, spreadMove: 0.01, spreadStill: 0.005,
+    pellets: 1, bodyDmg: 100, headDmg: 150,
+    minFalloffDist: 2.5, maxFalloffDist: 3.4, minDmgFactor: 0.5,
+    maxRange: 3.4, color: 0xd0d6dc, len: 0.34, zooms: [75], isMelee: true
   }
 ];
+
+const SIGHT_MODS = [
+  { id: "iron", name: "Mira Padrão", fovAdd: 0, spreadMult: 1.0 },
+  { id: "reddot", name: "Red Dot", fovAdd: -10, spreadMult: 0.78 },
+  { id: "scope2x", name: "Mira 2x", fovAdd: -22, spreadMult: 0.62 }
+];
+
+const SUPPRESSOR_MODS = [
+  { id: "none", name: "Sem Silenciador", volMult: 1.0 },
+  { id: "suppressed", name: "Silenciador", volMult: 0.22 }
+];
+
+const MAG_MODS = [
+  { id: "standard", name: "Pente Padrão", magMult: 1.0 },
+  { id: "extended", name: "Pente Estendido (+35%)", magMult: 1.35 }
+];
+
+const getSightMod = id => SIGHT_MODS.find(m => m.id === id) || SIGHT_MODS[0];
+const getSuppMod = id => SUPPRESSOR_MODS.find(m => m.id === id) || SUPPRESSOR_MODS[0];
+const getMagMod = id => MAG_MODS.find(m => m.id === id) || MAG_MODS[0];
+
+let attachMenuWepIdx = 0;
+let attachmentsByWep = {
+  rifle: { sight: "iron", supp: "none", mag: "standard" },
+  shotgun: { sight: "iron", supp: "none", mag: "standard" },
+  pistol: { sight: "iron", supp: "none", mag: "standard" },
+  sniper: { sight: "scope2x", supp: "none", mag: "standard" },
+  knife: { sight: "iron", supp: "none", mag: "standard" }
+};
+
+try {
+  const savedAtt = JSON.parse(localStorage.getItem("attachmentsByWep") || "{}") || {};
+  WEAPONS.forEach(w => {
+    if (savedAtt[w.id]) {
+      attachmentsByWep[w.id] = {
+        sight: savedAtt[w.id].sight || "iron",
+        supp: savedAtt[w.id].supp || "none",
+        mag: savedAtt[w.id].mag || "standard"
+      };
+    }
+  });
+} catch (_) {}
+
+function getEffectiveMag(wep) {
+  if (wep.isMelee) return wep.mag;
+  const att = attachmentsByWep[wep.id] || { mag: "standard" };
+  return Math.max(1, Math.round(wep.mag * getMagMod(att.mag).magMult));
+}
+
+function applyAttachmentCapacityForAllWeapons() {
+  WEAPONS.forEach((w, idx) => {
+    const cap = getEffectiveMag(w);
+    if (wepState[idx].ammo > cap) wepState[idx].ammo = cap;
+    else if (wepState[idx].ammo === w.mag && cap > w.mag) wepState[idx].ammo = cap;
+  });
+}
+
+function getActiveFov() {
+  const w = curWep();
+  if (w.id === "sniper") {
+    const zooms = w.zooms || [75];
+    return zooms[scopeLevel] || 75;
+  }
+  const att = attachmentsByWep[w.id] || { sight: "iron" };
+  const sight = getSightMod(att.sight);
+  return Math.max(25, 75 + sight.fovAdd);
+}
+
+function renderAttachModal() {
+  const w = WEAPONS[attachMenuWepIdx] || WEAPONS[0];
+  const curAtt = attachmentsByWep[w.id] || { sight: "iron", supp: "none", mag: "standard" };
+
+  const wg = $("attWepGrid");
+  if (wg) {
+    wg.innerHTML = "";
+    WEAPONS.forEach((wp, i) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "optBtn" + (i === attachMenuWepIdx ? " sel" : "");
+      b.textContent = `[${wp.key}] ${wp.name}`;
+      b.onclick = () => { attachMenuWepIdx = i; renderAttachModal(); };
+      wg.appendChild(b);
+    });
+  }
+
+  const sg = $("attSightGrid");
+  if (sg) {
+    sg.innerHTML = "";
+    SIGHT_MODS.forEach(s => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "optBtn" + (curAtt.sight === s.id ? " sel" : "");
+      b.textContent = s.name;
+      b.onclick = () => {
+        curAtt.sight = s.id;
+        attachmentsByWep[w.id] = curAtt;
+        saveAttachments();
+        applyScopeUI();
+        renderAttachModal();
+      };
+      sg.appendChild(b);
+    });
+  }
+
+  const supG = $("attSuppGrid");
+  if (supG) {
+    supG.innerHTML = "";
+    SUPPRESSOR_MODS.forEach(sp => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "optBtn" + (curAtt.supp === sp.id ? " sel" : "");
+      b.textContent = sp.name;
+      b.onclick = () => {
+        curAtt.supp = sp.id;
+        attachmentsByWep[w.id] = curAtt;
+        saveAttachments();
+        renderAttachModal();
+      };
+      supG.appendChild(b);
+    });
+  }
+
+  const mg = $("attMagGrid");
+  if (mg) {
+    mg.innerHTML = "";
+    MAG_MODS.forEach(m => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "optBtn" + (curAtt.mag === m.id ? " sel" : "");
+      b.textContent = m.name;
+      b.onclick = () => {
+        curAtt.mag = m.id;
+        attachmentsByWep[w.id] = curAtt;
+        saveAttachments();
+        applyAttachmentCapacityForAllWeapons();
+        ui();
+        renderAttachModal();
+      };
+      mg.appendChild(b);
+    });
+  }
+
+  const sum = $("attSummary");
+  if (sum) {
+    sum.textContent = `${w.name}: ${getSightMod(curAtt.sight).name} • ${getSuppMod(curAtt.supp).name} • Pente ${getEffectiveMag(w)} tiros`;
+  }
+}
+
+function saveAttachments() {
+  try { localStorage.setItem("attachmentsByWep", JSON.stringify(attachmentsByWep)); } catch (_) {}
+}
+
+function closeAttachAndResume() {
+  closeSubModal("attachModal");
+  if (alive && !isMobile && !voteOpen) {
+    const inputEl = getInputElement();
+    if (inputEl && inputEl.requestPointerLock) {
+      try { inputEl.requestPointerLock(); } catch (_) {}
+    }
+  }
+}
 
 const HATS = [
   { id: "katniss_braid", name: "Trança Caçadora", color: 0x2c1d14, kind: "braid", female: true },
@@ -559,7 +871,7 @@ let myHat = "katniss_braid";
 let myShirt = "hunter_suit";
 let myPants = "hunter_tights";
 let skinMenuWepIdx = 0;
-let gunSkinsByWep = { rifle: "default", shotgun: "default", pistol: "default", sniper: "carbon" };
+let gunSkinsByWep = { rifle: "default", shotgun: "default", pistol: "default", sniper: "carbon", knife: "chrome" };
 let scopeLevel = 0;
 
 try {
@@ -571,12 +883,13 @@ try {
     rifle: savedSkins.rifle || "default",
     shotgun: savedSkins.shotgun || "default",
     pistol: savedSkins.pistol || "default",
-    sniper: savedSkins.sniper || "carbon"
+    sniper: savedSkins.sniper || "carbon",
+    knife: savedSkins.knife || "chrome"
   };
 } catch (_) {}
 
 let curWepIdx = 0;
-const wepState = WEAPONS.map(w => ({ ammo: w.mag, res: w.reserve }));
+const wepState = WEAPONS.map(w => ({ ammo: getEffectiveMag(w), res: w.reserve }));
 const curWep = () => WEAPONS[curWepIdx];
 const curAmmoState = () => wepState[curWepIdx];
 const getSkinIdForWep = wepId => gunSkinsByWep[wepId] || "default";
@@ -611,7 +924,7 @@ function applyScopeUI() {
   }
   syncScopeButtonVisibility();
   if (C && !use2DFallback) {
-    C.fov = zooms[scopeLevel] || 75;
+    C.fov = getActiveFov();
     C.updateProjectionMatrix();
   }
   if (gun) gun.visible = !(w.id === "sniper" && scopeLevel > 0);
@@ -843,7 +1156,7 @@ function drawSkinPreview() {
 }
 
 function openSubModal(id) {
-  renderCharModal(); renderSkinModal();
+  renderCharModal(); renderSkinModal(); renderAttachModal();
   const el = $(id);
   if (el) el.classList.add("open");
   drawCharPreview(); drawSkinPreview();
@@ -947,7 +1260,7 @@ function renderSkinModal() {
   }
 }
 
-renderCharModal(); renderSkinModal(); drawCharPreview(); drawSkinPreview();
+renderCharModal(); renderSkinModal(); renderAttachModal(); drawCharPreview(); drawSkinPreview();
 
 function getSize() {
   return {
@@ -1169,6 +1482,25 @@ function initRenderer() {
       arenaFloorMesh.position.y = 0.02;
       S.add(arenaFloorMesh);
 
+      // Zona central Rei do Pedaço (KOTH)
+      hillZoneMesh = new THREE.Mesh(
+        new THREE.CircleGeometry(HILL_RADIUS, 32),
+        new THREE.MeshBasicMaterial({ color: 0x5cff5c, transparent: true, opacity: 0.16, side: THREE.DoubleSide })
+      );
+      hillZoneMesh.rotation.x = -Math.PI / 2;
+      hillZoneMesh.position.set(0, 0.04, 0);
+      hillZoneMesh.visible = false;
+      S.add(hillZoneMesh);
+
+      hillRingMesh = new THREE.Mesh(
+        new THREE.RingGeometry(HILL_RADIUS - 0.16, HILL_RADIUS + 0.06, 36),
+        new THREE.MeshBasicMaterial({ color: 0xffb62e, side: THREE.DoubleSide })
+      );
+      hillRingMesh.rotation.x = -Math.PI / 2;
+      hillRingMesh.position.set(0, 0.05, 0);
+      hillRingMesh.visible = false;
+      S.add(hillRingMesh);
+
       const mtMat = new THREE.MeshLambertMaterial({ color: 0x8e8068 });
       [[-45, -55, 22, 16], [-18, -62, 28, 22], [16, -60, 26, 19], [48, -52, 24, 15],
        [-55, 10, 20, 14], [55, 5, 22, 16]].forEach(([mx, mz, mr, mh]) => {
@@ -1257,8 +1589,8 @@ async function toggleFullscreen() {
 document.addEventListener("fullscreenchange", () => { syncViewport(); updateFullscreenButtons(); });
 document.addEventListener("webkitfullscreenchange", () => { syncViewport(); updateFullscreenButtons(); });
 
-const HUD_IDS = ["joy", "bFire", "bJump", "bRel", "bWep", "bScope"];
-const HUD_NAMES = { joy: "Analógico", bFire: "TIRO", bJump: "PULO", bRel: "R", bWep: "ARMA", bScope: "ZOOM" };
+const HUD_IDS = ["joy", "bFire", "bJump", "bRel", "bWep", "bScope", "bSlide", "bKnife"];
+const HUD_NAMES = { joy: "Analógico", bFire: "TIRO", bJump: "PULO", bRel: "R", bWep: "ARMA", bScope: "ZOOM", bSlide: "SLIDE", bKnife: "FACA" };
 let hudLayout = {}, hudEditMode = false, selectedHudId = "bFire";
 let dragEl = null, dragId = null, dragTouchId = null, dragOffX = 0, dragOffY = 0;
 
@@ -1316,7 +1648,7 @@ function setHudEditMode(on) {
   hudEditMode = !!on;
   document.body.classList.toggle("hud-edit", hudEditMode);
   if (hudEditMode) {
-    closeSubModal("charModal"); closeSubModal("skinModal");
+    closeSubModal("charModal"); closeSubModal("skinModal"); closeSubModal("attachModal");
     fire = false; resetJoyVisual();
     $("menu").classList.add("hide"); $("menu").style.display = "none";
     $("closeX").style.display = "none"; $("touch").style.display = "block";
@@ -1446,6 +1778,7 @@ $("joySens").oninput = e => {
 
 const P = { x: 0, z: 14 };
 let yaw = 0, pitch = 0, kick = 0, py = 0, vy = 0;
+let slideTimer = 0, slideCooldown = 0, bhopBoostTimer = 0;
 let hp = 100, kills = 0, deaths = 0, dealt = 0, odealt = 0;
 let alive = false, reload = 0, cool = 0, fire = false, starting = false;
 const keys = {};
@@ -1563,12 +1896,12 @@ function createOpponent(id, name, opts = {}) {
   }
 
   const startWep = opts.wep || "rifle";
-  const mergedSkins = { rifle: "default", shotgun: "default", pistol: "default", sniper: "carbon", ...(opts.skins || {}) };
+  const mergedSkins = { rifle: "default", shotgun: "default", pistol: "default", sniper: "carbon", knife: "chrome", ...(opts.skins || {}) };
   if (opts.gunSkin) mergedSkins[startWep] = opts.gunSkin;
 
   const op = {
     id, g, x: pos.x, z: pos.z, y: 0, yaw: typeof opts.yaw === "number" ? opts.yaw : 0, walkPhase: 0,
-    kills: 0, deaths: 0, name: "Jogador #" + id, label: null,
+    kills: 0, deaths: 0, pts: 0, name: "Jogador #" + id, label: null,
     hat: ha.id, shirt: sh.id, pants: pa.id, torsoMesh, headMesh, setHatStyle,
     wepId: "rifle", gunSkin: "default", gunMesh: null, skins: mergedSkins
   };
@@ -1603,13 +1936,18 @@ function updateModeLabel() {
 }
 
 function resetAllAmmo() {
-  WEAPONS.forEach((w, i) => { wepState[i].ammo = w.mag; wepState[i].res = w.reserve; });
+  WEAPONS.forEach((w, i) => { wepState[i].ammo = getEffectiveMag(w); wepState[i].res = w.reserve; });
   reload = 0;
 }
 function respawn() {
   const pos = randomSpawn();
-  hp = 100; resetAllAmmo(); vy = 0; py = 0;
+  hp = 100; resetAllAmmo(); vy = 0; py = 0; slideTimer = 0; bhopBoostTimer = 0;
   P.x = pos.x; P.z = pos.z; yaw = 0; pitch = 0; scopeLevel = 0; lastAttackerId = null;
+  if (curGameMode === "gungame") {
+    const stageId = GUN_GAME_ORDER[Math.min(gunGameStage, GUN_GAME_ORDER.length - 1)];
+    const idx = WEAPONS.findIndex(w => w.id === stageId);
+    if (idx >= 0) { curWepIdx = idx; applyWeaponVisual(); }
+  }
   applyScopeUI();
   $("banner").style.display = "none";
   ui();
@@ -1664,6 +2002,7 @@ function conn() {
         const op = opponents[m.fromId] || createOpponent(m.fromId, null, m);
         op.x = m.x; op.z = m.z; op.y = m.y;
         if (typeof m.yaw === "number") op.yaw = m.yaw;
+        if (typeof m.pts === "number") op.pts = m.pts;
         if (m.hat || m.shirt || m.pants) setOpponentOutfit(op, m.hat, m.shirt, m.pants);
         if (m.skins) op.skins = { ...(op.skins || {}), ...m.skins };
         if (m.wep) {
@@ -1681,10 +2020,7 @@ function conn() {
         ? `${playerName} (Você)`
         : (opponents[m.victimId]?.name || `Jogador #${m.victimId || "?"}`);
       if (m.killerId === myId || m.targetId === myId) {
-        kills++;
-        if (m.victimId && opponents[m.victimId]) opponents[m.victimId].deaths++;
-        $("banner").textContent = "Abate confirmado!"; $("banner").style.display = "block";
-        setTimeout(() => { if (rs <= 0) $("banner").style.display = "none"; }, 1100);
+        onPlayerKillConfirmed(!!m.head);
       } else if (m.victimId && opponents[m.victimId]) {
         opponents[m.victimId].deaths = (opponents[m.victimId].deaths || 0) + 1;
         if (opponents[m.killerId]) opponents[m.killerId].kills = (opponents[m.killerId].kills || 0) + 1;
@@ -1694,16 +2030,15 @@ function conn() {
     } else if (m.t === "a") {
       dealt += m.d;
     } else if (m.t === "mapVote") {
-      if (m.map && mapVotes[m.map] !== undefined) {
-        mapVotes[m.map] = (mapVotes[m.map] || 0) + 1;
-        if (voteOpen) renderVoteModal();
-      }
+      if (m.map && mapVotes[m.map] !== undefined) mapVotes[m.map] = (mapVotes[m.map] || 0) + 1;
+      if (m.mode && modeVotes[m.mode] !== undefined) modeVotes[m.mode] = (modeVotes[m.mode] || 0) + 1;
+      if (voteOpen) renderVoteModal();
     } else if (m.t === "f") {
       if (m.fromId && m.fromId !== myId && opponents[m.fromId] && m.wep) {
         const op = opponents[m.fromId];
         setCharacterWeapon(op, m.wep, (op.skins && op.skins[m.wep]) || m.gunSkin || "default");
       }
-      playRemoteGunSound(m.wep);
+      playRemoteGunSound(m.wep, m.suppressed);
     }
   };
 }
@@ -1722,39 +2057,47 @@ function getAudioCtx() {
   if (AC.state === "suspended") AC.resume();
   return AC;
 }
-function playGunSound(wepId, volumeScale = 1) {
+function playGunSound(wepId, volumeScale = 1, suppressed = false) {
   try {
     const ctx = getAudioCtx(), t = ctx.currentTime;
+    const vScale = volumeScale * (suppressed ? 0.22 : 1);
+    if (wepId === "knife") {
+      const osc = ctx.createOscillator(); osc.type = "triangle";
+      osc.frequency.setValueAtTime(680, t); osc.frequency.exponentialRampToValueAtTime(190, t + 0.07);
+      const g = ctx.createGain(); g.gain.setValueAtTime(0.14 * vScale, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.075);
+      osc.connect(g); g.connect(ctx.destination); osc.start(t); osc.stop(t + 0.075);
+      return;
+    }
     if (wepId === "sniper") {
       const bufSize = Math.floor(ctx.sampleRate * 0.32), buf = ctx.createBuffer(1, bufSize, ctx.sampleRate), data = buf.getChannelData(0);
       for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufSize * 0.25));
       const noise = ctx.createBufferSource(); noise.buffer = buf;
-      const filter = ctx.createBiquadFilter(); filter.type = "bandpass";
-      filter.frequency.setValueAtTime(1400, t); filter.frequency.exponentialRampToValueAtTime(120, t + 0.3);
-      const nGain = ctx.createGain(); nGain.gain.setValueAtTime(0.36 * volumeScale, t); nGain.gain.exponentialRampToValueAtTime(0.001, t + 0.32);
+      const filter = ctx.createBiquadFilter(); filter.type = suppressed ? "lowpass" : "bandpass";
+      filter.frequency.setValueAtTime(suppressed ? 550 : 1400, t); filter.frequency.exponentialRampToValueAtTime(120, t + 0.3);
+      const nGain = ctx.createGain(); nGain.gain.setValueAtTime(0.36 * vScale, t); nGain.gain.exponentialRampToValueAtTime(0.001, t + 0.32);
       noise.connect(filter); filter.connect(nGain); nGain.connect(ctx.destination); noise.start(t);
     } else if (wepId === "shotgun") {
       const bufSize = Math.floor(ctx.sampleRate * 0.24), buf = ctx.createBuffer(1, bufSize, ctx.sampleRate), data = buf.getChannelData(0);
       for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufSize * 0.35));
       const noise = ctx.createBufferSource(); noise.buffer = buf;
       const filter = ctx.createBiquadFilter(); filter.type = "lowpass";
-      filter.frequency.setValueAtTime(950, t); filter.frequency.exponentialRampToValueAtTime(110, t + 0.23);
-      const nGain = ctx.createGain(); nGain.gain.setValueAtTime(0.32 * volumeScale, t); nGain.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+      filter.frequency.setValueAtTime(suppressed ? 480 : 950, t); filter.frequency.exponentialRampToValueAtTime(110, t + 0.23);
+      const nGain = ctx.createGain(); nGain.gain.setValueAtTime(0.32 * vScale, t); nGain.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
       noise.connect(filter); filter.connect(nGain); nGain.connect(ctx.destination); noise.start(t);
     } else if (wepId === "pistol") {
-      const osc = ctx.createOscillator(); osc.type = "square";
-      osc.frequency.setValueAtTime(520, t); osc.frequency.exponentialRampToValueAtTime(75, t + 0.085);
-      const g = ctx.createGain(); g.gain.setValueAtTime(0.16 * volumeScale, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+      const osc = ctx.createOscillator(); osc.type = suppressed ? "sine" : "square";
+      osc.frequency.setValueAtTime(suppressed ? 300 : 520, t); osc.frequency.exponentialRampToValueAtTime(75, t + 0.085);
+      const g = ctx.createGain(); g.gain.setValueAtTime(0.16 * vScale, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
       osc.connect(g); g.connect(ctx.destination); osc.start(t); osc.stop(t + 0.09);
     } else {
-      const osc = ctx.createOscillator(); osc.type = "sawtooth";
-      osc.frequency.setValueAtTime(240, t); osc.frequency.exponentialRampToValueAtTime(42, t + 0.12);
-      const g = ctx.createGain(); g.gain.setValueAtTime(0.16 * volumeScale, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.125);
+      const osc = ctx.createOscillator(); osc.type = suppressed ? "triangle" : "sawtooth";
+      osc.frequency.setValueAtTime(suppressed ? 170 : 240, t); osc.frequency.exponentialRampToValueAtTime(42, t + 0.12);
+      const g = ctx.createGain(); g.gain.setValueAtTime(0.16 * vScale, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.125);
       osc.connect(g); g.connect(ctx.destination); osc.start(t); osc.stop(t + 0.125);
     }
   } catch (_) {}
 }
-function playRemoteGunSound(wepId) { playGunSound(wepId || "rifle", 0.35); }
+function playRemoteGunSound(wepId, suppressed = false) { playGunSound(wepId || "rifle", 0.35, suppressed); }
 function playSwitchSound() {
   try {
     const ctx = getAudioCtx(), t = ctx.currentTime, osc = ctx.createOscillator(), g = ctx.createGain();
@@ -1773,6 +2116,7 @@ function snd(f, d, v, type) {
 }
 
 function selectWeapon(idx) {
+  if (curGameMode === "gungame") return; // No Gun Game a arma avança automaticamente a cada abate
   const next = ((idx % WEAPONS.length) + WEAPONS.length) % WEAPONS.length;
   if (next === curWepIdx) return;
   curWepIdx = next; reload = 0; cool = 0.08; scopeLevel = 0;
@@ -1780,12 +2124,57 @@ function selectWeapon(idx) {
   if (alive) send({ t: "wep", wep: curWep().id, gunSkin: getSkinIdForWep(curWep().id) });
 }
 
+function onPlayerKillConfirmed(isHead = false) {
+  kills++;
+  const st = curAmmoState();
+  st.res += 12;
+  if (curGameMode === "gungame") {
+    const wUsed = curWep();
+    if (wUsed.id === "knife") {
+      $("banner").textContent = "Vitória no Gun Game com a Faca!";
+      $("banner").style.display = "block";
+      gunGameStage = 0;
+      const firstIdx = WEAPONS.findIndex(w => w.id === GUN_GAME_ORDER[0]);
+      if (firstIdx >= 0) { curWepIdx = firstIdx; resetAllAmmo(); applyWeaponVisual(); }
+    } else {
+      gunGameStage = Math.min(GUN_GAME_ORDER.length - 1, gunGameStage + 1);
+      const nextId = GUN_GAME_ORDER[gunGameStage];
+      const nextIdx = WEAPONS.findIndex(w => w.id === nextId);
+      if (nextIdx >= 0) {
+        curWepIdx = nextIdx;
+        reload = 0;
+        cool = 0.05;
+        applyWeaponVisual();
+        playSwitchSound();
+      }
+      $("banner").textContent = `Gun Game: próxima arma -> ${getWeaponById(nextId).name}!`;
+      $("banner").style.display = "block";
+    }
+  } else {
+    $("banner").textContent = "Abate confirmado!";
+    $("banner").style.display = "block";
+  }
+  setTimeout(() => { if (rs <= 0) $("banner").style.display = "none"; }, 1250);
+  ui();
+}
+
+function triggerSlide() {
+  if (!alive || voteOpen || rs > 0 || slideCooldown > 0 || slideTimer > 0 || py > 0.05) return;
+  slideTimer = 0.42;
+  slideCooldown = 0.85;
+  snd(220, 0.11, 0.06, "triangle");
+}
+
 const ui = () => {
   const st = curAmmoState(), w = curWep();
-  $("hp").textContent = Math.max(0, Math.ceil(hp));
-  $("kills").textContent = kills;
-  $("ammo").textContent = st.ammo + " / " + st.res;
-  $("wepBadge").textContent = "[" + w.key + "] " + w.name;
+  $("hp").textContent = curGameMode === "koth"
+    ? `${Math.max(0, Math.ceil(hp))} (${kothPoints}p)`
+    : Math.max(0, Math.ceil(hp));
+  $("kills").textContent = curGameMode === "gungame"
+    ? `${gunGameStage + 1}/${GUN_GAME_ORDER.length} (${kills})`
+    : kills;
+  $("ammo").textContent = w.isMelee ? "∞" : (st.ammo + " / " + st.res);
+  $("wepBadge").textContent = "[" + w.key + "] " + w.name + (w.speedMult > 1 ? ` (+${Math.round((w.speedMult - 1) * 100)}% Vel)` : "");
   applyScopeUI();
   updateModeLabel();
   updateMatchClockUI();
@@ -1793,8 +2182,9 @@ const ui = () => {
 
 function drawTab() {
   const row = (n, k, m, d) => "<tr><td>" + n + "</td><td>" + k + "</td><td>" + m + "</td><td>" + d + "</td></tr>";
-  let html = "<table><tr><th>Jogador</th><th>Abates</th><th>Mortes</th><th>Dano</th></tr>" + row(playerName + " (Você)", kills, deaths, dealt);
-  Object.values(opponents).forEach(op => { html += row(op.name, op.kills || 0, op.deaths || 0, "-"); });
+  const myPts = kills + (curGameMode === "koth" ? kothPoints : 0);
+  let html = "<table><tr><th>Jogador</th><th>Pts/Abates</th><th>Mortes</th><th>Dano</th></tr>" + row(playerName + " (Você)", myPts, deaths, dealt);
+  Object.values(opponents).forEach(op => { html += row(op.name, (op.kills || 0) + (op.pts || 0), op.deaths || 0, "-"); });
   $("tab").innerHTML = html + "</table>";
 }
 
@@ -1820,9 +2210,9 @@ function hurt(n) {
 function showMenu() {
   starting = false; scopeLevel = 0; applyScopeUI(); updateFullscreenButtons();
   $("title").textContent = (kills || deaths) ? "Jogo pausado" : "Tiro Rápido";
-  $("msg").textContent = "Relógio global sincronizado (2m30s partida + 33s votação): todos entram e trocam de mapa juntos.";
+  $("msg").textContent = "Relógio global sincronizado (2m30s partida + 60s votação de Mapa e Modo): todos votam e mudam juntos.";
   $("menu").classList.remove("hide"); $("menu").style.display = "flex"; $("closeX").style.display = "flex";
-  drawCharPreview(); drawSkinPreview();
+  drawCharPreview(); drawSkinPreview(); renderAttachModal();
 }
 
 function leaveSession(closeSocket = false) {
@@ -1847,6 +2237,7 @@ function setMobileUI(on) {
   $("bPause").style.display = on ? "block" : "none";
   $("bFsGame").style.display = on ? "block" : "none";
   $("bHudGame").style.display = on ? "block" : "none";
+  $("bAttachGame").style.display = on ? "block" : "none";
   syncScopeButtonVisibility();
   updateFullscreenButtons(); applyHudLayout();
   if (!on) resetJoyVisual();
@@ -1936,6 +2327,12 @@ $("bJump").addEventListener("touchend", () => { if (!hudEditMode) keys.Space = 0
 $("bRel").addEventListener("touchstart", e => { if (hudEditMode) return; e.preventDefault(); doReload(); }, { passive: false });
 $("bWep").addEventListener("touchstart", e => { if (hudEditMode) return; e.preventDefault(); selectWeapon(curWepIdx + 1); }, { passive: false });
 $("bScope").addEventListener("touchstart", e => { if (hudEditMode) return; e.preventDefault(); if (alive && !voteOpen && curWep().id === "sniper") cycleScope(); }, { passive: false });
+$("bSlide").addEventListener("touchstart", e => { if (hudEditMode) return; e.preventDefault(); triggerSlide(); }, { passive: false });
+$("bKnife").addEventListener("touchstart", e => {
+  if (hudEditMode) return; e.preventDefault();
+  const kIdx = WEAPONS.findIndex(w => w.id === "knife");
+  if (kIdx >= 0) selectWeapon(kIdx);
+}, { passive: false });
 $("bPause").onclick = () => { if (hudEditMode) setHudEditMode(false); leaveSession(false); showMenu(); };
 
 function render2DFallback() {
@@ -1947,6 +2344,10 @@ function render2DFallback() {
   const scale = Math.min(w, h) / 42;
   ctx2D.save(); ctx2D.translate(w / 2, h / 2); ctx2D.scale(scale, scale); ctx2D.translate(-P.x, -P.z);
   ctx2D.fillStyle = hexCss(mp.floor); ctx2D.fillRect(-18, -18, 36, 36);
+  if (curGameMode === "koth") {
+    ctx2D.strokeStyle = "#5cff5c"; ctx2D.lineWidth = 0.25;
+    ctx2D.beginPath(); ctx2D.arc(0, 0, HILL_RADIUS, 0, Math.PI * 2); ctx2D.stroke();
+  }
   boxes.forEach(b => { ctx2D.fillStyle = "#" + b.c.toString(16).padStart(6, "0"); ctx2D.fillRect(b.x1, b.z1, b.x2 - b.x1, b.z2 - b.z1); });
   if (onlineCount() < 2) {
     bots.forEach(o => {
@@ -1976,13 +2377,14 @@ function renderFrame() {
     gun.position.z = -0.45 - curWep().len * 0.2 + (cool > 0 ? 0.045 : 0) + (reload > 0 ? 0.11 : 0);
     gun.rotation.x = reload > 0 ? -0.55 : kick * 1.4;
   }
-  C.position.set(P.x, 1.6 + py, P.z);
-  C.rotation.set(pitch + kick, yaw, 0);
+  const slideOffsetY = slideTimer > 0 ? -0.45 : 0;
+  C.position.set(P.x, 1.6 + py + slideOffsetY, P.z);
+  C.rotation.set(pitch + kick, yaw, slideTimer > 0 ? 0.14 : 0);
   try { R.render(S, C); } catch (_) { use2DFallback = true; render2DFallback(); }
 }
 
 function fecharMenu() {
-  closeSubModal("charModal"); closeSubModal("skinModal");
+  closeSubModal("charModal"); closeSubModal("skinModal"); closeSubModal("attachModal");
   if (hudEditMode) setHudEditMode(false);
   const m = $("menu"), x = $("closeX");
   if (m) { m.classList.add("hide"); m.style.display = "none"; }
@@ -1997,7 +2399,7 @@ function fecharMenu() {
   if (hp <= 0) respawn();
 
   alive = true; locked = true;
-  syncViewport(); setMobileUI(true); applyWeaponVisual(); updateModeLabel(); updateMatchClockUI(); renderFrame();
+  syncViewport(); setMobileUI(true); applyWeaponVisual(); syncHillZoneVisibility(); updateModeLabel(); updateMatchClockUI(); renderFrame();
   send({ t: "join", name: playerName, wep: curWep().id, hat: myHat, shirt: myShirt, pants: myPants, skins: gunSkinsByWep });
 
   const gCycle = getGlobalCycleState(Date.now());
@@ -2032,6 +2434,13 @@ addEventListener("keydown", e => {
   else if (e.code === "Digit2") selectWeapon(1);
   else if (e.code === "Digit3") selectWeapon(2);
   else if (e.code === "Digit4") selectWeapon(3);
+  else if (e.code === "Digit5") selectWeapon(4);
+  else if (e.code === "KeyC" || e.code === "ControlLeft") triggerSlide();
+  else if (e.code === "KeyM") {
+    const am = $("attachModal");
+    if (am && am.classList.contains("open")) closeAttachAndResume();
+    else openSubModal("attachModal");
+  }
   else if (e.code === "KeyR") doReload();
   else if (e.code === "KeyF") toggleFullscreen();
   else if ((e.code === "KeyZ" || e.code === "KeyV") && curWep().id === "sniper") cycleScope();
@@ -2057,20 +2466,23 @@ addEventListener("mousemove", e => {
 });
 
 function doReload() {
-  const w = curWep(), st = curAmmoState();
-  if (!alive || voteOpen || reload > 0 || st.ammo >= w.mag || st.res <= 0) return;
+  const w = curWep(), st = curAmmoState(), maxMag = getEffectiveMag(w);
+  if (!alive || voteOpen || w.isMelee || reload > 0 || st.ammo >= maxMag || st.res <= 0) return;
   reload = w.reloadTime;
 }
 
 function shoot() {
   const w = curWep(), st = curAmmoState();
-  st.ammo--; cool = w.fireRate; kick += w.kick;
+  const att = attachmentsByWep[w.id] || { sight: "iron", supp: "none", mag: "standard" };
+  const isSuppressed = !w.isMelee && att.supp === "suppressed";
+  if (!w.isMelee) st.ammo = Math.max(0, st.ammo - 1);
+  cool = w.fireRate; kick += w.kick;
   const climb = (w.recoilPitch || 0.022) * (0.85 + Math.random() * 0.3);
   pitch = Math.min(1.42, pitch + climb);
   ui();
-  playGunSound(w.id, 1);
-  send({ t: "f", wep: w.id, gunSkin: getSkinIdForWep(w.id) });
-  if (flash) { flash.visible = true; setTimeout(() => { flash.visible = false; }, 45); }
+  playGunSound(w.id, 1, isSuppressed);
+  send({ t: "f", wep: w.id, gunSkin: getSkinIdForWep(w.id), suppressed: isSuppressed });
+  if (flash && !w.isMelee) { flash.visible = true; setTimeout(() => { flash.visible = false; }, 45); }
 
   let anyHit = false;
   const mark = (dmgShown, isHead = false, distMeters = null) => {
@@ -2083,7 +2495,8 @@ function shoot() {
   };
 
   const moving = !!(keys.KeyW || keys.KeyA || keys.KeyS || keys.KeyD || joyX || joyY);
-  const sp = moving ? w.spreadMove : w.spreadStill;
+  const sightMult = getSightMod(att.sight).spreadMult;
+  const sp = (moving ? w.spreadMove : w.spreadStill) * sightMult;
 
   if (use2DFallback || typeof THREE === "undefined" || !C) {
     for (let p = 0; p < w.pellets; p++) {
@@ -2098,9 +2511,9 @@ function shoot() {
             const actual = Math.min(dm, o.hp);
             dealt += actual; o.hp -= dm; mark(actual, false, dist);
             if (o.hp <= 0) {
-              o.g.visible = false; o.rt = 3; kills++; st.res += 12;
+              o.g.visible = false; o.rt = 3;
               pushKillFeed(`${playerName} (Você)`, o.name || "Bot", false);
-              ui();
+              onPlayerKillConfirmed(false);
             }
             break;
           }
@@ -2138,9 +2551,9 @@ function shoot() {
       const o = h.object.userData.bot, actual = Math.min(dm, o.hp);
       dealt += actual; o.hp -= dm; mark(actual, isHead, dist);
       if (o.hp <= 0) {
-        o.g.visible = false; o.rt = 3; kills++; st.res += 12;
+        o.g.visible = false; o.rt = 3;
         pushKillFeed(`${playerName} (Você)`, o.name || "Bot", isHead);
-        ui();
+        onPlayerKillConfirmed(isHead);
       }
     }
   }
@@ -2152,7 +2565,7 @@ function loop(now) {
   const dt = Math.min((now - last) / 1000, 0.05);
   last = now;
 
-  // Relógio global sincronizado para todos (mesmo com bots ou entrando no meio)
+  // Relógio global sincronizado para todos (2m30s partida + 60s votação de Mapa e Modo)
   const gCycle = getGlobalCycleState(Date.now());
   if (lastCycleIndex !== -1 && gCycle.cycleIndex !== lastCycleIndex) {
     applySynchronizedNextMap(lastCycleIndex);
@@ -2178,7 +2591,17 @@ function loop(now) {
     updateMatchClockUI();
 
     if (alive && !hudEditMode) {
-      const sp = (rs > 0 ? 0 : keys.ShiftLeft ? 3 : 6.5) * dt;
+      if (slideTimer > 0) slideTimer = Math.max(0, slideTimer - dt);
+      if (slideCooldown > 0) slideCooldown = Math.max(0, slideCooldown - dt);
+      if (bhopBoostTimer > 0) bhopBoostTimer = Math.max(0, bhopBoostTimer - dt);
+
+      const wepSpeed = curWep().speedMult || 1.0;
+      const slideMult = slideTimer > 0 ? 1.55 : 1.0;
+      const bhopMult = bhopBoostTimer > 0 ? 1.32 : 1.0;
+      const walkMult = (keys.ShiftLeft && slideTimer <= 0) ? 0.55 : 1.0;
+      const baseSpeed = rs > 0 ? 0 : 6.5 * wepSpeed * slideMult * bhopMult * walkMult;
+      const sp = baseSpeed * dt;
+
       const f = (keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0) + joyY;
       const s = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0) + joyX;
       const l = Math.hypot(f, s) || 1;
@@ -2187,20 +2610,41 @@ function loop(now) {
 
       if (!hit(P.x + mx, P.z, 0.4)) P.x += mx;
       if (!hit(P.x, P.z + mz, 0.4)) P.z += mz;
-      if (keys.Space && py === 0 && rs <= 0) vy = 6;
+
+      // Pular durante o slide dá embalo extra (bunny-hop boost)
+      if (keys.Space && py === 0 && rs <= 0) {
+        vy = 6.2;
+        if (slideTimer > 0) {
+          bhopBoostTimer = 0.75;
+          slideTimer = 0;
+        }
+      }
       vy -= 18 * dt; py += vy * dt;
       if (py <= 0) { py = 0; vy = 0; }
+
+      // Rei do Pedaço (KOTH): pontos contínuos dentro da zona central
+      if (curGameMode === "koth" && rs <= 0 && Math.hypot(P.x, P.z) <= HILL_RADIUS) {
+        kothTickAccum += dt;
+        if (kothTickAccum >= 1.0) {
+          kothTickAccum -= 1.0;
+          kothPoints += 1;
+          ui();
+        }
+      } else {
+        kothTickAccum = 0;
+      }
 
       cool -= dt;
       if (reload > 0) {
         reload -= dt;
         if (reload <= 0) {
-          const w = curWep(), st = curAmmoState(), n = Math.min(w.mag - st.ammo, st.res);
+          const w = curWep(), st = curAmmoState(), maxMag = getEffectiveMag(w);
+          const n = Math.min(maxMag - st.ammo, st.res);
           st.ammo += n; st.res -= n; ui();
         }
       }
       if (fire && rs <= 0 && cool <= 0 && reload <= 0) {
-        if (curAmmoState().ammo > 0) shoot();
+        if (curWep().isMelee || curAmmoState().ammo > 0) shoot();
         else doReload();
       }
       kick *= Math.pow(0.001, dt);
@@ -2243,6 +2687,7 @@ function loop(now) {
           z: +P.z.toFixed(2),
           y: +py.toFixed(2),
           yaw: +yaw.toFixed(3),
+          pts: kothPoints,
           wep: curWep().id,
           hat: myHat,
           shirt: myShirt,
@@ -2263,8 +2708,6 @@ function loop(now) {
     op.g.position.z += dz * 0.35;
     op.g.position.y = op.y;
 
-    // A câmera olha para (-sin(yaw), -cos(yaw)), enquanto a frente do modelo (+Z) aponta para (+sin(rotY), +cos(rotY)).
-    // Somando Math.PI garante que quem olha na direção do jogador fique virado de frente para ele, sem ficar ao contrário.
     let targetYaw = null;
     if (typeof op.yaw === "number" && !Number.isNaN(op.yaw)) {
       targetYaw = op.yaw + Math.PI;
