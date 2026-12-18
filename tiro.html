@@ -924,7 +924,6 @@ function buildSkinCanvas(skinId, wepId = "rifle") {
 
   if (skinId === "default") {
     if (wepId === "rifle") {
-      // AK estilo Fire Serpent: vermelho/laranja/amarelo com detalhes azuis e escuros
       const grad = ctx.createLinearGradient(0, 0, 160, 160);
       grad.addColorStop(0, "#2f80ed");
       grad.addColorStop(0.25, "#d9381e");
@@ -936,20 +935,17 @@ function buildSkinCanvas(skinId, wepId = "rifle") {
       ctx.fillStyle = "#b81d13";
       for (let i = 0; i < 7; i++) ctx.fillRect((i * 23 + 8) % 144, (i * 19 + 24) % 136, 22, 9);
     } else if (wepId === "shotgun") {
-      // Escopeta tática: cinza claro, grafite e preto
       ctx.fillStyle = "#696f75"; ctx.fillRect(0, 0, 160, 160);
       ctx.fillStyle = "#b8bec4"; ctx.fillRect(0, 22, 160, 48);
       ctx.fillStyle = "#24272b"; ctx.fillRect(0, 96, 160, 44);
       ctx.fillStyle = "#3f444a"; ctx.fillRect(14, 34, 68, 22);
     } else if (wepId === "pistol") {
-      // USP-S Torque: preto, branco/prata e linhas amarelo-limão
       ctx.fillStyle = "#1c1f24"; ctx.fillRect(0, 0, 160, 160);
       ctx.fillStyle = "#d9dfe5"; ctx.fillRect(0, 18, 160, 56);
       ctx.fillStyle = "#21252b"; ctx.fillRect(28, 28, 104, 24);
       ctx.strokeStyle = "#c8ff2e"; ctx.lineWidth = 4;
       ctx.beginPath(); ctx.moveTo(0, 76); ctx.lineTo(54, 76); ctx.lineTo(74, 96); ctx.lineTo(160, 96); ctx.stroke();
     } else if (wepId === "sniper") {
-      // Sniper precisão: cinza-claro com detalhes castanhos/areia
       ctx.fillStyle = "#b6bbc0"; ctx.fillRect(0, 0, 160, 160);
       ctx.fillStyle = "#7b5e3b"; ctx.fillRect(36, 68, 86, 42);
       ctx.fillStyle = "#5a4328";
@@ -958,7 +954,6 @@ function buildSkinCanvas(skinId, wepId = "rifle") {
       }
       ctx.fillStyle = "#2b2e33"; ctx.fillRect(0, 0, 160, 22);
     } else {
-      // Faca Karambit: lâmina degradê roxo/magenta/âmbar e cabo preto
       const kGrad = ctx.createLinearGradient(0, 0, 160, 160);
       kGrad.addColorStop(0, "#3b286b");
       kGrad.addColorStop(0.5, "#c92a6d");
@@ -999,7 +994,6 @@ function getGunSkinTexture(skinId, wepId = "rifle") {
   return tex;
 }
 
-// Constrói geometria 3D detalhada com partes animáveis (magMesh, slideMesh, etc.)
 function buildDetailedWeaponModel(wepId, skinId, isViewmodel = false) {
   const w = getWeaponById(wepId);
   const tex = getGunSkinTexture(skinId, wepId);
@@ -1019,7 +1013,6 @@ function buildDetailedWeaponModel(wepId, skinId, isViewmodel = false) {
   let pumpMesh = null;
 
   if (wepId === "rifle") {
-    // Estilo AK-47: corpo, coronha fixa, guarda-mão, cano com massa de mira e carregador curvo
     const body = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.11, 0.36), skinMat);
     body.position.set(0, 0, 0.18);
     wepGroup.add(body);
@@ -1058,7 +1051,6 @@ function buildDetailedWeaponModel(wepId, skinId, isViewmodel = false) {
     magMesh.add(magLower);
     wepGroup.add(magMesh);
   } else if (wepId === "shotgun") {
-    // Escopeta tática: coronha ajustável, receptor com trilho, telha/bomba frontal e cano longo
     const receiver = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.11, 0.34), skinMat);
     receiver.position.set(0, 0, 0.22);
     wepGroup.add(receiver);
@@ -1095,7 +1087,6 @@ function buildDetailedWeaponModel(wepId, skinId, isViewmodel = false) {
     pumpMesh.position.set(0, -0.015, 0.52);
     wepGroup.add(pumpMesh);
   } else if (wepId === "pistol") {
-    // Pistola estilo USP-S: ferrolho detalhado, cabo, silenciador opcional e pente encaixável
     const slide = new THREE.Mesh(new THREE.BoxGeometry(0.068, 0.078, 0.24), skinMat);
     slide.position.set(0, 0.02, 0.14);
     wepGroup.add(slide);
@@ -1124,7 +1115,6 @@ function buildDetailedWeaponModel(wepId, skinId, isViewmodel = false) {
       wepGroup.userData.suppMesh = supp;
     }
   } else if (wepId === "sniper") {
-    // Sniper de precisão: chassis com detalhe castanho, cano longo com travão de boca, bipé e luneta
     const chassis = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.11, 0.56), skinMat);
     chassis.position.set(0, 0, 0.28);
     wepGroup.add(chassis);
@@ -1166,7 +1156,6 @@ function buildDetailedWeaponModel(wepId, skinId, isViewmodel = false) {
     magMesh.position.set(0, -0.10, 0.32);
     wepGroup.add(magMesh);
   } else {
-    // Faca Karambit: cabo preto com anel e lâmina curva
     const handle = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.13, 0.05), darkMat);
     handle.position.set(0, -0.04, 0.06);
     handle.rotation.x = -0.35;
@@ -2114,9 +2103,7 @@ function renderFrame() {
 
     if (gunRig && gunRig.wepGroup) {
       if (wId === "shotgun") {
-        // Escopeta sobe para cima ao recarregar e faz movimento de bombeamento após tiro
         const reloadLift = isReloading ? Math.sin(prog * Math.PI) * 0.28 : 0;
-        const pumpCycle = (!isReloading && cool > 0 && cool < wId.length) ? 0 : (!isReloading && cool > 0 ? Math.sin((1 - Math.min(1, cool / curWep().fireRate)) * Math.PI) : 0);
         gunRig.wepGroup.position.set(0, reloadLift, 0);
         gunRig.wepGroup.rotation.set(reloadLift * 1.35 + kick * 1.1, 0, -reloadLift * 0.35);
         if (gunRig.pumpMesh) {
@@ -2124,14 +2111,12 @@ function renderFrame() {
         }
         if (gunRig.magMesh) gunRig.magMesh.position.set(0, -0.11, 0.28);
       } else if (wId === "pistol") {
-        // Pistola: pente sai, a pistola é lançada/levantada com giro e o pente encaixa de volta
         if (isReloading) {
           const tossArc = Math.sin(prog * Math.PI);
           const spinAngle = prog * Math.PI * 2;
           gunRig.wepGroup.position.set(0.05 * tossArc, 0.14 * tossArc, 0.04 * tossArc);
           gunRig.wepGroup.rotation.set(spinAngle, 0.2 * tossArc, -0.25 * tossArc);
           if (gunRig.magMesh) {
-            // Na primeira metade o pente sai e na segunda volta a encaixar na pistola
             const magOut = prog < 0.5 ? (prog / 0.5) : (1 - (prog - 0.5) / 0.5);
             gunRig.magMesh.position.set(0, -0.16 - magOut * 0.22, 0.045 - magOut * 0.06);
           }
@@ -2141,7 +2126,6 @@ function renderFrame() {
           if (gunRig.magMesh) gunRig.magMesh.position.set(0, -0.16, 0.045);
         }
       } else {
-        // Rifle e Sniper: pente sai para baixo durante a recarga e regressa ao encaixar
         if (isReloading) {
           const magDrop = Math.sin(prog * Math.PI);
           gunRig.wepGroup.position.set(0, 0.04 * magDrop, 0);
@@ -2342,6 +2326,129 @@ function shoot() {
       if (o.hp <= 0) { o.g.visible = false; o.rt = 3; pushKillFeed(`${playerName} (Você)`, o.name || "Bot", isHead); onPlayerKillConfirmed(isHead); }
     }
   }
+}
+
+function openSubModal(id) {
+  const el = $(id);
+  if (!el) return;
+  el.classList.add("open");
+  if (id === "attachModal") renderAttachModal();
+  if (id === "keybindModal") renderKeybindModal();
+  if (id === "charModal") { renderCharModal(); drawCharPreview(); }
+  if (id === "skinModal") { renderSkinModal(); drawSkinPreview(); }
+}
+
+function closeSubModal(id) {
+  if (id === "keybindModal") listeningAction = null;
+  const el = $(id);
+  if (el) el.classList.remove("open");
+}
+
+function renderCharModal() {
+  const hg = $("hatGrid"), sg = $("shirtGrid"), pg = $("pantsGrid");
+  if (hg) {
+    hg.innerHTML = "";
+    HATS.forEach(h => {
+      const b = document.createElement("button"); b.type = "button";
+      b.className = "optBtn" + (myHat === h.id ? " sel" : "");
+      b.textContent = h.name;
+      b.onclick = () => {
+        myHat = h.id;
+        if (h.female && myShirt === "street_black") myShirt = "hunter_suit";
+        if (h.female && myPants === "short_green") myPants = "hunter_tights";
+        try { localStorage.setItem("myHat", myHat); localStorage.setItem("myShirt", myShirt); localStorage.setItem("myPants", myPants); } catch (_) {}
+        renderCharModal(); drawCharPreview();
+        if (alive) send({ t: "outfit", hat: myHat, shirt: myShirt, pants: myPants });
+      };
+      hg.appendChild(b);
+    });
+  }
+  if (sg) {
+    sg.innerHTML = "";
+    SHIRTS.forEach(s => {
+      const b = document.createElement("button"); b.type = "button";
+      b.className = "optBtn" + (myShirt === s.id ? " sel" : "");
+      b.textContent = s.name;
+      b.onclick = () => {
+        myShirt = s.id; try { localStorage.setItem("myShirt", myShirt); } catch (_) {}
+        renderCharModal(); drawCharPreview();
+        if (alive) send({ t: "outfit", hat: myHat, shirt: myShirt, pants: myPants });
+      };
+      sg.appendChild(b);
+    });
+  }
+  if (pg) {
+    pg.innerHTML = "";
+    PANTS.forEach(p => {
+      const b = document.createElement("button"); b.type = "button";
+      b.className = "optBtn" + (myPants === p.id ? " sel" : "");
+      b.textContent = p.name;
+      b.onclick = () => {
+        myPants = p.id; try { localStorage.setItem("myPants", myPants); } catch (_) {}
+        renderCharModal(); drawCharPreview();
+        if (alive) send({ t: "outfit", hat: myHat, shirt: myShirt, pants: myPants });
+      };
+      pg.appendChild(b);
+    });
+  }
+}
+
+function drawCharPreview() {
+  const c = $("charPreviewCanvas"), cap = $("charPreviewCaption");
+  if (!c) return;
+  const ctx = c.getContext("2d");
+  const h = getHat(myHat), s = getShirt(myShirt), p = getPants(myPants);
+  ctx.clearRect(0, 0, c.width, c.height);
+  ctx.fillStyle = hexCss(p.color); ctx.fillRect(72, 118, 46, 54);
+  ctx.fillStyle = hexCss(s.color); ctx.fillRect(66, 72, 58, 48);
+  ctx.fillStyle = h.female ? "#c99679" : "#7d5338";
+  ctx.beginPath(); ctx.arc(95, 50, 20, 0, Math.PI * 2); ctx.fill();
+  if (h.color) { ctx.fillStyle = hexCss(h.color); ctx.fillRect(75, 28, 40, 14); }
+  if (cap) cap.textContent = `${h.name} • ${s.name} • ${p.name}`;
+}
+
+function renderSkinModal() {
+  const wg = $("wepSelectGrid"), gg = $("gunSkinGrid");
+  const w = WEAPONS[skinMenuWepIdx] || WEAPONS[0];
+  const curSk = getSkinIdForWep(w.id);
+  if (wg) {
+    wg.innerHTML = "";
+    WEAPONS.forEach((wp, i) => {
+      const b = document.createElement("button"); b.type = "button";
+      b.className = "optBtn" + (i === skinMenuWepIdx ? " sel" : "");
+      b.textContent = wp.name;
+      b.onclick = () => { skinMenuWepIdx = i; renderSkinModal(); drawSkinPreview(); };
+      wg.appendChild(b);
+    });
+  }
+  if (gg) {
+    gg.innerHTML = "";
+    GUN_SKINS.forEach(sk => {
+      const b = document.createElement("button"); b.type = "button";
+      b.className = "optBtn" + (curSk === sk.id ? " sel" : "");
+      b.textContent = sk.name;
+      b.onclick = () => {
+        gunSkinsByWep[w.id] = sk.id;
+        try { localStorage.setItem("gunSkinsByWep", JSON.stringify(gunSkinsByWep)); } catch (_) {}
+        if (curWep().id === w.id) applyWeaponVisual();
+        send({ t: "gunSkin", wep: w.id, skin: sk.id, skins: gunSkinsByWep });
+        renderSkinModal(); drawSkinPreview();
+      };
+      gg.appendChild(b);
+    });
+  }
+}
+
+function drawSkinPreview() {
+  const c = $("skinPreviewCanvas"), cap = $("skinPreviewCaption");
+  if (!c) return;
+  const ctx = c.getContext("2d");
+  const w = WEAPONS[skinMenuWepIdx] || WEAPONS[0];
+  const skId = getSkinIdForWep(w.id);
+  const src = buildSkinCanvas(skId, w.id);
+  ctx.clearRect(0, 0, c.width, c.height);
+  ctx.drawImage(src, 20, 35, 150, 125);
+  if (cap) cap.textContent = `${w.name} — ${getGunSkin(skId).name}`;
 }
 
 let last = performance.now();
