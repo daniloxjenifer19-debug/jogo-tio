@@ -2720,17 +2720,17 @@ function loop(now) {
 }
 }
 if (typeof ui === "function") {
-    ui();
-  } else if (typeof renderUI === "function") {
-   if (typeof loop === "function") {
-  requestAnimationFrame(loop);
+  ui();
+} else if (typeof renderUI === "function") {
+  renderUI();
+} else if (typeof updateUI === "function") {
+  updateUI();
 }
-  } else if (typeof updateUI === "function") {
-    updateUI();
-  }
-  requestAnimationFrame(loop);
 
-requestAnimationFrame(loop);
+const mainLoop = typeof loop === "function" ? loop : window.loop;
+if (typeof mainLoop === "function") {
+  requestAnimationFrame(mainLoop);
+}
 </script>
 </body>
 </html>
