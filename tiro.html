@@ -1300,7 +1300,13 @@ function setOpponentOutfit(op, hatId, shirtId, pantsId) {
     });
   }
 }
-
+let S = null, C = null, R = null, gun = null, flash = null;
+let use2DFallback = false, canvas2D = null, ctx2D = null;
+const boxes = [];
+const getSize = () => ({
+  w: Math.max(300, Math.floor(window.innerWidth || document.documentElement.clientWidth || 800)),
+  h: Math.max(200, Math.floor(window.innerHeight || document.documentElement.clientHeight || 600))
+});
 function initRenderer() {
   const sz = getSize(), mp = getMap(curMapId);
   if (typeof THREE === "undefined") { use2DFallback = true; }
